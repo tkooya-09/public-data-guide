@@ -1,5 +1,5 @@
 import * as T from './three.module.js';
-import {createKoriyo} from './koriyo.js?v=1';
+import {CHARACTERS,createCharacter,characterPortraits} from './characters.js?v=1';
 
 const $ = id => document.getElementById(id);
 const renderer = new T.WebGLRenderer({canvas:$('world'),antialias:true,powerPreference:'low-power'});
@@ -109,7 +109,9 @@ town.updateMatrixWorld(true);
 town.traverse(o=>{if(!o.isMesh||o.material.map)return;const k=o.geometry.uuid+o.material.uuid;if(!batches.has(k))batches.set(k,[]);batches.get(k).push(o)});
 for(const list of batches.values()){const m=new T.InstancedMesh(list[0].geometry,list[0].material,list.length);list.forEach((o,i)=>{m.setMatrixAt(i,o.matrixWorld);o.removeFromParent()});m.castShadow=true;m.receiveShadow=true;scene.add(m)}
 renderer.shadowMap.needsUpdate=true;
-const koriyo=createKoriyo(),avatar=koriyo.root,body=koriyo.body;scene.add(avatar);avatar.position.z=4;
+const models=CHARACTERS.map(c=>createCharacter(c.id));
+const portraits=characterPortraits(models);
+let activeCharacter=CHARACTERS[0],koriyo=models[0],avatar=koriyo.root,body=koriyo.body;scene.add(avatar);avatar.position.z=4;
 const returned=new URLSearchParams(location.search).get('from');
 const previous=doors.find(d=>d.key===returned);
 if(previous)avatar.position.set(previous.x*.93,0,previous.z*.93);
@@ -119,12 +121,46 @@ let progress=[];try{progress=JSON.parse(localStorage.getItem('bigdata:welfare-qu
 const completed=places.reduce((n,_,i)=>n+Number(!!progress[i]),0);$('progressbar').style.width=(completed/11*100)+'%';$('progress-label').textContent='복지 미션 '+completed+' / 11 완료';
 const keys=new Set();const stick={x:0,y:0};
 function clearInput(){keys.clear();stick.x=stick.y=0;$('nub').style.transform=''}
-function modalOpen(){return !$('help').hidden||!$('mapmenu').hidden}
+function modalOpen(){return !$('character-menu').hidden||!$('help').hidden||!$('mapmenu').hidden}
 function enter(){if(modalOpen())return;if(near)location.href='../?villageMission='+encodeURIComponent(near.key)}
 function bubble(title,sub){$('bubble').replaceChildren();const b=document.createElement('b'),sp=document.createElement('span');b.textContent=title;sp.textContent=sub;$('bubble').append(b,sp);$('bubble').classList.remove('dismissed');bubbleUntil=performance.now()+5000}
 let bubbleUntil=performance.now()+6500;
+let started=false,pendingCharacter=null;
+const characterButtons=[];
+function characterIsolation(on){for(const el of document.body.children){if(!['character-menu','loading'].includes(el.id)&&el.tagName!=='SCRIPT')el.inert=on}}
+function chooseCharacter(id){
+ pendingCharacter=CHARACTERS.find(c=>c.id===id)||null;
+ characterButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(CHARACTERS[i]===pendingCharacter)));
+ $('character-start').disabled=!pendingCharacter;
+ $('character-start').textContent=pendingCharacter?pendingCharacter.name+(started?'로 바꾸기':'와 산책 시작'):'친구를 선택해주세요';
+ $('character-selection').textContent=pendingCharacter?pendingCharacter.name+' 선택 · '+pendingCharacter.description:'함께할 친구를 선택해주세요.';
+}
+CHARACTERS.forEach((c,i)=>{
+ const button=document.createElement('button');button.className='character-option';button.type='button';button.setAttribute('aria-pressed','false');
+ const img=document.createElement('img');img.src=portraits[i];img.alt='';img.width=320;img.height=320;
+ const title=document.createElement('strong');title.textContent=c.name;
+ const desc=document.createElement('span');desc.textContent=c.description;
+ const check=document.createElement('span');check.className='character-check';check.textContent='✓ 선택';check.setAttribute('aria-hidden','true');
+ button.append(img,title,desc,check);button.onclick=()=>chooseCharacter(c.id);characterButtons.push(button);$('character-choices').append(button);
+});
+function closeCharacters(){if(!started)return;$('character-menu').hidden=true;characterIsolation(false);clearInput();$('characterbtn').focus()}
+$('characterbtn').onclick=()=>{chooseCharacter(activeCharacter.id);$('character-close').hidden=false;$('character-menu').hidden=false;clearInput();look=null;characterIsolation(true);characterButtons[CHARACTERS.indexOf(activeCharacter)].focus()};
+$('character-close').onclick=closeCharacters;
+$('character-menu').addEventListener('click',e=>{if(e.target===$('character-menu'))closeCharacters()});
+$('character-start').onclick=()=>{
+ if(!pendingCharacter)return;
+ const pos=avatar.position.clone(),rotation=body.rotation.y;
+ scene.remove(avatar);activeCharacter=pendingCharacter;koriyo=models[CHARACTERS.indexOf(activeCharacter)];avatar=koriyo.root;body=koriyo.body;avatar.position.copy(pos);body.rotation.y=rotation;scene.add(avatar);
+ started=true;waveUntil=0;try{localStorage.setItem('hwaseong:village:character',activeCharacter.id)}catch{}
+ closeCharacters();bubble(activeCharacter.name+'와 함께 출발!','마을을 걸으며 화성의 이야기를 찾아봐요.');
+};
+let remembered=null;try{remembered=localStorage.getItem('hwaseong:village:character')}catch{}
+if(CHARACTERS.some(c=>c.id===remembered))chooseCharacter(remembered);
+characterIsolation(true);
+characterButtons[Math.max(0,CHARACTERS.findIndex(c=>c.id===remembered))].focus();
+
 $('action').onclick=enter;
-$('wave').onclick=()=>{waveUntil=performance.now()+2400;clearInput();bubble('반가워! 나는 코리요야.','오늘도 너와 함께라서 신나!')};
+$('wave').onclick=()=>{waveUntil=performance.now()+2400;clearInput();bubble('반가워! 나는 '+activeCharacter.name+'야.','오늘도 너와 함께라서 신나!')};
 $('info').onclick=()=>{$('help').hidden=false;clearInput();$('close').focus()};
 $('close').onclick=()=>{$('help').hidden=true;$('info').focus()};
 $('mapbtn').onclick=()=>{$('mapmenu').hidden=false;clearInput();$('mapclose').focus()};
@@ -133,6 +169,10 @@ $('wander').onclick=()=>{selected=null;$('mapmenu').hidden=true;$('mapbtn').focu
 doors.forEach((d,i)=>{const btn=document.createElement('button');btn.className='place';btn.textContent=d.label;const small=document.createElement('small');small.textContent=progress[i]?'✓ 미션 완료':'산책 목적지로 선택';btn.append(small);btn.onclick=()=>{selected=d;$('mapmenu').hidden=true;clearInput();bubble(d.label+'에 가볼까?','작은 지도에서 금색 표시를 따라가요.');$('mapbtn').focus()};$('places').append(btn)});
 for(const id of ['help','mapmenu'])$(id).addEventListener('click',e=>{if(e.target===$(id)){$(id).hidden=true;$(id==='help'?'info':'mapbtn').focus()}});
 addEventListener('keydown',e=>{
+ if(!$('character-menu').hidden){
+  if(e.key==='Escape'){e.preventDefault();closeCharacters();return}
+  if(e.key==='Tab'){const els=[...$('character-menu').querySelectorAll('button:not([hidden]):not(:disabled)')];if(e.shiftKey&&document.activeElement===els[0]){e.preventDefault();els.at(-1).focus()}else if(!e.shiftKey&&document.activeElement===els.at(-1)){e.preventDefault();els[0].focus()}}return;
+ }
  if(e.key==='Escape'){const wasHelp=!$('help').hidden;$('help').hidden=$('mapmenu').hidden=true;clearInput();$(wasHelp?'info':'mapbtn').focus();return}
  if(modalOpen()){
   if(e.key==='Tab'){const modal=!$('help').hidden?$('help'):$('mapmenu'),els=[...modal.querySelectorAll('button,a')];if(e.shiftKey&&document.activeElement===els[0]){e.preventDefault();els.at(-1).focus()}else if(!e.shiftKey&&document.activeElement===els.at(-1)){e.preventDefault();els[0].focus()}}return
@@ -180,7 +220,7 @@ function frame(now){const dt=Math.min(.055,(now-then)/1000);then=now;
  if(next!==near){near=next;$('action').hidden=!near;if(near)$('action').textContent=near.label+' 미션 입장'}
  const destination=selected||closest,metres=Math.round(Math.hypot(destination.x-pos.x,destination.z-pos.z));
  const guide=(selected?'목적지 · ':'가까운 곳 · ')+destination.label;if($('guide').textContent!==guide)$('guide').textContent=guide;
- $('distance').textContent=metres<4?'문 앞에 도착했어요. 미션에 입장해 보세요.':'코리요의 발걸음으로 약 '+metres+'m 남았어요.';
+ $('distance').textContent=metres<4?'문 앞에 도착했어요. 미션에 입장해 보세요.':activeCharacter.name+'의 발걸음으로 약 '+metres+'m 남았어요.';
  doorMarker.visible=!!(selected||near);if(selected||near){doorMarker.position.x=(selected||near).x;doorMarker.position.z=(selected||near).z;doorMarker.scale.setScalar(reduced?1:1+Math.sin(now*.004)*.08)}
  if(now-mapTime>100){drawMap(pos);mapTime=now}
  animateScenery(now/1000,dt,pos);
