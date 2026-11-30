@@ -1,10 +1,10 @@
-import {createDefense} from './defense.js?v=16';
+import {createDefense} from './defense.js?v=17';
 import {createBandits} from './bandits.js?v=13';
 import * as T from './three.module.js';
 import {CHARACTERS,createCharacter,characterPortraits} from './characters.js?v=15';
 import {createLandscape} from './landscape.js?v=16';
 import {createMinimap} from './minimap.js?v=4';
-import {createMissionPanel} from './mission-panel.js?v=6';
+import {createMissionPanel} from './mission-panel.js?v=18';
 import {createWallet} from './wallet.js?v=6';
 import {createBankPanel} from './bank-panel.js?v=8';
 import {createMobileUI} from './mobile-ui.js?v=8';

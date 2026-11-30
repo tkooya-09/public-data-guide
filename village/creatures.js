@@ -28,11 +28,11 @@ export function createCreature(id,pirate=false){
  if(id===8){p('#d4b38e',0,1.5,.29,.41,.38,.12,'monkey-face');line([[0,.5,-.2],[.3,.3,-.45],[.6,.5,-.4],[.5,.7,-.4]],c,.07)}
  if(id===9){for(let j=0;j<3;j++)p('#df6e61',(j-1)*.09,2,-.02,.08,.17,.08,'comb');p('#de7261',0,1.13,.38,.07,.1,.05)}
  if(id===10){for(const s of [-1,1])p('#9d703f',s*.48,1.68,.02,.18,.33,.15,'floppy-ear');line([[-.32,1.05,.2],[0,.98,.32],[.32,1.05,.2]],'#bf5f52',.07)}
- if(id===11){for(const side of [-1,1]){const ear=cone(c,side*.4,1.93,0,.18,.28);ear.rotation.z=-side*.35}p('#df91a3',0,1.27,.49,.24,.16,.065,'pig-snout');for(const s of [-1,1])p('#995c6c',s*.09,1.27,.55,.028,.04,.015);const tail=new T.Mesh(new T.TorusGeometry(.1,.035,8,20,Math.PI*1.6),material(c));tail.position.set(0,.5,-.35);g.add(tail)}
+ if(id===11){for(const side of [-1,1]){const ear=cone(c,side*.4,1.93,0,.18,.28);ear.rotation.z=-side*.35}p('#df91a3',0,1.27,.49,.24,.16,.065,'pig-snout');for(const s of [-1,1])p('#995c6c',s*.09,1.27,.55,.028,.04,.015,'nostril');const tail=new T.Mesh(new T.TorusGeometry(.1,.035,8,20,Math.PI*1.6),material(c));tail.position.set(0,.5,-.35);g.add(tail)}
  // Toy weapons use a separate silhouette and palette for every class.
- if([0,3,4,5,6,7,9,11].includes(id))line([[.55,.6,.17],[.57,1.23,.17]],'#a37b4d',.045);
+ if([0,3,4,5,6,7,9].includes(id))line([[.55,.6,.17],[.57,1.23,.17]],'#a37b4d',.045);
  if(id===0){line([[.57,1.05,.17],[.4,1.3,.17]],'#a37b4d',.045);line([[.57,1.05,.17],[.74,1.3,.17]],'#a37b4d',.045);line([[.4,1.3,.17],[.57,1.2,.21],[.74,1.3,.17]],'#695544',.015);p('#f8cf61',.57,1.2,.23,.08,.07,.04)}
- if([1,10].includes(id)){p(id===1?'#a5c2ca':'#eccb69',.56,.9,.29,.29,.35,.075,'shield');p('#fff0be',.56,.92,.37,.1,.12,.025)}
+ if([10].includes(id)){p(id===1?'#a5c2ca':'#eccb69',.56,.9,.29,.29,.35,.075,'shield');p('#fff0be',.56,.92,.37,.1,.12,.025)}
  if(id===2)for(const s of [-1,1])p('#c78947',s*.49,.64,.13,.2,.19,.19,'boxing-glove');
  if(id===3){line([[.56,.62,.2],[.82,.96,.2],[.56,1.34,.2]],'#d58542',.04);line([[.56,.62,.2],[.56,1.34,.2]],'#f0d4ab',.01);cone('#ee9641',.68,1.04,.23,.09,.27).rotation.z=-Math.PI/2;}
  if(id===4){for(let j=0;j<3;j++)p('#dcebef',.57+(j-1)*.1,1.29,.17,.13,.1,.1)}
@@ -41,7 +41,7 @@ export function createCreature(id,pirate=false){
  if(id===7){p('#f8e6b0',.57,1.3,.17,.16,.19,.14);p('#d0b160',.57,1.16,.21,.04,.04,.04)}
  if(id===8)line([[.47,.74,.27],[.69,.97,.27],[.91,.75,.27]],'#f8d45e',.075);
  if(id===9)cone('#eac15a',.63,1.24,.19,.19,.36).rotation.z=-Math.PI/2;
- if(id===11)p('#cda477',.57,1.3,.17,.29,.18,.18,'hammer');
+
  }else{if(id===0){p(c,.3,.96,-.5,.4,.65,.25);for(const x of [.12,.3,.48])p('#805637',x,.98,-.68,.035,.55,.035)}if(id===1||id===2)for(const s of [-1,1])cone(c,s*.4,1.98,0,.19,.42);if(id===3)for(let j=0;j<12;j++){const a=j*Math.PI/6;p('#a3754b',Math.cos(a)*.5,1.47+Math.sin(a)*.47,-.18,.23,.23,.2)}if(id===5)line([[-.42,1.82,.05],[0,1.93,.3],[.42,1.82,.05]],'#344668',.06)}
- g.scale.setScalar(.9);return g;
+ if(!pirate&&(id===1||id===11)){const body=g.getObjectByName('body');body.scale.x*=1.2;body.scale.z*=1.15;const belly=g.getObjectByName('belly');belly.position.z+=.09;belly.scale.x*=1.12;if(id===11){const snout=g.getObjectByName('pig-snout');snout.scale.multiplyScalar(1.15);snout.position.z+=.035;g.children.filter(o=>o.name==='nostril').forEach(o=>o.position.z=.61);}g.scale.setScalar(id===1?1.25:1.2);}else g.scale.setScalar(.9);return g;
 }

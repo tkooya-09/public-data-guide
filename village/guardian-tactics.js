@@ -1,7 +1,7 @@
 import {toWorld,MAP,toMap,spinePoints,ROAD_BRANCHES} from './layout.js';
 export const TERRAIN_NAMES={field:'풀밭',forest:'나무 주변',lake:'호수',road:'길',building:'건물 주변'};
 export const HABITATS=['building','field','forest','field','lake','forest','road','field','forest','building','building','field'];
-export const HEALTH=[80,240,150,90,190,100,120,110,100,90,180,190];
+export const HEALTH=[80,360,150,90,190,100,120,110,100,90,180,320];
 export function createTactics(world){
  const buildings=[...world.doors,...world.landmarks].filter(d=>!d.key.startsWith('tower'));
  const trees=world.tacticalTrees||world.layout.filter(o=>o.type==='tree').map(o=>toWorld(o.x,o.y));
