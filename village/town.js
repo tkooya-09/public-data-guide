@@ -1,6 +1,7 @@
 import * as T from './three.module.js';
 import {CHARACTERS,createCharacter,characterPortraits} from './characters.js?v=3';
 import {createLandscape} from './landscape.js?v=3';
+import {createMinimap} from './minimap.js?v=4';
 
 const $ = id => document.getElementById(id);
 const renderer = new T.WebGLRenderer({canvas:$('world'),antialias:true,powerPreference:'low-power'});
@@ -109,11 +110,11 @@ const pad=$('pad');let finger=null;
 function moveStick(e){const b=pad.getBoundingClientRect(),x=(e.clientX-b.left-b.width/2)/34,y=(e.clientY-b.top-b.height/2)/34,r=Math.max(1,Math.hypot(x,y));stick.x=x/r;stick.y=y/r;$('nub').style.transform='translate('+stick.x*29+'px,'+stick.y*29+'px)'}
 pad.onpointerdown=e=>{if(finger!==null||modalOpen())return;finger=e.pointerId;pad.setPointerCapture(finger);moveStick(e)};pad.onpointermove=e=>{if(e.pointerId===finger)moveStick(e)};pad.onlostpointercapture=()=>{finger=null;clearInput()};
 const allowed=world.allowed;
-function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}addEventListener('resize',resize);resize();
+const mini=createMinimap({card:$('minimap-card'),canvas:$('minimap'),smaller:$('minimap-smaller'),larger:$('minimap-larger'),storage});
+function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();mini.resize()}addEventListener('resize',resize);resize();
 const camPos=new T.Vector3(),target=new T.Vector3();camera.position.set(avatar.position.x+Math.sin(yaw)*distance*Math.cos(pitch),1.4+distance*Math.sin(pitch),avatar.position.z+Math.cos(yaw)*distance*Math.cos(pitch));let then=performance.now(),mapTime=0;
-const mini=$('minimap').getContext('2d');
 const fullMap=$('travelmap').getContext('2d');
-function drawMap(pos){world.drawMap(mini,pos,selected,progress,angle,264,360);if(!$('mapmenu').hidden)world.drawMap(fullMap,pos,selected,progress,angle,660,900,true)}
+function drawMap(pos){world.drawMap(mini.context,pos,selected,progress,angle,mini.width,mini.height);if(!$('mapmenu').hidden)world.drawMap(fullMap,pos,selected,progress,angle,660,900,true)}
 const doorMarker=new T.Mesh(new T.RingGeometry(.8,1,40),new T.MeshBasicMaterial({color:'#ffe59b',side:T.DoubleSide,transparent:true,opacity:.8}));doorMarker.rotation.x=-Math.PI/2;doorMarker.position.y=.13;scene.add(doorMarker);
 
 function frame(now){const dt=Math.min(.055,(now-then)/1000);then=now;
