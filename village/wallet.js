@@ -5,9 +5,10 @@ const safeMoney=v=>Number.isFinite(Number(v))?Math.max(0,Math.min(9e12,Math.roun
 export function createWallet(storage,{random=Math.random}={}){
  let extra=DEFAULT.slice(),elapsed=0,investments=0,jackpot=0;
  try{const saved=storage.getItem(KEY);if(saved)extra=saved.split('|');const b=JSON.parse(storage.getItem(BANK_KEY));if(b&&Number.isSafeInteger(b.investments)&&b.investments>=0){investments=b.investments;jackpot=Number(b.jackpot)||0}}catch{}
- let money=safeMoney(extra[0]);
+ let money=safeMoney(extra[0]);const listeners=new Set();
+ function subscribe(listener){listeners.add(listener);listener(money);return ()=>listeners.delete(listener)}
  function save(){extra[0]=String(money);try{storage.setItem(KEY,extra.join('|'))}catch{}}
- function setMoney(value){money=safeMoney(value);save();return money}
+ function setMoney(value){money=safeMoney(value);save();for(const listener of listeners)listener(money);return money}
  function toggleSavings(){extra[3]=Number(extra[3])?'0':'1';elapsed=0;save();return !!Number(extra[3])}
  function tick(dt){
   if(!Number(extra[3]))return 0;elapsed+=Math.max(0,Math.min(dt,.1));
@@ -27,5 +28,5 @@ export function createWallet(storage,{random=Math.random}={}){
   try{storage.setItem(BANK_KEY,JSON.stringify({investments,jackpot}))}catch{}
   return {amount,multiplier,label,change:money-before,balance:money};
  }
- return {setMoney,toggleSavings,tick,invest,get money(){return money},get companions(){return Math.max(0,Math.min(3,Number(extra[1])||0))},get savings(){return !!Number(extra[3])}};
+ return {subscribe,setMoney,toggleSavings,tick,invest,get money(){return money},get companions(){return Math.max(0,Math.min(3,Number(extra[1])||0))},get savings(){return !!Number(extra[3])}};
 }

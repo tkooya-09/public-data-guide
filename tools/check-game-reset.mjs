@@ -1,0 +1,27 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+const load=async path=>import('data:text/javascript;base64,'+Buffer.from(await readFile(new URL(path,import.meta.url),'utf8')).toString('base64'));
+const {createGameStorage,PROGRESS_KEYS}=await load('../village/game-storage.js');
+const {createWallet}=await load('../village/wallet.js');
+const data=new Map(PROGRESS_KEYS.map(k=>[k,'old']));
+data.set('other-app','keep');data.set('bigdata:welfare-layout:v9b1','layout');
+const backing={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)};
+backing.setItem(PROGRESS_KEYS[0],'234|0|3|0|0|0');
+const storage=createGameStorage(backing),wallet=createWallet(storage),seen=[];
+const unsubscribe=wallet.subscribe(v=>seen.push(v));
+assert.deepEqual(seen,[234]);wallet.setMoney(2000);wallet.setMoney(1500);wallet.setMoney(1350);
+assert.deepEqual(seen,[234,2000,1500,1350]);assert.ok(data.has('hwaseong:defense:v1'));
+// Merely opening/cancelling a UI confirmation never calls reset or removes progress.
+assert.equal(createWallet(storage).money,1350);
+storage.reset();for(const key of PROGRESS_KEYS)assert.equal(backing.getItem(key),null);
+assert.equal(data.get('other-app'),'keep');assert.equal(data.get('bigdata:welfare-layout:v9b1'),'layout');
+storage.setItem('hwaseong:defense:v1','stale pagehide save');wallet.setMoney(999);
+for(const key of PROGRESS_KEYS)assert.equal(backing.getItem(key),null);
+assert.equal(createWallet(createGameStorage(backing)).money,2000);
+unsubscribe();wallet.setMoney(300);assert.equal(seen.at(-1),999);
+for(const key of PROGRESS_KEYS)backing.setItem(key,'saved');
+const failing=createGameStorage({...backing,removeItem:k=>{if(k===PROGRESS_KEYS[2])throw Error('blocked');backing.removeItem(k)}});
+assert.throws(()=>failing.reset());for(const key of PROGRESS_KEYS)assert.equal(backing.getItem(key),'saved');
+failing.setItem('check','still writable');assert.equal(data.get('check'),'still writable');
+createGameStorage().reset();
+console.log('PASS: live balance, persisted money, scoped reset, stale-save protection, reset failure recovery, fresh 2,000만원');
