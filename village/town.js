@@ -1,4 +1,4 @@
-import {createDefense} from './defense.js?v=29';
+import {createDefense} from './defense.js?v=30';
 import {createBandits} from './bandits.js?v=24';
 import * as T from './three.module.js';
 import {CHARACTERS,createCharacter,characterPortraits} from './characters.js?v=24';
