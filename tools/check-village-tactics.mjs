@@ -49,3 +49,16 @@ for(const [w,h,large] of [[700,660,true],[180,300,false]]){
  world.drawBankGoal(ctx,w,h,large,76);
 }
 console.log('PASS: north/middle/south landings, all six crew have walkable bank routes, bank objective on both maps.');
+
+const tigerDefense=make({guardians:[{uid:'tiger',id:2,hp:150,weaponLevel:2,x:0,z:0}]});
+tigerDefense.selectGuard('tiger');
+assert(tigerDefense.placeGuard({x:bank.x,z:bank.z}));
+const tiger=tigerDefense.guards[0];assert.equal(tiger.weaponLevel,2);assert.equal(tiger.radius,4);
+assert(Math.hypot(tiger.mesh.position.x-bank.x,tiger.mesh.position.z-bank.z)<.01);
+const bankBuilding=world.layout.find(o=>o.type==='bank');
+const center={x:(bankBuilding.x-885/2)*.18,z:(bankBuilding.y-1353/2)*.18};
+assert(tigerDefense.placeGuard(center));assert(world.allowed(tiger.mesh.position.x,tiger.mesh.position.z));
+assert(!tigerDefense.placeGuard({x:-60,z:0}));
+for(let i=0;i<1200;i++){tigerDefense.tick(.05,true);assert(world.allowed(tiger.mesh.position.x,tiger.mesh.position.z));assert(Math.hypot(tiger.mesh.position.x-bank.x,tiger.mesh.position.z-bank.z)<=4.001)}
+const savedTiger=JSON.parse(store.get('hwaseong:defense:v1')).guardians.find(g=>g.uid==='tiger');assert.equal(savedTiger.radius,4);assert.equal(savedTiger.weaponLevel,2);
+console.log('PASS: tiger at bank entrance, building click snaps safely, water rejected, tight patrol and upgrade retained.');
