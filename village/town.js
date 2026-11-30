@@ -1,8 +1,10 @@
 import * as T from './three.module.js';
 import {CHARACTERS,createCharacter,characterPortraits} from './characters.js?v=5';
-import {createLandscape} from './landscape.js?v=5';
+import {createLandscape} from './landscape.js?v=6';
 import {createMinimap} from './minimap.js?v=4';
-import {createMissionPanel} from './mission-panel.js?v=5';
+import {createMissionPanel} from './mission-panel.js?v=6';
+import {createWallet} from './wallet.js?v=6';
+import {createBankPanel} from './bank-panel.js?v=6';
 
 const $ = id => document.getElementById(id);
 const renderer = new T.WebGLRenderer({canvas:$('world'),antialias:true,powerPreference:'low-power'});
@@ -21,6 +23,7 @@ sun.shadow.camera.updateProjectionMatrix();sun.shadow.normalBias=.035;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let storage;try{storage=localStorage}catch{storage={getItem:()=>null}}
 const world=createLandscape(scene,storage),doors=world.doors,destinations=[...doors,...world.landmarks];
+const wallet=createWallet(storage);
 const places=doors;
 renderer.shadowMap.needsUpdate=true;
 const models=CHARACTERS.map(c=>createCharacter(c.id));
@@ -31,7 +34,7 @@ const previous=doors.find(d=>d.key===returned);
 if(previous){const spawn=world.safeSpawn({x:previous.x,z:previous.z+1});avatar.position.set(spawn.x,0,spawn.z)}
 let yaw=previous?0:-.9,pitch=.28,distance=11,angle=yaw,phase=0,near=null;
 body.rotation.y=angle;
-let game=null;const progressNodes=[];
+let game=null,bank=null;const progressNodes=[],placeButtons=new Map();
 let runMode=false;
 let waveUntil=0,selected=null;
 let progress=[];try{const saved=JSON.parse(storage.getItem('bigdata:welfare-quest:v3b1'));if(Array.isArray(saved))progress=saved}catch{}
@@ -39,8 +42,8 @@ function updateProgress(){const completed=places.reduce((n,_,i)=>n+Number(!!prog
 updateProgress();
 const keys=new Set();const stick={x:0,y:0};
 function clearInput(){keys.clear();stick.x=stick.y=0;$('nub').style.transform='';game?.release()}
-function modalOpen(){return !$('character-menu').hidden||!$('help').hidden||!$('mapmenu').hidden||!$('landmark-menu').hidden||!$('mission-menu').hidden}
-function enter(){if(!started||modalOpen()||!near)return;if(near.kind==='mission')game.open(near.key,portraits.front[CHARACTERS.indexOf(activeCharacter)]);else{$('landmark-title').textContent=near.label;$('landmark-description').textContent=near.description;$('landmark-menu').hidden=false;clearInput();$('landmark-close').focus()}}
+function modalOpen(){return !$('character-menu').hidden||!$('help').hidden||!$('mapmenu').hidden||!$('landmark-menu').hidden||!$('mission-menu').hidden||!$('bank-menu').hidden}
+function enter(){if(!started||modalOpen()||!near)return;if(near.kind==='mission')game.open(near.key,portraits.front[CHARACTERS.indexOf(activeCharacter)]);else if(near.kind==='bank')bank.open();else{$('landmark-title').textContent=near.label;$('landmark-description').textContent=near.description;$('landmark-menu').hidden=false;clearInput();$('landmark-close').focus()}}
 function bubble(title,sub){$('bubble').replaceChildren();const b=document.createElement('b'),sp=document.createElement('span');b.textContent=title;sp.textContent=sub;$('bubble').append(b,sp);$('bubble').classList.remove('dismissed');bubbleUntil=performance.now()+5000}
 let bubbleUntil=performance.now()+6500;
 let started=false,pendingCharacter=null;
@@ -78,7 +81,8 @@ $('character-start').onclick=()=>{
 };
 let remembered=null;try{remembered=localStorage.getItem('hwaseong:village:character')}catch{}
 if(previous){chooseCharacter(CHARACTERS.some(c=>c.id===remembered)?remembered:'koriyo');$('character-start').onclick()}else $('walk-start').focus();
-game=createMissionPanel({storage,getProgress:()=>progress,onComplete:(next)=>{progress=next;updateProgress()},onOpen:()=>{clearInput();look=null},onClose:(mission,completed)=>{clearInput();$('action').focus();bubble(completed?'미션을 완료했어요!':'산책을 이어가요',completed?'여행지도에 완료 표시를 남겼어요.':'같은 자리에서 다음 이야기를 찾아보세요.')}});
+game=createMissionPanel({storage,wallet,getProgress:()=>progress,onComplete:(next)=>{progress=next;updateProgress()},onOpen:()=>{clearInput();look=null},onClose:(mission,completed)=>{clearInput();$('action').focus();bubble(completed?'미션을 완료했어요!':'산책을 이어가요',completed?'여행지도에 완료 표시를 남겼어요.':'같은 자리에서 다음 이야기를 찾아보세요.')}});
+bank=createBankPanel({wallet,onOpen:()=>{clearInput();look=null},onClose:()=>{clearInput();$('action').focus();bubble('은행에서 나왔어요','모은 지원금 '+wallet.money.toLocaleString('ko-KR')+'만원 · 산책을 이어가요.')}});
 
 $('action').onclick=enter;
 $('runbtn').onclick=()=>{runMode=!runMode;$('runbtn').setAttribute('aria-pressed',String(runMode));$('runbtn').textContent=runMode?'걷기':'달리기'};
@@ -88,12 +92,15 @@ $('wave').onclick=()=>{waveUntil=performance.now()+2400;clearInput();bubble('반
 $('info').onclick=()=>{$('help').hidden=false;clearInput();$('close').focus()};
 $('close').onclick=()=>{$('help').hidden=true;$('info').focus()};
 $('mapbtn').onclick=()=>{$('mapmenu').hidden=false;clearInput();$('mapclose').focus()};
+$('minimap').onclick=()=>$('mapbtn').onclick();$('minimap').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('mapbtn').onclick()}};
+$('minimap-open').onclick=()=>$('mapbtn').onclick();
 $('mapclose').onclick=()=>{$('mapmenu').hidden=true;$('mapbtn').focus()};
 $('wander').onclick=()=>{selected=null;$('mapmenu').hidden=true;$('mapbtn').focus()};
-destinations.forEach((d,i)=>{const btn=document.createElement('button');btn.className='place';btn.textContent=d.label;const small=document.createElement('small');small.textContent=d.kind==='landmark'?'풍경과 이야기':progress[i]?'✓ 미션 완료':'복지 미션 · 목적지 선택';if(d.kind==='mission')progressNodes.push(small);btn.append(small);btn.onclick=()=>{selected=d;$('mapmenu').hidden=true;clearInput();bubble(d.label+'에 가볼까?','여행지도에서 금색 목적지를 확인해요.');$('mapbtn').focus()};$(d.kind==='landmark'?'landmarks':'places').append(btn)});
+destinations.forEach((d,i)=>{const btn=document.createElement('button');btn.className='place';btn.textContent=d.label;const small=document.createElement('small');small.textContent=d.kind==='bank'?'입장 가능 · 주식·적금':d.kind==='landmark'?'풍경과 이야기':progress[i]?'✓ 미션 완료':'복지 미션 · 목적지 선택';if(d.kind==='mission')progressNodes.push(small);btn.append(small);btn.onclick=()=>{selected=d;$('mapmenu').hidden=true;clearInput();bubble(d.label+'에 가볼까?','여행지도에서 금색 목적지를 확인해요.');$('mapbtn').focus()};placeButtons.set(d.key,btn);$(d.kind==='mission'?'places':'landmarks').append(btn)});
 for(const id of ['help','mapmenu'])$(id).addEventListener('click',e=>{if(e.target===$(id)){$(id).hidden=true;$(id==='help'?'info':'mapbtn').focus()}});
 addEventListener('keydown',e=>{
  if(game?.isOpen()){game.keyDown(e);return}
+ if(bank?.isOpen()){bank.keyDown(e);return}
  if(!$('character-menu').hidden){
   if(e.key==='Escape'){e.preventDefault();closeCharacters();return}
   if(e.key==='Tab'){const els=[...$('character-menu').querySelectorAll('button:not([hidden]):not(:disabled)')];if(e.shiftKey&&document.activeElement===els[0]){e.preventDefault();els.at(-1).focus()}else if(!e.shiftKey&&document.activeElement===els.at(-1)){e.preventDefault();els[0].focus()}}return;
@@ -118,12 +125,17 @@ const allowed=world.allowed;
 const mini=createMinimap({card:$('minimap-card'),canvas:$('minimap'),smaller:$('minimap-smaller'),larger:$('minimap-larger'),storage});
 function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();mini.resize();if(game?.isOpen())renderer.render(scene,camera)}addEventListener('resize',resize);resize();
 const camPos=new T.Vector3(),target=new T.Vector3();camera.position.set(avatar.position.x+Math.sin(yaw)*distance*Math.cos(pitch),1.4+distance*Math.sin(pitch),avatar.position.z+Math.cos(yaw)*distance*Math.cos(pitch));let then=performance.now(),mapTime=0;
-const fullMap=$('travelmap').getContext('2d');
-function drawMap(pos){world.drawMap(mini.context,pos,selected,progress,angle,mini.width,mini.height);if(!$('mapmenu').hidden)world.drawMap(fullMap,pos,selected,progress,angle,660,900,true)}
+const fullCanvas=$('travelmap'),fullMap=fullCanvas.getContext('2d');let mapHits=[];
+function drawMap(pos){
+ world.drawMap(mini.context,pos,selected,progress,angle,mini.width,mini.height);
+ if(!$('mapmenu').hidden){const w=Math.max(260,Math.round(fullCanvas.getBoundingClientRect().width)),h=Math.round(w*900/660),ratio=Math.min(devicePixelRatio||1,2);if(fullCanvas.width!==Math.round(w*ratio)||fullCanvas.height!==Math.round(h*ratio)){fullCanvas.width=Math.round(w*ratio);fullCanvas.height=Math.round(h*ratio)}fullMap.setTransform(ratio,0,0,ratio,0,0);mapHits=world.drawMap(fullMap,pos,selected,progress,angle,w,h,true)}
+}
+fullCanvas.onclick=e=>{const bounds=fullCanvas.getBoundingClientRect(),x=e.clientX-bounds.left,y=e.clientY-bounds.top;const hit=mapHits.find(b=>x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h)||mapHits.find(b=>Math.hypot(x-b.px,y-b.py)<12);if(hit)placeButtons.get(hit.key)?.onclick()};
 const doorMarker=new T.Mesh(new T.RingGeometry(.8,1,40),new T.MeshBasicMaterial({color:'#ffe59b',side:T.DoubleSide,transparent:true,opacity:.8}));doorMarker.rotation.x=-Math.PI/2;doorMarker.position.y=.13;scene.add(doorMarker);
 
 function frame(now){const dt=Math.min(.055,(now-then)/1000);then=now;
  if(game.isOpen()){game.tick(now);requestAnimationFrame(frame);return}
+ if(started&&!document.hidden)wallet.tick(dt);bank.tick(now);
  let x=stick.x+Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft'));
  let z=stick.y+Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.has('arrowup'));
  if(!started||modalOpen()||now<waveUntil){x=0;z=0}
@@ -142,10 +154,10 @@ function frame(now){const dt=Math.min(.055,(now-then)/1000);then=now;
  camPos.set(pos.x+sy*range,1.4+distance*Math.sin(pitch),pos.z+cy*range);camera.position.lerp(camPos,Math.min(1,dt*9));target.set(pos.x,1.35,pos.z);camera.lookAt(target);
  const closest=destinations.reduce((a,b)=>Math.hypot(a.x-pos.x,a.z-pos.z)<Math.hypot(b.x-pos.x,b.z-pos.z)?a:b);
  const next=Math.hypot(closest.x-pos.x,closest.z-pos.z)<3.25?closest:null;
- if(next!==near){near=next;$('action').hidden=!started||!near;if(near)$('action').textContent=near.label+(near.kind==='mission'?' 미션 입장':' 둘러보기')}
+ near=next;$('action').hidden=!started||!near;if(near)$('action').textContent=near.kind==='bank'?'은행 들어가기 · E':near.label+(near.kind==='mission'?' 미션 입장':' 둘러보기');
  const destination=selected||closest,metres=Math.round(Math.hypot(destination.x-pos.x,destination.z-pos.z));
  const guide=(selected?'목적지 · ':'가까운 곳 · ')+destination.label;if($('guide').textContent!==guide)$('guide').textContent=guide;
- $('distance').textContent=metres<4?(destination.kind==='mission'?'문 앞에 도착했어요. 미션에 입장해 보세요.':'도착했어요. 주변 풍경을 둘러보세요.'):activeCharacter.name+'의 발걸음으로 약 '+metres+'m 남았어요.';
+ $('distance').textContent=metres<4?(destination.kind==='bank'?'초록색 은행 문 앞이에요. E키나 입장 버튼을 눌러보세요.':destination.kind==='mission'?'문 앞에 도착했어요. 미션에 입장해 보세요.':'도착했어요. 주변 풍경을 둘러보세요.'):activeCharacter.name+'의 발걸음으로 약 '+metres+'m 남았어요.';
  doorMarker.visible=!!(selected||near);if(selected||near){doorMarker.position.x=(selected||near).x;doorMarker.position.z=(selected||near).z;doorMarker.scale.setScalar(reduced?1:1+Math.sin(now*.004)*.08)}
  if(now-mapTime>100){drawMap(pos);mapTime=now}
  world.animate(now/1000,reduced);

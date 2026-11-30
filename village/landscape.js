@@ -1,6 +1,7 @@
 import * as T from './three.module.js';
 import {roundedBoxGeometry,softRoofGeometry} from './soft-shapes.js?v=3';
 import {MAP,ROAD_BRANCHES,LABELS,readLayout,toWorld,toMap,traceSpine,spinePoints} from './layout.js?v=2';
+import {createMapLabels} from './map-labels.js?v=6';
 
 export function createLandscape(scene,storage){
  const layout=readLayout(storage),town=new T.Group();town.name='landscape';scene.add(town);
@@ -65,7 +66,8 @@ export function createLandscape(scene,storage){
   lamp(o.x-w/MAP.scale/2-7,o.y+20);flowers(o.x+w/MAP.scale/2+9,o.y+20,i%2?'#e9a1bd':'#fff1a8');
  }
  missionObjects.forEach(civic);
- const descriptions={goal:'여행의 끝에 만나는 꿈의 아파트. 북쪽 마을의 가장 높은 집이에요.',gtx:'역 앞에서 잠깐 쉬어가요. 철길 너머로 새로운 여행을 상상해 보세요.',tomb:'초록 잔디 언덕과 고즈넉한 길이 만나는 융건릉 산책길이에요.',bank:'마을의 은행이에요. 나무 그늘 아래 벤치에서 다음 여행을 준비해요.',tower:'서쪽 해안과 마을을 바라보는 전망대예요.'};
+ const descriptions={goal:'여행의 끝에 만나는 꿈의 아파트. 북쪽 마을의 가장 높은 집이에요.',gtx:'역 앞에서 잠깐 쉬어가요. 철길 너머로 새로운 여행을 상상해 보세요.',tomb:'초록 잔디 언덕과 고즈넉한 길이 만나는 융건릉 산책길이에요.',bank:'초록색 문 앞으로 오세요. 모은 지원금으로 주식과 적금을 체험할 수 있어요.',tower:'서쪽 해안과 마을을 바라보는 전망대예요.'};
+ let towerNumber=0;
  for(const o of layout){const p=group(o.x,o.y),v=toWorld(o.x,o.y);
   if(o.type==='goal'){
    for(const [x,w,h] of [[-4,6,16],[3,6,20]]){box(p,'#edf0e6',x,h/2,0,w,h,7);box(p,'#7bb5a8',x,h+.12,0,w+.3,1.2,7.3);for(let floor=0;floor<h/2.5-1;floor++)for(let col=0;col<3;col++){box(p,'#7fabb7',x-1.8+col*1.8,2+floor*2.3,3.55,1.15,1.3,.12);box(p,'#d7decf',x-1.8+col*1.8,1.28+floor*2.3,3.7,1.5,.15,.45)}}box(p,'#466b71',0,1.3,3.6,2.5,2.6,.2);label(p,'꿈의 아파트',0,3.6,3.8,7);block(o.x,o.y,14,8,21);
@@ -76,7 +78,16 @@ export function createLandscape(scene,storage){
   }else if(o.type==='tomb'){
    orb(p,'#7baf62',0,.5,-2,5,2.8,4);orb(p,'#8bb76e',5,.4,-4,3.8,2.2,3.2);for(const s of [-1,1]){box(p,'#a45342',s*3.4,2.3,4,.3,4.6,.3);box(p,'#874539',s*3.4,.2,4,.65,.4,.65)}box(p,'#a7503f',0,4.3,4,7.5,.35,.4);box(p,'#555b62',0,4.6,4,8,.35,1.3);label(p,'융건릉',0,3.7,4.25,3.5,'#854a3c');block(o.x,o.y-12,11,8,3);for(const s of [-1,1])mesh(p,tube,'#d7d3bd',s*2.7,.6,2,.4,1.2,.4);
   }else if(o.type==='bank'){
-   box(p,'#eee3d1',0,2.9,0,9,5.8,6.5);box(p,'#53777c',0,5.9,0,10,.6,7.5);for(const x of [-3,-1,1,3])mesh(p,tube,'#fff2d9',x,2.6,3.5,.23,5.2,.23);label(p,'화성 행복은행',0,4.9,3.8,8,'#446a74');block(o.x,o.y,10,7,6.5);
+   p.name='bank-building';box(p,'#eee3d1',0,2.9,0,9,5.8,6.5);box(p,'#53777c',0,5.9,0,10,.6,7.5);
+   for(const x of [-3.6,3.6]){mesh(p,tube,'#fff2d9',x,2.6,3.6,.3,5.2,.3);box(p,'#d4cbb7',x,.2,3.6,.9,.4,.9)}
+   // A clear double doorway, warm lamps, and a walkable mat face the approach path.
+   box(p,'#fff6dc',0,1.7,3.32,3.2,3.4,.25);box(p,'#254f4e',0,1.6,3.49,2.75,3.1,.14);
+   for(const x of [-.68,.68]){box(p,'#63aaa8',x,1.65,3.6,1.24,2.85,.12);box(p,'#c6e6dd',x,2.14,3.68,1.02,1.5,.06);box(p,'#d7b65b',x<0?-.15:.15,1.42,3.75,.09,.52,.1)}
+   box(p,'#397565',0,3.57,3.9,3.8,.28,1.7);box(p,'#f3cf77',0,3.47,4.7,3.7,.1,.12);
+   for(const x of [-1.8,1.8]){box(p,'#496b60',x,2.7,3.42,.16,.6,.15);orb(p,'#ffe6a0',x,2.6,3.58,.18,.28,.16)}
+   box(p,'#ddd5bd',0,.1,4.65,4.8,.2,2.8);box(p,'#72a18b',0,.22,5.12,3.4,.04,1.3);
+   for(const x of [-.32,.32])orb(p,'#fff3c8',x,.25,5.13+(x<0?.14:-.14),.12,.02,.22);
+   label(p,'입구',0,3.05,3.8,1.25,'#316f5e');label(p,'화성 행복은행',0,4.9,3.8,8,'#446a74');block(o.x,o.y,10,7,6.5);
   }else if(o.type==='tower'){
    for(const s of [-1,1])for(const z of [-1.3,1.3])box(p,'#9f805c',s*1.3,3,z,.18,6,.18);box(p,'#d8bb87',0,5.7,0,3.4,.35,3.4);mesh(p,roof,'#567b79',0,7,0,3,2,3);for(const z of [-1.6,1.6])box(p,'#b29467',0,6.25,z,3.2,.12,.12);block(o.x,o.y,3.5,3.5,8);
   }else if(o.type==='lake'){
@@ -95,7 +106,7 @@ export function createLandscape(scene,storage){
   else if(o.type==='signpost'){box(p,'#927957',0,1,0,.12,2,.12);label(p,String(o.label||'산책길').slice(0,24),0,1.9,.1,3.4,'#547b68')}
   else if(o.type==='house'){box(p,'#efe0c1',0,2,0,5,4,4);mesh(p,roof,'#d8977e',0,5,0,4.1,2.5,3.4);box(p,'#6c9ca5',-1.2,2,2.05,1,1.3,.1);box(p,'#92765b',.8,1.1,2.05,1,2.2,.1);block(o.x,o.y,5.5,4.5,6)}
   else if(o.type==='worker'&&o.kind==='farm'){for(let row=0;row<5;row++){box(p,'#947351',0,.06,-2+row*.8,4,.12,.45);for(let j=0;j<6;j++)orb(p,'#90b867',-1.7+j*.65,.27,-2+row*.8,.23,.22,.23)}}
-  if(['goal','gtx','tomb','bank','tower'].includes(o.type)){const names={goal:'꿈의 아파트',gtx:'GTX 동탄역',tomb:'융건릉',bank:'화성 행복은행',tower:'해안 전망대'};landmarks.push({key:o.type+'-'+landmarks.length,label:names[o.type],kind:'landmark',x:v.x,z:v.z+(o.type==='tower'?3.5:6.5),mapX:o.x,mapY:o.y,description:descriptions[o.type]})}
+  if(['goal','gtx','tomb','bank','tower'].includes(o.type)){const names={goal:'꿈의 아파트',gtx:'GTX 동탄역',tomb:'융건릉',bank:'화성 행복은행',tower:'해안 전망대 '+(o.type==='tower'?++towerNumber:'')};landmarks.push({key:o.type+'-'+landmarks.length,label:names[o.type],kind:o.type==='bank'?'bank':'landmark',x:v.x,z:v.z+(o.type==='tower'?3.5:o.type==='bank'?5.6:6.5),mapX:o.x,mapY:o.y,description:descriptions[o.type]})}
  }
  // Additional planting follows the original roads and keeps all entrances clear.
  function reserved(x,y,pad=0){if(bigObjects.some(o=>Math.hypot(x-o.x,y-o.y)<(o.type==='lake'?(o.r||52)+25:60)+pad))return true;if(spine.some(s=>Math.hypot(x-s.x,y-s.y)<40+pad))return true;return false}
@@ -113,15 +124,16 @@ export function createLandscape(scene,storage){
  function safeSpawn(point){if(allowed(point.x,point.z))return point;for(let r=1;r<=14;r+=.75)for(let a=0;a<Math.PI*2;a+=Math.PI/12){const p={x:point.x+Math.cos(a)*r,z:point.z+Math.sin(a)*r};if(allowed(p.x,p.z))return p}return start}
  for(const d of [...doors,...landmarks]){const point=safeSpawn(d);d.x=point.x;d.z=point.z;}
  function animate(t,reduced){if(reduced)return;for(const w of water){const a=w.mesh.geometry.attributes.position;for(let i=0;i<a.count;i++){const x=w.base[i*3],z=w.base[i*3+2];a.array[i*3+1]=w.base[i*3+1]+Math.sin(x*.6+z*.25+t*1.25)*(w.ocean?.035:.018)}a.needsUpdate=true}boats.forEach((b,i)=>{b.position.y=.15+Math.sin(t*1.2+i)*.07;b.rotation.z=Math.sin(t+i)*.035});clouds.forEach((c,i)=>{c.position.x+=Math.sin(t*.02+i)*.0008})}
+ const mapLabels=createMapLabels([...doors,...landmarks]);
  function drawMap(c,pos,selected,progress,angle,width,height,large=false){
   c.clearRect(0,0,width,height);c.fillStyle='#f5f8ee';c.fillRect(0,0,width,height);const margin=large?24:10,scale=Math.min((width-margin*2)/MAP.width,(height-margin*2)/MAP.height),ox=(width-MAP.width*scale)/2,oy=(height-MAP.height*scale)/2;
   c.drawImage(groundCanvas,ox,oy,MAP.width*scale,MAP.height*scale);
   const dot=(x,y)=>[ox+x*scale,oy+y*scale];
   for(const o of layout.filter(o=>o.type==='lake')){const [x,y]=dot(o.x,o.y);c.fillStyle='#65b9c8';c.beginPath();c.ellipse(x,y,(o.r||52)*scale,(o.r||52)*scale*.8,0,0,Math.PI*2);c.fill()}
-  for(const d of [...doors,...landmarks]){const [x,y]=dot(d.mapX,d.mapY);c.fillStyle=d===selected?'#dc952e':d.kind==='landmark'?'#678a9b':progress[d.index]?'#357f68':'#b57b58';const size=large?6:4;c.beginPath();c.roundRect(x-size,y-size,size*2,size*2,2);c.fill();if(large&&!d.key.startsWith('tower-')){c.font='bold 22px "Noto Sans CJK KR",sans-serif';c.fillStyle='#234e46';c.textAlign=d.mapX>650?'right':'left';c.fillText(d.label,x+(d.mapX>650?-10:10),y-9)}}
   const mp=toMap(pos.x,pos.z),[px,py]=dot(mp.x,mp.y);
   if(selected){const dest=toMap(selected.x,selected.z),[tx,ty]=dot(dest.x,dest.y);c.strokeStyle='#cf8a29';c.lineWidth=2;c.setLineDash([4,4]);c.beginPath();c.moveTo(px,py);c.lineTo(tx,ty);c.stroke();c.setLineDash([]);c.beginPath();c.arc(tx,ty,large?11:8,0,Math.PI*2);c.stroke()}
-  c.save();c.translate(px,py);c.rotate(-angle);c.fillStyle='#fff';c.beginPath();c.arc(0,0,7,0,Math.PI*2);c.fill();c.fillStyle='#1d6b61';c.beginPath();c.moveTo(0,8);c.lineTo(-5,-5);c.lineTo(5,-5);c.closePath();c.fill();c.restore();c.fillStyle='#36594e';c.font='bold '+(large?16:14)+'px system-ui';c.textAlign='left';c.fillText('N',8,18);
+  const labels=mapLabels.draw(c,width,height,large,dot,selected,progress);
+  c.save();c.translate(px,py);c.rotate(-angle);c.fillStyle='#fff';c.beginPath();c.arc(0,0,7,0,Math.PI*2);c.fill();c.fillStyle='#1d6b61';c.beginPath();c.moveTo(0,8);c.lineTo(-5,-5);c.lineTo(5,-5);c.closePath();c.fill();c.restore();c.fillStyle='#36594e';c.font='bold '+(large?16:14)+'px system-ui';c.textAlign='left';c.fillText('N',8,15);return labels;
  }
  function region(x,z){const p=toMap(x,z);return p.x<300?'제부도 · 서해 산책길':p.y<380?'역과 주거마을':p.y>920?'청년 · 가족마을':p.x>640?'동탄 · 공원 산책길':'융건릉 · 중앙마을'}
  return {layout,doors,landmarks,obstacles,cameraBlocks,start:safeSpawn(start),allowed,safeSpawn,animate,drawMap,region,groundCanvas};

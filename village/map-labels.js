@@ -1,0 +1,43 @@
+// Callouts share the same map coordinates as the buildings and their entrances.
+const SHORT=['행정복지','학교','청년센터','웨딩홀','주거상담','노인복지','행복복지','자원순환','여울공원','제부도','호수공원'];
+export function createMapLabels(destinations){
+ let cachedKey='',cached=[];
+ const title=(d,large)=>large?d.label:d.kind==='mission'?SHORT[d.index]:d.kind==='bank'?'은행':d.key.startsWith('gtx-')?'GTX역':d.key.startsWith('goal-')?'아파트':d.key.startsWith('tomb-')?'융건릉':d.label.replace('해안 ','');
+ function layout(c,width,height,large,project,selected){
+  const compact=width<175,key=[width,height,large,compact?selected?.key:''].join(':');
+  if(key===cachedKey)return cached;
+  const font=large?Math.max(14,Math.min(20,width/25)):14,row=font+8,gap=3;
+  c.font='700 '+font+'px "Malgun Gothic","Noto Sans CJK KR",sans-serif';
+  const visible=compact?destinations.filter(d=>d===selected||d.kind==='bank'||d.key.startsWith('tomb-')||d.key.startsWith('gtx-')):destinations;
+  const boxes=[];
+  for(const left of [true,false]){
+   const lane=visible.filter(d=>(d.mapX<480)===left).map(d=>{
+    const [px,py]=project(d.mapX,d.mapY);let text=title(d,large),max=width/2-12;
+    while(c.measureText(text).width+14>max&&text.length>2)text=text.slice(0,-1);
+    const w=c.measureText(text).width+14;
+    return {key:d.key,d,text,font,x:left?5:width-w-5,y:py-row/2,w,h:row,px,py};
+   }).sort((a,b)=>a.py-b.py||a.px-b.px);
+   let floor=large?24:18;
+   for(const b of lane){b.y=Math.max(floor,Math.min(height-row-6,b.y));floor=b.y+row+gap}
+   let ceiling=height-6;
+   for(let i=lane.length-1;i>=0;i--){const b=lane[i];b.y=Math.min(b.y,ceiling-row);ceiling=b.y-gap}
+   boxes.push(...lane);
+  }
+  cachedKey=key;cached=boxes;return boxes;
+ }
+ function draw(c,width,height,large,project,selected,progress){
+  const boxes=layout(c,width,height,large,project,selected);
+  const color=d=>d===selected?'#ae701a':d.kind==='bank'?'#246c61':d.kind==='mission'?(progress[d.index]?'#39785a':'#a15f43'):'#4b7186';
+  c.save();c.lineWidth=1;
+  for(const b of boxes){c.strokeStyle=color(b.d)+'99';c.beginPath();c.moveTo(b.px,b.py);c.lineTo(Math.max(b.x,Math.min(b.x+b.w,b.px)),b.y+b.h/2);c.stroke()}
+  for(const d of destinations){
+   const [x,y]=project(d.mapX,d.mapY);c.fillStyle=color(d);c.strokeStyle='#fffdf0';c.lineWidth=1.5;c.beginPath();c.arc(x,y,large?4.5:3.5,0,Math.PI*2);c.fill();c.stroke();
+  }
+  for(const b of boxes){
+   const chosen=b.d===selected;c.fillStyle=chosen?'#ffe6a3':'#fffdf3ee';c.strokeStyle=chosen?'#b9832b':'#d3dec8';c.beginPath();c.roundRect(b.x,b.y,b.w,b.h,7);c.fill();c.stroke();
+   c.fillStyle=color(b.d);c.font='700 '+b.font+'px "Malgun Gothic","Noto Sans CJK KR",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(b.text,b.x+b.w/2,b.y+b.h/2+.5);
+  }
+  c.restore();return boxes;
+ }
+ return {draw};
+}

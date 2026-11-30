@@ -1,13 +1,11 @@
 import {createMission,MISSION_INFO} from './games/missions.js?v=5';
+import {createWallet} from './wallet.js?v=6';
 
-export function createMissionPanel({storage,getProgress,onComplete,onOpen,onClose}){
+export function createMissionPanel({storage,wallet=createWallet(storage),getProgress,onComplete,onOpen,onClose}){
  const $=id=>document.getElementById(id),panel=$('mission-menu'),canvas=$('mission-canvas'),ctx=canvas.getContext('2d');
  const KM={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',a:'left',s:'down',d:'right',' ':'space',e:'e'};
- let game=null,current=null,portrait='',finished=false,lastTime=0,extra=['2000','0','3','0','0','0'];
- try{const saved=storage.getItem('bigdata:welfare-extra:v3b1');if(saved)extra=saved.split('|')}catch{}
- let money=Number.isFinite(Number(extra[0]))?Math.max(0,Number(extra[0])):2000;
- const companions=Math.max(0,Math.min(3,Number(extra[1])||0));
- function saveMoney(value){money=value;extra[0]=String(money);try{storage.setItem('bigdata:welfare-extra:v3b1',extra.join('|'))}catch{}$('mission-wallet').textContent='모은 지원금 '+money.toLocaleString('ko-KR')+'만원'}
+ let game=null,current=null,portrait='',finished=false,lastTime=0;
+ function saveMoney(value){wallet.setMoney(value);$('mission-wallet').textContent='모은 지원금 '+wallet.money.toLocaleString('ko-KR')+'만원'}
  function isolate(on){for(const el of document.body.children)if(!['mission-menu','loading'].includes(el.id)&&el.tagName!=='SCRIPT')el.inert=on}
  function release(){game?.release()}
  function close(){if(panel.hidden)return;release();game?.dispose();game=null;panel.hidden=true;isolate(false);onClose?.(current,finished)}
@@ -15,16 +13,16 @@ export function createMissionPanel({storage,getProgress,onComplete,onOpen,onClos
   const info=MISSION_INFO.find(m=>m.key===key);if(!info)return false;
   game?.dispose();current=info;portrait=image;finished=false;lastTime=performance.now();
   const hero=new Image();hero.src=image;
-  game=createMission(key,{context:ctx,heroImage:hero,initialMoney:money,companions,onMoney:saveMoney});
+  game=createMission(key,{context:ctx,heroImage:hero,initialMoney:wallet.money,companions:wallet.companions,onMoney:saveMoney});
   $('mission-title').textContent=info.name;$('mission-hint').textContent=info.hint;
-  $('mission-wallet').textContent='모은 지원금 '+money.toLocaleString('ko-KR')+'만원';
+  $('mission-wallet').textContent='모은 지원금 '+wallet.money.toLocaleString('ko-KR')+'만원';
   $('mission-result').hidden=true;$('mission-sound').textContent='소리 켜짐';$('mission-sound').setAttribute('aria-pressed','true');
   panel.hidden=false;isolate(true);onOpen?.();canvas.focus();return true;
  }
  function finish(){
   if(finished)return;finished=true;release();
   const index=MISSION_INFO.findIndex(m=>m.key===current.key),progress=Array.from({length:11},(_,i)=>getProgress()[i]?1:0);
-  progress[index]=1;const reward=2000+companions*200;saveMoney(game.money+reward);
+  progress[index]=1;const reward=2000+wallet.companions*200;saveMoney(game.money+reward);
   try{storage.setItem('bigdata:welfare-quest:v3b1',JSON.stringify(progress))}catch{}
   onComplete?.(progress,current);
   $('mission-result-title').textContent='미션 성공!';$('mission-reward').textContent=reward.toLocaleString('ko-KR')+'만원 획득 · '+progress.filter(Boolean).length+' / 11 완료';
