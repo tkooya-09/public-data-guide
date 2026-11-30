@@ -1,3 +1,4 @@
+import {attachSculpt} from './sculpt-models.js?v=24';
 import * as T from './three.module.js';
 const sphere=new T.SphereGeometry(1,24,16),mats=new Map();
 const colors=['#a99a92','#ad815f','#efa94a','#fff3eb','#80b28b','#98c17b','#a87956','#eee8dd','#ab7e58','#fff6df','#d5a361','#efa9b6'];
@@ -43,5 +44,5 @@ export function createCreature(id,pirate=false){
  if(id===9)cone('#eac15a',.63,1.24,.19,.19,.36).rotation.z=-Math.PI/2;
 
  }else{if(id===0){p(c,.3,.96,-.5,.4,.65,.25);for(const x of [.12,.3,.48])p('#805637',x,.98,-.68,.035,.55,.035)}if(id===1||id===2)for(const s of [-1,1])cone(c,s*.4,1.98,0,.19,.42);if(id===3)for(let j=0;j<12;j++){const a=j*Math.PI/6;p('#a3754b',Math.cos(a)*.5,1.47+Math.sin(a)*.47,-.18,.23,.23,.2)}if(id===5)line([[-.42,1.82,.05],[0,1.93,.3],[.42,1.82,.05]],'#344668',.06)}
- if(!pirate&&(id===1||id===11)){const body=g.getObjectByName('body');body.scale.x*=1.2;body.scale.z*=1.15;const belly=g.getObjectByName('belly');belly.position.z+=.09;belly.scale.x*=1.12;if(id===11){const snout=g.getObjectByName('pig-snout');snout.scale.multiplyScalar(1.15);snout.position.z+=.035;g.children.filter(o=>o.name==='nostril').forEach(o=>o.position.z=.61);}g.scale.setScalar(id===1?1.25:1.2);}else g.scale.setScalar(.9);return g;
+ if(!pirate&&(id===1||id===11)){const body=g.getObjectByName('body');body.scale.x*=1.2;body.scale.z*=1.15;const belly=g.getObjectByName('belly');belly.position.z+=.09;belly.scale.x*=1.12;if(id===11){const snout=g.getObjectByName('pig-snout');snout.scale.multiplyScalar(1.15);snout.position.z+=.035;g.children.filter(o=>o.name==='nostril').forEach(o=>o.position.z=.61);}g.scale.setScalar(id===1?1.25:1.2);}else g.scale.setScalar(.9);attachSculpt(g,(pirate?'pirate-':'guardian-')+id);return g;
 }

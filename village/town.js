@@ -1,7 +1,7 @@
-import {createDefense} from './defense.js?v=21';
-import {createBandits} from './bandits.js?v=13';
+import {createDefense} from './defense.js?v=24';
+import {createBandits} from './bandits.js?v=24';
 import * as T from './three.module.js';
-import {CHARACTERS,createCharacter,characterPortraits} from './characters.js?v=20';
+import {CHARACTERS,createCharacter,characterPortraits} from './characters.js?v=24';
 import {createLandscape} from './landscape.js?v=16';
 import {createMinimap} from './minimap.js?v=4';
 import {createMissionPanel} from './mission-panel.js?v=19';
@@ -74,7 +74,7 @@ CHARACTERS.forEach((c,i)=>{
 function closeCharacters(){$('character-menu').hidden=true;characterIsolation(false);clearInput();$(started?'characterbtn':'walk-start').focus()}
 function openCharacters(){mobile?.closeMenu();chooseCharacter(started?activeCharacter.id:(CHARACTERS.some(c=>c.id===remembered)?remembered:'koriyo'));$('character-close').hidden=false;$('character-menu').hidden=false;clearInput();viewControls?.release();characterIsolation(true);characterButtons[CHARACTERS.indexOf(pendingCharacter)].focus()}
 function refreshHeroPortraits(){const next=characterPortraits(models);portraits.front=next.front;portraits.back=next.back;setPortraitView($('backview').getAttribute('aria-pressed')==='true');renderer.shadowMap.needsUpdate=true;}
-Promise.all(models.map(model=>model.ready)).then(results=>{if(results.some(Boolean))refreshHeroPortraits()}).catch(error=>console.warn('Portrait refresh skipped',error));
+const heroesReady=Promise.all(models.map(model=>model.ready)).then(results=>{if(results.some(Boolean))refreshHeroPortraits()}).catch(error=>console.warn('Portrait refresh skipped',error));
 $('characterbtn').onclick=openCharacters;$('walk-start').onclick=openCharacters;
 $('character-close').onclick=closeCharacters;
 $('character-menu').addEventListener('click',e=>{if(e.target===$('character-menu'))closeCharacters()});
@@ -141,7 +141,7 @@ function refreshGuardList(){
  const list=$('guard-cards'),roster=defense?.roster()||[];list.replaceChildren();
  $('guard-cancel').hidden=!defense?.selectedGuard;
  if(!roster.length){const note=document.createElement('p');note.textContent='아직 친구가 없어요. 융건릉에서 영입하거나 미션을 완료하세요.';list.append(note)}
- for(const g of roster){const card=document.createElement('button');card.type='button';card.className='guard-card';card.setAttribute('aria-pressed',String(g.uid===defense.selectedGuard));const img=document.createElement('img');img.src='./assets/guardians/'+g.id+'.png?v=17';img.alt='';img.width=64;img.height=64;const name=document.createElement('strong');name.textContent=g.name;const terrain=document.createElement('small');terrain.textContent=g.terrain;const hp=document.createElement('small');hp.textContent='♥ '+g.hp+'/'+g.maxHp;card.append(img,name,terrain,hp);card.onclick=()=>{defense.selectGuard(g.uid);refreshGuardList();$('guard-placement-hint').textContent=g.name+'를 놓을 '+g.terrain+'의 초록색 자리를 눌러주세요.'};list.append(card)}
+ for(const g of roster){const card=document.createElement('button');card.type='button';card.className='guard-card';card.setAttribute('aria-pressed',String(g.uid===defense.selectedGuard));const img=document.createElement('img');img.src='./assets/sculpt/guardian-'+g.id+'.png?v=24';img.alt='';img.width=64;img.height=64;const name=document.createElement('strong');name.textContent=g.name;const terrain=document.createElement('small');terrain.textContent=g.terrain;const hp=document.createElement('small');hp.textContent='♥ '+g.hp+'/'+g.maxHp;card.append(img,name,terrain,hp);card.onclick=()=>{defense.selectGuard(g.uid);refreshGuardList();$('guard-placement-hint').textContent=g.name+'를 놓을 '+g.terrain+'의 초록색 자리를 눌러주세요.'};list.append(card)}
 }
 $('guard-cancel').onclick=()=>{defense.selectGuard(null);refreshGuardList();$('guard-placement-hint').textContent='친구 사진을 누른 뒤 초록색 자리를 눌러주세요.'};
 $('missionbtn').onclick=()=>{$('mapbtn').onclick();$('atlas-list-tab').onclick();$('atlas-list-tab').focus()};
@@ -184,4 +184,4 @@ function frame(now){const dt=Math.min(.055,(now-then)/1000);then=now;
 
  renderer.render(scene,camera);requestAnimationFrame(frame)}
 mobile=createMobileUI({onMap:()=>$('mapbtn').onclick(),onMenuOpen:()=>{clearInput();viewControls.release()}});
-frame(performance.now());$('loading').hidden=true;
+frame(performance.now());heroesReady.finally(()=>{$('loading').hidden=true});

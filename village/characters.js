@@ -1,7 +1,7 @@
 import * as T from './three.module.js';
 
 
-import {upgradeHero} from './triposr-heroes.js?v=20';
+import {upgradeSculptHero} from './sculpt-models.js?v=24';
 import {createHero} from './hero-friends.js?v=14';
 export const CHARACTERS=[
  {id:'koriyo',name:'코리요',description:'노란 별 머리의 다정한 탐험대장',color:'#ffd24d'},
@@ -9,7 +9,7 @@ export const CHARACTERS=[
  {id:'dalkong',name:'달콩이',description:'알록달록 알 모자를 쓴 씩씩한 친구',color:'#c6ce83'},
  {id:'trex',name:'티렉스',description:'초록빛 몸과 튼튼한 꼬리의 공룡 친구',color:'#79b58b'}
 ];
-export function createCharacter(id){const model=createHero(id);model.ready=upgradeHero(id,model);return model}
+export function createCharacter(id){const model=createHero(id);model.ready=upgradeSculptHero(id,model);return model}
 
 // Use the same models for selection portraits and for the walking avatar.
 export function characterPortraits(models){

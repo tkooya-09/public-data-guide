@@ -1,3 +1,4 @@
+import {attachSculpt,animateSculptActor} from './sculpt-models.js?v=24';
 import * as T from './three.module.js';
 import {toWorld} from './layout.js';
 // Shared geometries and materials keep twenty roaming neighbours inexpensive.
@@ -28,6 +29,7 @@ export function createBandits(scene,world,wallet,onHit){
   if(mouse){const curve=new T.CatmullRomCurve3([new T.Vector3(0,.5,-.24),new T.Vector3(.42,.4,-.55),new T.Vector3(.58,.7,-.65)]);body.add(new T.Mesh(new T.TubeGeometry(curve,14,.035,6,false),mat('#d49a8e')))}
   // Each territory has a visible bush which conceals the crouching thief.
   const bush=new T.Group();bush.position.set(home.x,0,home.z);scene.add(bush);for(let n=0;n<5;n++)part(bush,n%2?'#739451':'#88a660',Math.sin(n*2.4)*.55,.43,Math.cos(n*2.4)*.45,.56,.52,.5);
+  attachSculpt(body,'bandit-'+(mouse?0:1));
   actors.push({root,body,home,arms,feet,mode:'hide',timer:2+i*.7,angle:i*2.4,cool:0,name:mouse?'찍이':'두리'});
  }
  let protection=5,time=0;
@@ -45,6 +47,7 @@ export function createBandits(scene,world,wallet,onHit){
    if(len>.1){const nx=p.x+dx/len*step,nz=p.z+dz/len*step;if(safe(nx,p.z))p.x=nx;if(safe(p.x,nz))p.z=nz;a.root.rotation.y=Math.atan2(dx,dz)}
    if(a.mode==='return'&&Math.hypot(p.x-a.home.x,p.z-a.home.z)<.35){a.mode='hide';a.timer=5+iTime(a);}
    if(a.mode==='chase'&&dist<1.05&&a.body.position.y>-.35&&protection<=0&&a.cool<=0){const loss=Math.floor(wallet.money*.1);if(loss>0)wallet.setMoney(wallet.money-loss);protection=8;a.cool=18;a.mode='return';a.timer=20;onHit({name:a.name,loss,balance:wallet.money})}
+   animateSculptActor(a.body,dt,false,!reduced&&len>.1);
    const swing=reduced?0:Math.sin(time*9)*.16;a.arms.forEach((m,i)=>m.rotation.x=(i?1:-1)*swing);a.feet.forEach((m,i)=>m.position.z=.07+(i?1:-1)*swing);
   }
  }
