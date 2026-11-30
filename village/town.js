@@ -1,5 +1,5 @@
 import * as T from './three.module.js';
-import {CHARACTERS,createCharacter,characterPortraits} from './characters.js?v=5';
+import {CHARACTERS,createCharacter,characterPortraits} from './characters.js?v=guide-9';
 import {createLandscape} from './landscape.js?v=6';
 import {createMinimap} from './minimap.js?v=4';
 import {createMissionPanel} from './mission-panel.js?v=6';
