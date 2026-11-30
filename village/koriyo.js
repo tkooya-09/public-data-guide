@@ -2,7 +2,7 @@ import * as T from './three.module.js';
 
 // Playable interpretation of the user's AI 혁신학교 / 스마트도시 turnaround.
 // The star, orange caps and tail markings are closed volumes, visible from behind.
-const GOLD='#ffd24d',ORANGE='#ffa53b',CREAM='#fff3d6',BLUE='#3a6bff',INK='#1d2b53';
+const GOLD='#ffd24d',CREAM='#fff3d6',INK='#67452f';
 
 // A closed cushion following a rounded silhouette.
 function cushion(outline,center,depth,segments=96,rings=28){
@@ -47,7 +47,7 @@ export function createKoriyo(){
  function puff(parent,color,x,y,z,w,h,d,name){const m=new T.Mesh(sphere,mat(color));m.position.set(x,y,z);m.scale.set(w,h,d);if(name)m.name=name;parent.add(m);return m}
  function line(parent,points,color,radius=.02,closed=false){const path=new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p)),closed,'centripetal');const mesh=new T.Mesh(new T.TubeGeometry(path,Math.min(160,Math.max(20,points.length*3)),radius,8,closed),mat(color,true));parent.add(mesh);return mesh}
 
- puff(body,GOLD,0,1.08,0,.35,.46,.3,'koriyo-torso');
+ puff(body,GOLD,0,1.08,0,.37,.46,.31,'koriyo-torso');
  puff(body,GOLD,0,1.46,0,.19,.2,.2);
  const head=new T.Group();head.name='koriyo-head';head.position.set(0,2.08,0);body.add(head);
  const outline=[[0,.81],[.16,.73],[.31,.49],[.62,.45],[.8,.33],[.78,.15],[.68,-.11],[.65,-.36],[.51,-.51],[.25,-.6],[0,-.62],[-.25,-.6],[-.51,-.51],[-.65,-.36],[-.68,-.11],[-.78,.15],[-.8,.33],[-.62,.45],[-.31,.49],[-.16,.73]];
@@ -58,35 +58,21 @@ export function createKoriyo(){
  }
  puff(head,CREAM,0,-.345,.476,.23,.17,.104,'koriyo-muzzle');
  for(const s of [-1,1])puff(head,INK,s*.046,-.25,.572,.019,.014,.012);
- line(head,[[-.105,-.34,.567],[-.057,-.373,.58],[0,-.379,.586],[.06,-.36,.579],[.105,-.324,.568]],INK,.014);
+ line(head,[[-.105,-.34,.567],[-.058,-.377,.58],[0,-.392,.586],[.058,-.377,.58],[.105,-.34,.567]],INK,.014);
 
- // Cat-eye sunglasses follow the face, including the bridge and temple arms.
- const glasses=new T.Group();glasses.name='koriyo-sunglasses';head.add(glasses);
- const eyes=[],lensShape=new T.Shape();
- lensShape.moveTo(.095,.105);lensShape.bezierCurveTo(.18,.205,.48,.335,.668,.29);lensShape.bezierCurveTo(.705,.25,.64,.015,.545,-.105);lensShape.bezierCurveTo(.45,-.21,.252,-.185,.17,-.085);lensShape.bezierCurveTo(.125,-.03,.10,.045,.095,.105);
- const lensZ=x=>.63-.27*Math.pow(Math.abs(x)/.72,2);
- for(const s of [-1,1]){
-  // Subdivide before bending so broad triangles cannot cut through the head.
-  const flat=new T.ShapeGeometry(lensShape,20).toNonIndexed(),points=[],normals=[];
-  function triangle(a,b,c,level){
-   if(level){const ab=a.clone().add(b).multiplyScalar(.5),bc=b.clone().add(c).multiplyScalar(.5),ca=c.clone().add(a).multiplyScalar(.5);triangle(a,ab,ca,level-1);triangle(ab,b,bc,level-1);triangle(ca,bc,c,level-1);triangle(ab,bc,ca,level-1);return}
-   for(const v of s>0?[a,b,c]:[c,b,a]){const x=v.x*s,n=new T.Vector3(.54*x/(.72*.72),0,1).normalize();points.push(x,v.y,lensZ(x));normals.push(n.x,n.y,n.z)}
-  }
-  const source=flat.attributes.position;
-  for(let i=0;i<source.count;i+=3)triangle(new T.Vector3().fromBufferAttribute(source,i),new T.Vector3().fromBufferAttribute(source,i+1),new T.Vector3().fromBufferAttribute(source,i+2),2);
-  flat.dispose();const geometry=new T.BufferGeometry();geometry.setAttribute('position',new T.Float32BufferAttribute(points,3));geometry.setAttribute('normal',new T.Float32BufferAttribute(normals,3));
-  const p=geometry.attributes.position,color=[];
-  const top=new T.Color('#163c85'),bottom=new T.Color('#2463b8'),tint=new T.Color();
-  for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i);p.setXYZ(i,x,y,lensZ(x));tint.copy(bottom).lerp(top,T.MathUtils.clamp((y+.18)/.5,0,1));color.push(tint.r,tint.g,tint.b)}
-  geometry.setAttribute('color',new T.Float32BufferAttribute(color,3));
-  const lens=new T.Mesh(geometry,new T.MeshPhysicalMaterial({vertexColors:true,roughness:.24,metalness:.1,clearcoat:.65,clearcoatRoughness:.16,side:T.DoubleSide}));lens.name='koriyo-blue-lens';glasses.add(lens);
-  const rim=lensShape.getPoints(28).slice(0,-1).map(v=>[s*v.x,v.y,lensZ(v.x)+.006]);line(glasses,rim,'#2654b5',.023,true).name='koriyo-glasses-frame';
-  line(glasses,[[s*.15,.14,lensZ(.15)+.02],[s*.32,.235,lensZ(.32)+.025],[s*.51,.278,lensZ(.51)+.02],[s*.64,.272,lensZ(.64)+.015]],BLUE,.008);
-  line(glasses,[[s*.672,.25,lensZ(.672)],[s*.78,.235,.23],[s*.82,.18,-.03],[s*.79,.14,-.16],[s*.71,.10,-.34]],'#2654b5',.025).name='koriyo-glasses-temple';
-  const eye=puff(glasses,'#142b76',s*.295,-.032,lensZ(.295)+.01,.055,.067,.012,'koriyo-eye');eyes.push(eye);
-  const glint=puff(glasses,'#83bafa',s*.49,.179,lensZ(.49)+.019,.019,.05,.007);glint.rotation.z=-s*.44;
+ // Round, warm eyes sit directly on the face. Blink the complete eye group
+ // so the whites, pupils and highlights close together without leaving dots.
+ const eyes=[];
+ for(const side of [-1,1]){
+  const eye=new T.Group();eye.name='koriyo-eye';eye.position.set(side*.275,.045,.525);eye.rotation.y=side*.32;head.add(eye);eyes.push(eye);
+  puff(eye,'#98683e',0,0,0,.157,.19,.034);
+  puff(eye,'#fffdf7',0,0,.019,.145,.178,.036);
+  puff(eye,'#815431',0,-.008,.048,.108,.143,.025);
+  puff(eye,'#483629',0,-.011,.069,.071,.107,.013);
+  puff(eye,'#ffffff',-.031,.047,.085,.032,.039,.008,'koriyo-eye-highlight');
+  puff(eye,'#fff7dd',.032,-.054,.085,.014,.017,.006);
+  const blush=puff(head,'#f4ad98',side*.455,-.167,.439,.077,.038,.018,'koriyo-blush');blush.rotation.y=side*.55;
  }
- line(glasses,[[-.105,.093,lensZ(.105)],[0,.115,.64],[.105,.093,lensZ(.105)]],'#2654b5',.026);
 
  const tail=new T.Group();tail.name='koriyo-tail';tail.position.set(0,.72,-.2);tail.rotation.y=1.0;body.add(tail);
  const tailOutline=[[.03,.12],[.28,.15],[.51,.27],[.74,.56],[.87,.6],[.93,.5],[.9,.29],[1.02,.24],[1.04,.12],[.94,.01],[.69,-.075],[.38,-.07],[.12,-.025]];
@@ -111,7 +97,7 @@ export function createKoriyo(){
   body.position.y=moving?Math.abs(Math.sin(phase))*.055:Math.sin(t*2.4)*.016;
   body.rotation.z=moving?Math.sin(phase)*.025:0;
   head.rotation.z=Math.sin(t*1.5)*.025;head.rotation.y=Math.sin(t*.8)*.035;
-  const blink=t%4.6;eyes.forEach(e=>e.scale.y=.067*(blink>4.38?Math.max(.12,Math.abs(blink-4.49)/.11):1));
+  const blink=t%4.6;eyes.forEach(e=>e.scale.y=blink>4.38?Math.max(.12,Math.abs(blink-4.49)/.11):1);
   tail.rotation.y=1.0+Math.sin(t*3)*.14;tail.rotation.z=Math.sin(t*2)*.035;
   arms.forEach((a,i)=>{a.rotation.x=moving?Math.sin(phase+i*Math.PI)*.42:Math.sin(t*2+i)*.035;a.rotation.z=i===1&&waving?2.15+Math.sin(t*14)*.2:(i?-.08:.08)});
   feet.forEach((f,i)=>{f.position.z=.01+(moving?Math.sin(phase+i*Math.PI)*.23:0);f.position.y=.4+(moving?Math.max(0,Math.sin(phase+i*Math.PI))*.14:0)});

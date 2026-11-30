@@ -1,9 +1,9 @@
 import * as T from './three.module.js';
 import {roundedBoxGeometry} from './soft-shapes.js?v=3';
-import {createKoriyo} from './koriyo.js?v=guide-9';
+import {createKoriyo} from './koriyo.js?v=cute-10';
 
 export const CHARACTERS = [
- {id:'koriyo',name:'코리오',description:'별 모양 머리와 파란 선글라스의 스마트 친구',color:'#ffd24d'},
+ {id:'koriyo',name:'코리오',description:'반짝이는 눈과 발그레한 볼의 별 머리 친구',color:'#ffd24d'},
  {id:'rabbit',name:'토리',description:'긴 귀와 분홍 가방의 토끼 탐험가',color:'#ef94af'},
  {id:'cat',name:'나비',description:'뾰족한 귀와 파란 스카프의 고양이',color:'#e8a85c'},
  {id:'robot',name:'루미',description:'반짝이는 안테나의 민트빛 로봇',color:'#70c9bf'}
