@@ -1,4 +1,4 @@
-import {createDefense} from './defense.js?v=14';
+import {createDefense} from './defense.js?v=15';
 import {createBandits} from './bandits.js?v=13';
 import * as T from './three.module.js';
 import {CHARACTERS,createCharacter,characterPortraits} from './characters.js?v=14';
@@ -95,7 +95,7 @@ $('landmark-menu').addEventListener('click',e=>{if(e.target===$('landmark-menu')
 $('wave').onclick=()=>{waveUntil=performance.now()+2400;clearInput();bubble('반가워! 나는 '+activeCharacter.name+'야.','오늘도 너와 함께라서 신나!')};
 $('info').onclick=()=>{mobile?.closeMenu();$('help').hidden=false;clearInput();viewControls?.release();$('close').focus()};
 $('close').onclick=()=>{$('help').hidden=true;$('info').focus()};
-$('mapbtn').onclick=()=>{mobile?.openMap();$('mapmenu').hidden=false;clearInput();viewControls?.release();$('mapclose').focus()};
+$('mapbtn').onclick=()=>{refreshGuardList();mobile?.openMap();$('mapmenu').hidden=false;clearInput();viewControls?.release();$('mapclose').focus()};
 $('minimap').onclick=()=>$('mapbtn').onclick();$('minimap').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('mapbtn').onclick()}};
 $('minimap-open').onclick=()=>$('mapbtn').onclick();
 $('mapclose').onclick=()=>{$('mapmenu').hidden=true;$('mapbtn').focus()};
@@ -114,7 +114,7 @@ addEventListener('keydown',e=>{
  if(!$('landmark-menu').hidden){if(e.key==='Escape'){e.preventDefault();$('landmark-close').onclick()}else if(e.key==='Tab'){e.preventDefault();$('landmark-close').focus()}return}
  if(e.key==='Escape'){const wasHelp=!$('help').hidden;$('help').hidden=$('mapmenu').hidden=true;clearInput();$(wasHelp?'info':'mapbtn').focus();return}
  if(modalOpen()){
-  if(e.key==='Tab'){const modal=!$('help').hidden?$('help'):$('mapmenu'),els=[...modal.querySelectorAll('button,a')].filter(el=>el.getClientRects?el.getClientRects().length>0:!el.hidden);if(e.shiftKey&&document.activeElement===els[0]){e.preventDefault();els.at(-1)?.focus()}else if(!e.shiftKey&&document.activeElement===els.at(-1)){e.preventDefault();els[0]?.focus()}}return
+  if(e.key==='Tab'){const modal=!$('help').hidden?$('help'):$('mapmenu'),els=[...modal.querySelectorAll('button,a,select')].filter(el=>el.getClientRects?el.getClientRects().length>0:!el.hidden);if(e.shiftKey&&document.activeElement===els[0]){e.preventDefault();els.at(-1)?.focus()}else if(!e.shiftKey&&document.activeElement===els.at(-1)){e.preventDefault();els[0]?.focus()}}return
  }
  if(['BUTTON','A'].includes(document.activeElement?.tagName)&&[' ','Enter'].includes(e.key))return;
  const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d','e','shift'].includes(k)){e.preventDefault();keys.add(k);if(k==='e'&&!e.repeat)enter()}
@@ -132,14 +132,17 @@ function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=i
 const camPos=new T.Vector3(),target=new T.Vector3();camera.position.set(avatar.position.x+Math.sin(yaw)*distance*Math.cos(pitch),1.4+distance*Math.sin(pitch),avatar.position.z+Math.cos(yaw)*distance*Math.cos(pitch));let then=performance.now(),mapTime=0;
 const fullCanvas=$('travelmap'),fullMap=fullCanvas.getContext('2d');let mapHits=[];
 function drawMap(pos){
- world.drawMap(mini.context,pos,selected,progress,angle,mini.width,mini.height);
- if(!$('mapmenu').hidden){const bounds=fullCanvas.getBoundingClientRect();if(bounds.width<1)return;const w=Math.round(bounds.width),h=Math.round(w*900/660),ratio=Math.min(devicePixelRatio||1,2);if(fullCanvas.width!==Math.round(w*ratio)||fullCanvas.height!==Math.round(h*ratio)){fullCanvas.width=Math.round(w*ratio);fullCanvas.height=Math.round(h*ratio)}fullMap.setTransform(ratio,0,0,ratio,0,0);mapHits=world.drawMap(fullMap,pos,selected,progress,angle,w,h,true)}
+ world.drawMap(mini.context,pos,selected,progress,angle,mini.width,mini.height);defense?.drawTactics(mini.context,mini.width,mini.height);
+ if(!$('mapmenu').hidden){const bounds=fullCanvas.getBoundingClientRect();if(bounds.width<1)return;const w=Math.round(bounds.width),h=Math.round(w*900/660),ratio=Math.min(devicePixelRatio||1,2);if(fullCanvas.width!==Math.round(w*ratio)||fullCanvas.height!==Math.round(h*ratio)){fullCanvas.width=Math.round(w*ratio);fullCanvas.height=Math.round(h*ratio)}fullMap.setTransform(ratio,0,0,ratio,0,0);mapHits=world.drawMap(fullMap,pos,selected,progress,angle,w,h,true);defense?.drawTactics(fullMap,w,h,true)}
 }
-fullCanvas.onclick=e=>{const bounds=fullCanvas.getBoundingClientRect(),x=e.clientX-bounds.left,y=e.clientY-bounds.top;const hit=mapHits.find(b=>x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h)||mapHits.find(b=>Math.hypot(x-b.px,y-b.py)<12);if(hit)placeButtons.get(hit.key)?.onclick()};
+function refreshGuardList(){const select=$('guard-select'),value=defense?.selectedGuard||'';select.replaceChildren();const none=document.createElement('option');none.value='';none.textContent='수호대 선택 · 현재 '+(defense?.roster().length||0)+'명';select.append(none);for(const g of defense?.roster()||[]){const o=document.createElement('option');o.value=g.uid;o.textContent=g.name+' · '+g.terrain+' · 체력 '+g.hp+'/'+g.maxHp;select.append(o)}select.value=value;}
+$('guard-select').onchange=e=>{defense.selectGuard(e.target.value);$('guard-placement-hint').textContent=e.target.value?'초록색으로 표시된 전투 구역을 눌러 배치하세요. 전투 중에는 이동할 수 없어요.':'초록 점은 수호대, 빨간 점은 해적, 검은 점은 해적선이에요.'};
+$('guard-auto').onclick=()=>{const g=defense.guards.find(g=>g.uid===defense.selectedGuard);if(!g){bubble('먼저 수호대를 선택하세요','상점에서 영입하거나 미션을 완료해 친구를 구할 수 있어요.');return}const point=defense.tactics.nearest(g.id,{x:g.mesh.position.x+4,z:g.mesh.position.z+4});if(point)defense.placeGuard(point);refreshGuardList()};
+fullCanvas.onclick=e=>{const bounds=fullCanvas.getBoundingClientRect(),x=e.clientX-bounds.left,y=e.clientY-bounds.top;if(defense?.selectedGuard){const p=defense.tactics.projection(bounds.width,bounds.width*900/660,true).world(x,y);const placed=defense.placeGuard(p);$('guard-placement-hint').textContent=placed?'배치 완료! 지도를 닫으면 이 위치에서 전투를 시작해요.':'배치 불가: 초록 구역을 선택해주세요. 전투 중에는 이동할 수 없어요.';refreshGuardList();return}const hit=mapHits.find(b=>x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h)||mapHits.find(b=>Math.hypot(x-b.px,y-b.py)<12);if(hit)placeButtons.get(hit.key)?.onclick()};
 const doorMarker=new T.Mesh(new T.RingGeometry(.8,1,40),new T.MeshBasicMaterial({color:'#ffe59b',side:T.DoubleSide,transparent:true,opacity:.8}));doorMarker.rotation.x=-Math.PI/2;doorMarker.position.y=.13;scene.add(doorMarker);
 
 const bandits=createBandits(scene,world,wallet,({name,loss,balance})=>bubble(loss?name+'에게 '+loss.toLocaleString('ko-KR')+'만원을 빼앗겼어요!':name+'가 빈 주머니를 보고 돌아갔어요', '보유 '+balance.toLocaleString('ko-KR')+'만원 · 8초 동안 보호돼요. 달리기로 피해보세요!'));
-defense=createDefense({scene,world,wallet,storage,notify:bubble,onLocate:shore=>{selected=shore;bubble('제부도 침입 위치를 표시했어요','금색 목적지로 이동하면 해적선과 상륙 지점을 볼 수 있어요.')},onNight:night=>{sun.intensity=night?.45:2.15;ambient.intensity=night?.65:2;scene.background.set(night?'#253552':'#c5e7ee');scene.fog.color.set(night?'#253552':'#d3e5d9')}});
+defense=createDefense({scene,world,wallet,storage,camera,notify:bubble,onLocate:shore=>{selected=shore;bubble('제부도 침입 위치를 표시했어요','금색 목적지로 이동하면 해적선과 상륙 지점을 볼 수 있어요.')},onNight:night=>{sun.intensity=night?.45:2.15;ambient.intensity=night?.65:2;scene.background.set(night?'#253552':'#c5e7ee');scene.fog.color.set(night?'#253552':'#d3e5d9')}});
 function frame(now){const dt=Math.min(.055,(now-then)/1000);then=now;
  if(game.isOpen()){game.tick(now);requestAnimationFrame(frame);return}
  defense.tick(dt,started&&!modalOpen()&&!document.hidden);
