@@ -1,13 +1,13 @@
-import {createDefense} from './defense.js?v=17';
+import {createDefense} from './defense.js?v=21';
 import {createBandits} from './bandits.js?v=13';
 import * as T from './three.module.js';
-import {CHARACTERS,createCharacter,characterPortraits} from './characters.js?v=15';
+import {CHARACTERS,createCharacter,characterPortraits} from './characters.js?v=20';
 import {createLandscape} from './landscape.js?v=16';
 import {createMinimap} from './minimap.js?v=4';
 import {createMissionPanel} from './mission-panel.js?v=19';
 import {createWallet} from './wallet.js?v=19';
 import {createBankPanel} from './bank-panel.js?v=8';
-import {createMobileUI} from './mobile-ui.js?v=8';
+import {createMobileUI} from './mobile-ui.js?v=21';
 import {createViewControls} from './view-controls.js?v=8';
 
 const $ = id => document.getElementById(id);
@@ -137,15 +137,19 @@ function drawMap(pos){
  world.drawMap(mini.context,pos,selected,progress,angle,mini.width,mini.height);defense?.drawTactics(mini.context,mini.width,mini.height);
  if(!$('mapmenu').hidden){const bounds=fullCanvas.getBoundingClientRect();if(bounds.width<1)return;const w=Math.round(bounds.width),h=Math.round(w*900/660),ratio=Math.min(devicePixelRatio||1,2);if(fullCanvas.width!==Math.round(w*ratio)||fullCanvas.height!==Math.round(h*ratio)){fullCanvas.width=Math.round(w*ratio);fullCanvas.height=Math.round(h*ratio)}fullMap.setTransform(ratio,0,0,ratio,0,0);mapHits=world.drawMap(fullMap,pos,selected,progress,angle,w,h,true);defense?.drawTactics(fullMap,w,h,true)}
 }
-function refreshGuardList(){const select=$('guard-select'),value=defense?.selectedGuard||'';select.replaceChildren();const none=document.createElement('option');none.value='';none.textContent='수호대 선택 · 현재 '+(defense?.roster().length||0)+'명';select.append(none);for(const g of defense?.roster()||[]){const o=document.createElement('option');o.value=g.uid;o.textContent=g.name+' · '+g.terrain+' · 체력 '+g.hp+'/'+g.maxHp;select.append(o)}select.value=value;const guard=defense?.roster().find(g=>g.uid===value);$('guard-radius').value=String(guard?.radius||8);$('guard-radius').disabled=!guard;}
-$('guard-select').onchange=e=>{defense.selectGuard(e.target.value);refreshGuardList();$('guard-placement-hint').textContent=e.target.value?'초록색으로 표시된 전투 구역을 눌러 배치하세요. 전투 중에는 이동할 수 없어요.':'초록 점은 수호대, 빨간 점은 해적, 검은 점은 해적선이에요.'};
-$('guard-radius').onchange=e=>{if(defense.setPatrolRadius(Number(e.target.value)))$('guard-placement-hint').textContent='노란 원 안의 전용 지형을 따라 순찰해요. 위치를 바꾸려면 초록 구역을 누르세요.'};
-$('guard-auto').onclick=()=>{const g=defense.guards.find(g=>g.uid===defense.selectedGuard);if(!g){bubble('먼저 수호대를 선택하세요','상점에서 영입하거나 미션을 완료해 친구를 구할 수 있어요.');return}const point=defense.tactics.nearest(g.id,{x:g.mesh.position.x+4,z:g.mesh.position.z+4});if(point)defense.placeGuard(point);refreshGuardList()};
-fullCanvas.onclick=e=>{const bounds=fullCanvas.getBoundingClientRect(),x=e.clientX-bounds.left,y=e.clientY-bounds.top;if(defense?.selectedGuard){const p=defense.tactics.projection(bounds.width,bounds.width*900/660,true).world(x,y);const placed=defense.placeGuard(p);$('guard-placement-hint').textContent=placed?'배치 완료! 지도를 닫으면 이 위치에서 전투를 시작해요.':'배치 불가: 초록 구역을 선택해주세요. 전투 중에는 이동할 수 없어요.';refreshGuardList();return}const hit=mapHits.find(b=>x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h)||mapHits.find(b=>Math.hypot(x-b.px,y-b.py)<12);if(hit)placeButtons.get(hit.key)?.onclick()};
+function refreshGuardList(){
+ const list=$('guard-cards'),roster=defense?.roster()||[];list.replaceChildren();
+ $('guard-cancel').hidden=!defense?.selectedGuard;
+ if(!roster.length){const note=document.createElement('p');note.textContent='아직 친구가 없어요. 융건릉에서 영입하거나 미션을 완료하세요.';list.append(note)}
+ for(const g of roster){const card=document.createElement('button');card.type='button';card.className='guard-card';card.setAttribute('aria-pressed',String(g.uid===defense.selectedGuard));const img=document.createElement('img');img.src='./assets/guardians/'+g.id+'.png?v=17';img.alt='';img.width=64;img.height=64;const name=document.createElement('strong');name.textContent=g.name;const terrain=document.createElement('small');terrain.textContent=g.terrain;const hp=document.createElement('small');hp.textContent='♥ '+g.hp+'/'+g.maxHp;card.append(img,name,terrain,hp);card.onclick=()=>{defense.selectGuard(g.uid);refreshGuardList();$('guard-placement-hint').textContent=g.name+'를 놓을 '+g.terrain+'의 초록색 자리를 눌러주세요.'};list.append(card)}
+}
+$('guard-cancel').onclick=()=>{defense.selectGuard(null);refreshGuardList();$('guard-placement-hint').textContent='친구 사진을 누른 뒤 초록색 자리를 눌러주세요.'};
+$('missionbtn').onclick=()=>{$('mapbtn').onclick();$('atlas-list-tab').onclick();$('atlas-list-tab').focus()};
+fullCanvas.onclick=e=>{const bounds=fullCanvas.getBoundingClientRect(),x=e.clientX-bounds.left,y=e.clientY-bounds.top;if(defense?.selectedGuard){const p=defense.tactics.projection(bounds.width,bounds.width*900/660,true).world(x,y);const placed=defense.placeGuard(p);$('guard-placement-hint').textContent=placed?'배치 완료! 친구가 이 주변에서 자동으로 순찰해요.':'배치 불가: 초록 구역을 선택해주세요. 전투 중에는 이동할 수 없어요.';refreshGuardList();return}const hit=mapHits.find(b=>x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h)||mapHits.find(b=>Math.hypot(x-b.px,y-b.py)<12);if(hit)placeButtons.get(hit.key)?.onclick()};
 const doorMarker=new T.Mesh(new T.RingGeometry(.8,1,40),new T.MeshBasicMaterial({color:'#ffe59b',side:T.DoubleSide,transparent:true,opacity:.8}));doorMarker.rotation.x=-Math.PI/2;doorMarker.position.y=.13;scene.add(doorMarker);
 
 const bandits=createBandits(scene,world,wallet,({name,loss,balance})=>bubble(loss?name+'에게 '+loss.toLocaleString('ko-KR')+'만원을 빼앗겼어요!':name+'가 빈 주머니를 보고 돌아갔어요', '보유 '+balance.toLocaleString('ko-KR')+'만원 · 8초 동안 보호돼요. 달리기로 피해보세요!'));
-defense=createDefense({scene,world,wallet,storage,camera,notify:bubble,onDeploy:uid=>{defense.selectGuard(uid);$('mapbtn').onclick();$('guard-placement-hint').textContent='새 친구의 위치를 초록 구역에서 정하고 활동 범위를 선택하세요. 노란 원 안에서 순찰해요.';},onLocate:shore=>{selected=shore;bubble('제부도 침입 위치를 표시했어요','금색 목적지로 이동하면 해적선과 상륙 지점을 볼 수 있어요.')},onNight:night=>{sun.intensity=night?.45:2.15;ambient.intensity=night?.65:2;scene.background.set(night?'#253552':'#c5e7ee');scene.fog.color.set(night?'#253552':'#d3e5d9')}});
+defense=createDefense({scene,world,wallet,storage,camera,notify:bubble,onDeploy:uid=>{defense.selectGuard(uid);$('mapbtn').onclick();$('guard-placement-hint').textContent='새 친구가 선택됐어요! 지도에서 초록색 자리를 눌러 놓아주세요.';},onLocate:shore=>{selected=shore;bubble('제부도 침입 위치를 표시했어요','금색 목적지로 이동하면 해적선과 상륙 지점을 볼 수 있어요.')},onNight:night=>{sun.intensity=night?.45:2.15;ambient.intensity=night?.65:2;scene.background.set(night?'#253552':'#c5e7ee');scene.fog.color.set(night?'#253552':'#d3e5d9')}});
 function frame(now){const dt=Math.min(.055,(now-then)/1000);then=now;
  if(game.isOpen()){game.tick(now);requestAnimationFrame(frame);return}
  defense.tick(dt,started&&!modalOpen()&&!document.hidden);
