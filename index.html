@@ -137,7 +137,8 @@ body[data-ui="title"] .startbtn,body[data-ui="apartment"] .startbtn{display:bloc
       </div>
 
       <p class="intro-quote">“원하는 걸 얻는 것보다,<br>삶을 대하는 나의 자세가 더 중요해요.”</p>
-      <button id="introstart" onclick="window.__startGame&&window.__startGame()">▶ 게임 시작</button>
+      <a href="village/" style="display:block;padding:13px;text-align:center;background:#175849;color:#fff7da;border-radius:14px;font-weight:800;text-decoration:none;margin:12px 0">🌸 3D 화성광장 입장</a>
+      <button id="introstart" onclick="window.__startGame&&window.__startGame()">▶ 기존 게임 시작</button>
       <p class="intro-foot">화성특례시 · 가족 모두 함께 즐기는 복지 탐험</p>
     </div>
   </div>
@@ -2397,7 +2398,8 @@ function drawApartment(t){ renderWorld(t); dim(0.66); drawConfetti(t); drawFirew
   if(Math.floor(t*1.5)%2) ctext('탭 / [Space] 계속하기',VIEWH*0.64,14); }
 
 // ===== 모드 전환 =====
-function setMode(m){ mode=m; if(m==='bank') bankView='menu'; if(window.setUI)window.setUI(m); if(typeof setMusic==='function') setMusic(m==='mission'?'mission':'town'); }
+let villageReturnKey=null;
+function setMode(m){ if(m==='play' && villageReturnKey){location.replace('village/?from='+encodeURIComponent(villageReturnKey)); villageReturnKey=null;} mode=m; if(m==='bank') bankView='menu'; if(window.setUI)window.setUI(m); if(typeof setMusic==='function') setMusic(m==='mission'?'mission':'town'); }
 function enterMission(i){ current=i; mission=FACT[SPOTS[i].key](); flash.t=0; sfx('enter');
   missionIntroData={n:SPOTS[i].n,name:SPOTS[i].name,game:SPOTS[i].game,icon:SPOTS[i].icon}; missionIntroT=1.25;
   setMode('mission'); }
@@ -3006,6 +3008,13 @@ ensureLake(); ensureSignposts(); ensureInfoSigns();
 if(!loadDefault()) saveDefault();   // 현재 마을을 '기본 지도'로 1회 자동 저장
 updateCam();
 setMode('title');
+const villageKey=new URLSearchParams(location.search).get('villageMission');
+const villageIndex=SPOTS.findIndex(spot=>spot.key===villageKey);
+if(villageIndex>=0){
+  villageReturnKey=villageKey;
+  document.getElementById('introscreen').classList.add('hidden');
+  enterMission(villageIndex);
+}
 requestAnimationFrame(loop);
 })();
 
