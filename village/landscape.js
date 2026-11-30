@@ -105,7 +105,7 @@ export function createLandscape(scene,storage){
  // Distant hills sit outside the walkable map, keeping the horizon open.
  for(let i=0;i<24;i++){const x=i%2?-25:925,y=-30+i*62,p=group(x,y);orb(p,['#86b69d','#9ac5a8','#afd1b4'][i%3],0,-2,0,10+rand()*8,7+rand()*9,16)}
  for(let i=0;i<9;i++){const p=group(250+i*75,-70,scene);p.position.y=24+rand()*12;for(let j=0;j<3;j++)orb(p,'#fff7e7',j*3,Math.sin(j)*1.5,0,3.9,1.8,2);clouds.push(p)}
- const start=toWorld(205,640);
+ const start=toWorld(260,625);
  // Batch repeated meshes to keep the enlarged landscape inexpensive to draw.
  town.updateMatrixWorld(true);const batches=new Map();town.traverse(o=>{if(!o.isMesh||o.material.map)return;const k=o.geometry.uuid+o.material.uuid;if(!batches.has(k))batches.set(k,[]);batches.get(k).push(o)});
  for(const list of batches.values()){const batch=new T.InstancedMesh(list[0].geometry,list[0].material,list.length);list.forEach((o,i)=>{batch.setMatrixAt(i,o.matrixWorld);o.removeFromParent()});batch.castShadow=true;batch.receiveShadow=true;scene.add(batch)}
