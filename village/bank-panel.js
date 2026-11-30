@@ -14,6 +14,7 @@ export function createBankPanel({wallet,onOpen,onClose}){
   $('bank-invest').disabled=!!busyUntil||wallet.money<=100;
   $('bank-saving-toggle').textContent=wallet.savings?'적금 해지하기':'적금 가입하기';$('bank-saving-toggle').setAttribute('aria-pressed',String(wallet.savings));
   $('bank-saving-toggle').disabled=!!busyUntil;
+  $('bank-stock-tab').disabled=$('bank-savings-tab').disabled=!!busyUntil;
   $('bank-saving-status').textContent=wallet.savings?'가입 중 · 산책하는 동안 이자가 쌓여요':'아직 가입하지 않았어요';
   ratios.forEach(b=>{b.setAttribute('aria-pressed',String(Number(b.dataset.bankRatio)===ratio));b.disabled=!!busyUntil});
  }
@@ -42,7 +43,7 @@ export function createBankPanel({wallet,onOpen,onClose}){
  $('bank-close').onclick=close;
  function keyDown(e){
   if(e.key==='Escape'){e.preventDefault();close();return}
-  if(e.key==='Tab'){const buttons=[...panel.querySelectorAll('button')].filter(b=>!b.disabled);if(e.shiftKey&&document.activeElement===buttons[0]){e.preventDefault();buttons.at(-1).focus()}else if(!e.shiftKey&&document.activeElement===buttons.at(-1)){e.preventDefault();buttons[0].focus()}}
+  if(e.key==='Tab'){const buttons=[...panel.querySelectorAll('button')].filter(b=>!b.disabled&&(b.getClientRects?b.getClientRects().length>0:!b.hidden));if(e.shiftKey&&document.activeElement===buttons[0]){e.preventDefault();buttons.at(-1)?.focus()}else if(!e.shiftKey&&document.activeElement===buttons.at(-1)){e.preventDefault();buttons[0]?.focus()}}
  }
  return {open,close,tick,keyDown,isOpen:()=>!panel.hidden};
 }
