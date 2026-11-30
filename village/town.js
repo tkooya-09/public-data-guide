@@ -1,8 +1,8 @@
-import {createDefense} from './defense.js?v=24';
+import {createDefense} from './defense.js?v=25';
 import {createBandits} from './bandits.js?v=24';
 import * as T from './three.module.js';
 import {CHARACTERS,createCharacter,characterPortraits} from './characters.js?v=24';
-import {createLandscape} from './landscape.js?v=16';
+import {createLandscape} from './landscape.js?v=25';
 import {createMinimap} from './minimap.js?v=4';
 import {createMissionPanel} from './mission-panel.js?v=19';
 import {createWallet} from './wallet.js?v=19';
@@ -135,17 +135,29 @@ const camPos=new T.Vector3(),target=new T.Vector3();camera.position.set(avatar.p
 const fullCanvas=$('travelmap'),fullMap=fullCanvas.getContext('2d');let mapHits=[];
 function drawMap(pos){
  world.drawMap(mini.context,pos,selected,progress,angle,mini.width,mini.height);defense?.drawTactics(mini.context,mini.width,mini.height);
- if(!$('mapmenu').hidden){const bounds=fullCanvas.getBoundingClientRect();if(bounds.width<1)return;const w=Math.round(bounds.width),h=Math.round(w*900/660),ratio=Math.min(devicePixelRatio||1,2);if(fullCanvas.width!==Math.round(w*ratio)||fullCanvas.height!==Math.round(h*ratio)){fullCanvas.width=Math.round(w*ratio);fullCanvas.height=Math.round(h*ratio)}fullMap.setTransform(ratio,0,0,ratio,0,0);mapHits=world.drawMap(fullMap,pos,selected,progress,angle,w,h,true);defense?.drawTactics(fullMap,w,h,true)}
+ if(!$('mapmenu').hidden){refreshGuardGrowth();const bounds=fullCanvas.getBoundingClientRect();if(bounds.width<1)return;const w=Math.round(bounds.width),h=Math.round(bounds.height),ratio=Math.min(devicePixelRatio||1,2);if(fullCanvas.width!==Math.round(w*ratio)||fullCanvas.height!==Math.round(h*ratio)){fullCanvas.width=Math.round(w*ratio);fullCanvas.height=Math.round(h*ratio)}fullMap.setTransform(ratio,0,0,ratio,0,0);mapHits=world.drawMap(fullMap,pos,selected,progress,angle,w,h,true);defense?.drawTactics(fullMap,w,h,true)}
 }
 function refreshGuardList(){
- const list=$('guard-cards'),roster=defense?.roster()||[];list.replaceChildren();
+ const list=$('guard-cards'),roster=defense?.roster()||[],scrollTop=list.scrollTop,scrollLeft=list.scrollLeft;list.replaceChildren();
  $('guard-cancel').hidden=!defense?.selectedGuard;
  if(!roster.length){const note=document.createElement('p');note.textContent='아직 친구가 없어요. 융건릉에서 영입하거나 미션을 완료하세요.';list.append(note)}
- for(const g of roster){const card=document.createElement('button');card.type='button';card.className='guard-card';card.setAttribute('aria-pressed',String(g.uid===defense.selectedGuard));const img=document.createElement('img');img.src='./assets/sculpt/guardian-'+g.id+'.png?v=24';img.alt='';img.width=64;img.height=64;const name=document.createElement('strong');name.textContent=g.name;const terrain=document.createElement('small');terrain.textContent=g.terrain;const hp=document.createElement('small');hp.textContent='♥ '+g.hp+'/'+g.maxHp;card.append(img,name,terrain,hp);card.onclick=()=>{defense.selectGuard(g.uid);refreshGuardList();$('guard-placement-hint').textContent=g.name+'를 놓을 '+g.terrain+'의 초록색 자리를 눌러주세요.'};list.append(card)}
+ for(const g of roster){const card=document.createElement('button');card.type='button';card.className='guard-card';card.setAttribute('aria-pressed',String(g.uid===defense.selectedGuard));const img=document.createElement('img');img.src='./assets/sculpt/guardian-'+g.id+'.png?v=24';img.alt='';img.width=64;img.height=64;const name=document.createElement('strong');name.textContent=g.name+' +'+g.weaponLevel;const terrain=document.createElement('small');terrain.textContent=g.terrain;const hp=document.createElement('small');hp.textContent='♥ '+g.hp+'/'+g.maxHp;const compatible=document.createElement('small');compatible.className='guard-compatibility';compatible.textContent=g.synergies.length?'♥ 궁합 발동':'';card.append(img,name,terrain,hp,compatible);card.onclick=()=>{defense.selectGuard(g.uid);refreshGuardList();$('guard-placement-hint').textContent=g.name+'를 놓을 '+g.terrain+'의 초록색 자리를 눌러주세요.'};list.append(card)}
+ list.scrollTop=scrollTop;list.scrollLeft=scrollLeft;refreshGuardGrowth();
+}
+function refreshGuardGrowth(){
+ const panel=$('guard-growth'),g=defense?.roster().find(g=>g.uid===defense.selectedGuard);
+ const signature=JSON.stringify([g?.uid,g?.weaponLevel,g?.attack,g?.synergies,defense?.balance]);if(panel.dataset.signature===signature)return;const restoreFocus=document.activeElement?.id==='weapon-upgrade';panel.dataset.signature=signature;panel.replaceChildren();
+ if(!g){const p=document.createElement('p');p.textContent='친구를 고르면 무기 강화와 궁합을 볼 수 있어요.';panel.append(p);return}
+ const heading=document.createElement('strong');heading.textContent=g.weapon+' +'+g.weaponLevel;
+ const stats=document.createElement('p');stats.textContent='공격력 '+g.attack+' · 보유 '+defense.balance.toLocaleString()+'만원';
+ const synergy=document.createElement('p');synergy.className='synergy-info';const partnerId=g.partner.members.find(id=>id!==g.id),names=['쥐','소','호랑이','토끼','용','뱀','말','양','원숭이','닭','개','돼지'];synergy.textContent=g.synergies.length?'♥ '+g.partner.name+' · '+g.partner.effect: names[partnerId]+([4,5,6,7,9].includes(partnerId)?'과':'와')+' 18m 이내 → '+g.partner.effect;
+ const upgrade=document.createElement('button');upgrade.type='button';upgrade.id='weapon-upgrade';upgrade.disabled=!g.canUpgrade;upgrade.textContent=g.upgradeCost===null?'최고 단계 +5':'+ '+(g.weaponLevel+1)+' 강화 · '+g.upgradeCost.toLocaleString()+'만원';upgrade.setAttribute('aria-label',g.weapon+' 다음 단계 강화'+(g.upgradeCost===null?' 완료':', 비용 '+g.upgradeCost+'만원, 다음 공격력 '+g.nextAttack));upgrade.onclick=()=>{const result=defense.upgradeWeapon(g.uid);$('guard-placement-hint').textContent=result.message;refreshGuardList();$('weapon-upgrade')?.focus({preventScroll:true})};
+ const note=document.createElement('small');note.textContent=g.upgradeCost===null?'공격력 +100% · 최고 강화':(g.canUpgrade?'확정 강화 · 다음 공격력 '+g.nextAttack:'돈이 부족해요 · 다음 공격력 '+g.nextAttack);
+ panel.append(heading,stats,synergy,upgrade,note);if(restoreFocus)upgrade.focus({preventScroll:true});
 }
 $('guard-cancel').onclick=()=>{defense.selectGuard(null);refreshGuardList();$('guard-placement-hint').textContent='친구 사진을 누른 뒤 초록색 자리를 눌러주세요.'};
 $('missionbtn').onclick=()=>{$('mapbtn').onclick();$('atlas-list-tab').onclick();$('atlas-list-tab').focus()};
-fullCanvas.onclick=e=>{const bounds=fullCanvas.getBoundingClientRect(),x=e.clientX-bounds.left,y=e.clientY-bounds.top;if(defense?.selectedGuard){const p=defense.tactics.projection(bounds.width,bounds.width*900/660,true).world(x,y);const placed=defense.placeGuard(p);$('guard-placement-hint').textContent=placed?'배치 완료! 친구가 이 주변에서 자동으로 순찰해요.':'배치 불가: 초록 구역을 선택해주세요. 전투 중에는 이동할 수 없어요.';refreshGuardList();return}const hit=mapHits.find(b=>x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h)||mapHits.find(b=>Math.hypot(x-b.px,y-b.py)<12);if(hit)placeButtons.get(hit.key)?.onclick()};
+fullCanvas.onclick=e=>{const bounds=fullCanvas.getBoundingClientRect(),x=e.clientX-bounds.left,y=e.clientY-bounds.top;if(defense?.selectedGuard){const p=defense.tactics.projection(bounds.width,bounds.height,true).world(x,y);const placed=defense.placeGuard(p);$('guard-placement-hint').textContent=placed?'배치 완료! 친구가 이 주변에서 자동으로 순찰해요.':'배치 불가: 초록 구역을 선택해주세요. 전투 중에는 이동할 수 없어요.';refreshGuardList();return}const hit=mapHits.find(b=>x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h)||mapHits.find(b=>Math.hypot(x-b.px,y-b.py)<12);if(hit)placeButtons.get(hit.key)?.onclick()};
 const doorMarker=new T.Mesh(new T.RingGeometry(.8,1,40),new T.MeshBasicMaterial({color:'#ffe59b',side:T.DoubleSide,transparent:true,opacity:.8}));doorMarker.rotation.x=-Math.PI/2;doorMarker.position.y=.13;scene.add(doorMarker);
 
 const bandits=createBandits(scene,world,wallet,({name,loss,balance})=>bubble(loss?name+'에게 '+loss.toLocaleString('ko-KR')+'만원을 빼앗겼어요!':name+'가 빈 주머니를 보고 돌아갔어요', '보유 '+balance.toLocaleString('ko-KR')+'만원 · 8초 동안 보호돼요. 달리기로 피해보세요!'));

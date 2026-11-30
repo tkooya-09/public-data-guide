@@ -1,7 +1,7 @@
 import * as T from './three.module.js';
 import {roundedBoxGeometry,softRoofGeometry} from './soft-shapes.js?v=3';
 import {MAP,ROAD_BRANCHES,LABELS,readLayout,toWorld,toMap,traceSpine,spinePoints} from './layout.js?v=2';
-import {createMapLabels} from './map-labels.js?v=6';
+import {createMapLabels} from './map-labels.js?v=25';
 
 export function createLandscape(scene,storage){
  const layout=readLayout(storage),town=new T.Group();town.name='landscape';scene.add(town);

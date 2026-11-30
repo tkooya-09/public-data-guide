@@ -6,7 +6,7 @@ export function createMapLabels(destinations){
  function layout(c,width,height,large,project,selected){
   const compact=width<175,key=[width,height,large,compact?selected?.key:''].join(':');
   if(key===cachedKey)return cached;
-  const font=large?Math.max(14,Math.min(20,width/25)):14,row=font+8,gap=3;
+  const font=large?Math.max(10,Math.min(18,width/27,height/30)):14,row=font+(large?6:8),gap=large?2:3;
   c.font='700 '+font+'px "Malgun Gothic","Noto Sans CJK KR",sans-serif';
   const visible=compact?destinations.filter(d=>d===selected||d.kind==='bank'||d.key.startsWith('tomb-')||d.key.startsWith('gtx-')):destinations;
   const boxes=[];

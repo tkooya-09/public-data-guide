@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict';
+import * as T from '../village/three.module.js';
+import {SYNERGIES,activeSynergies,combatStats,weaponLevel} from '../village/guardian-growth.js';
+import {GUARDIANS,createDefense} from '../village/defense.js';
+import {createWallet} from '../village/wallet.js';
+import {createLandscape} from '../village/landscape.js';
+const {createCanvas}=await import(process.env.CANVAS_MODULE||'@napi-rs/canvas');
+const unit=(id,x=0,z=0)=>({id,hp:100,maxHp:100,weaponLevel:0,mesh:{position:{x,z}}});
+for(const synergy of SYNERGIES){const a=unit(synergy.members[0]),b=unit(synergy.members[1],18),duplicate=unit(b.id,3);assert.equal(activeSynergies(a,[a,b,duplicate]).length,1);b.mesh.position.x=18.01;duplicate.hp=0;assert.equal(activeSynergies(a,[a,b,duplicate]).length,0);b.mesh.position.x=2;b.hp=0;assert.equal(activeSynergies(a,[a,b]).length,0);assert.equal(activeSynergies(a,[a,unit(a.id)]).length,0)}
+const rabbit=unit(3),horse=unit(6,2);assert(Math.abs(combatStats(rabbit,[rabbit,horse],GUARDIANS[3]).cooldown-.75)<1e-8);const tiger=unit(2),monkey=unit(8,2);assert.equal(combatStats(tiger,[tiger,monkey],GUARDIANS[2]).damage,21.599999999999998);assert.equal(weaponLevel(999),5);assert.equal(weaponLevel(-1),0);assert.equal(weaponLevel('5'),0);
+const nodes=[];globalThis.document={body:{append(){}},createElement(tag){if(tag==='canvas')return createCanvas(768,128);const e={children:[],append(...v){this.children.push(...v)},replaceChildren(){this.children=[]},showModal(){this.open=true},close(){this.open=false},addEventListener(){},setAttribute(){}};nodes.push(e);return e}};globalThis.addEventListener=()=>{};
+const store=new Map(),storage={getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)},scene=new T.Scene(),world=createLandscape(scene,storage),wallet=createWallet(storage);wallet.setMoney(10000);
+const make=data=>{if(data)store.set('hwaseong:defense:v1',JSON.stringify({rules:2,time:10,wave:0,hp:100,cities:100,owned:[],guardians:[],ships:[],enemies:[],...data}));return createDefense({scene:new T.Scene(),world,wallet,storage,notify(){},onNight(){}})};
+const d=make();d.reward(world.doors[0]);d.reward(world.doors[0]);const a=d.guards[0],b=d.guards[1];assert.equal(a.weaponLevel,0);const first=d.roster()[0].upgradeCost;wallet.setMoney(first-1);assert(!d.upgradeWeapon(a.uid).ok);assert.equal(wallet.money,first-1);wallet.setMoney(10000);let spent=0;
+for(let level=1;level<=5;level++){const price=d.roster()[0].upgradeCost;spent+=price;assert(d.upgradeWeapon(a.uid).ok);assert.equal(a.weaponLevel,level);assert.equal(d.roster()[0].attack,Math.round(GUARDIANS[a.id][4]*(1+.2*level)*10)/10)}assert.equal(wallet.money,10000-spent);assert.equal(b.weaponLevel,0);const balance=wallet.money;assert(!d.upgradeWeapon(a.uid).ok);assert(!d.upgradeWeapon('missing').ok);assert.equal(wallet.money,balance);assert.equal(d.state.time,0);const saved=JSON.parse(store.get('hwaseong:defense:v1'));assert.equal(saved.guardians[0].weaponLevel,5);const restored=make();assert.equal(restored.guards[0].weaponLevel,5);delete saved.guardians[0].weaponLevel;const migrated=make(saved);assert.equal(migrated.guards[0].weaponLevel,0);
+const at=d.tactics.nearest(3,{x:0,z:0});
+function damage(level){const battle=make({guardians:[{uid:'r',id:3,weaponLevel:level,hp:90,x:at.x,z:at.z}],enemies:[{id:0,hp:500,maxHp:500,x:at.x+1,z:at.z,spawn:at,landing:0,attack:10}]});battle.tick(.01,true);return 500-battle.enemies[0].hp}
+assert.equal(damage(0),10);assert.equal(damage(5),20);
+const bullAt=d.tactics.nearest(1,{x:0,z:0});
+function tankDamage(withPig){const battle=make({guardians:[{uid:'bull',id:1,hp:360,x:bullAt.x,z:bullAt.z},...(withPig?[{uid:'pig',id:11,hp:320,x:bullAt.x+1,z:bullAt.z}]:[])],enemies:[{id:0,level:1,hp:500,x:bullAt.x+.2,z:bullAt.z,spawn:bullAt,landing:0,attack:0}]});battle.tick(.01,true);return 360-battle.guards[0].hp}
+assert(Math.abs(tankDamage(true)-tankDamage(false)*.85)<1e-9);
+const grass=d.tactics.nearest(7,{x:0,z:0}),building=d.tactics.nearest(9,grass);const regen=make({guardians:[{uid:'sheep',id:7,hp:50,x:grass.x,z:grass.z},{uid:'hen',id:9,hp:50,x:building.x,z:building.z}]});regen.guards[1].mesh.position.copy(regen.guards[0].mesh.position);regen.tick(.1,true);assert(regen.guards[0].hp>50);assert(regen.guards[0].hp<=regen.guards[0].maxHp);regen.guards[1].hp=0;const hp=regen.guards[0].hp;regen.tick(.1,true);assert.equal(regen.guards[0].hp,hp);assert.equal(regen.guards.length,1);
+for(const [w,h] of [[360,400],[650,580],[400,220]]){const project=d.tactics.projection(w,h,true),p=project.point(at.x,at.z),back=project.world(p.x,p.y);assert(Math.hypot(back.x-at.x,back.z-at.z)<1e-8);world.drawMap(createCanvas(w,h).getContext('2d'),at,null,{},0,w,h,true)}
+console.log('PASS: six proximity synergies, range/death/duplicate rules, upgrade prices and cap, insufficient funds, independent units, save migration, real upgraded damage/mitigation/healing, fitted map coordinate round trips.');
