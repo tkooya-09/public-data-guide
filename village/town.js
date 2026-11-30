@@ -1,5 +1,5 @@
 import {bindRunControl} from './run-control.js?v=36';
-import {createDefense} from './defense.js?v=34';
+import {createDefense} from './defense.js?v=37';
 import {createBandits} from './bandits.js?v=24';
 import * as T from './three.module.js';
 import {CHARACTERS,createCharacter,characterPortraits} from './characters.js?v=24';

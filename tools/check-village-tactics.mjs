@@ -20,13 +20,6 @@ const duel=make({guardians:[{uid:'g42',id:3,hp:5,x:p.x,z:p.z,anchor:p,radius:4}]
 const restored=make({guardians:[{uid:'g42',id:3,hp:37,x:p.x,z:p.z,anchor:p,radius:12}]});assert.equal(restored.guards[0].hp,37);assert.equal(restored.guards[0].radius,12);assert.equal(restored.guards[0].mesh.position.x,p.x);
 const lake=d.tactics.nearest(4,world.landmarks.find(x=>x.kind==='bank')),shore=world.safeSpawn({x:lake.x+13,z:lake.z});const dragonBattle=make({guardians:[{uid:'g1',id:4,hp:190,x:lake.x,z:lake.z}],enemies:[{x:shore.x,z:shore.z,id:5,level:1,hp:500,maxHp:500,index:1,attack:0,landing:0}]});dragonBattle.tick(.05,true);assert(dragonBattle.guards[0].hp<190);assert(dragonBattle.enemies[0].hp<500);
 console.log('PASS: counterattack, death without resurrection, saved position/health/radius, battle movement lock, lake dragon versus ranged pirate.');
-const battle=make();battle.state.busWave=999;battle.tick(100,false);assert.equal(battle.state.time,0);battle.state.time=179.99;battle.tick(.02,true);assert.equal(battle.ships.length,1);assert(Math.abs(battle.ships[0].mesh.position.z)>110);const times=[];let previous=0;
-for(let i=0;i<2600;i++){battle.tick(.05,true);if(battle.enemies.length>previous){times.push(battle.state.time);previous=battle.enemies.length;}}
-assert.equal(times.length,6);for(let i=1;i<6;i++)assert(times[i]-times[i-1]>=3.15);assert.equal(battle.enemies.length,6);assert(battle.enemies.every(e=>e.maxHp===110));assert.equal(new Set(battle.enemies.map(e=>e.lane)).size,3);assert(new Set(battle.enemies.map(e=>JSON.stringify(e.path))).size>=3);
-const bank=world.landmarks.find(x=>x.kind==='bank'),e=battle.enemies[0];battle.enemies.splice(1);e.x=bank.x;e.z=bank.z;e.index=e.path.length;e.landing=0;e.attack=0;battle.state.time=200;battle.state.hp=100;battle.tick(.01,true);assert.equal(battle.state.hp,94);e.attack=0;battle.state.time=345;battle.tick(.01,true);assert.equal(battle.state.hp,82);
-const waves=make({time:359.99,wave:1});waves.tick(.02,true);assert.equal(waves.ships.length,2);assert.deepEqual(new Set(waves.ships.map(s=>s.edge)),new Set([-1,1]));for(let i=0;i<2800;i++)waves.tick(.05,true);assert.equal(waves.enemies.length,12);assert(waves.enemies.every(e=>e.maxHp===140));assert(waves.enemies.every(e=>Math.abs(e.spawn.z)<120&&world.allowed(e.spawn.x,e.spawn.z)));assert(waves.ships.every(s=>Math.abs(s.dock.z)<=108));assert(waves.enemies.every(e=>e.path.length>0));
-console.log('PASS: 3-minute waves, top/bottom approaches, full-coast landings spaced 3.2s, three raid routes, six per boat, level scaling, night x2 and pause.');
-
 const migrated=make({rules:1,time:650,wave:2});assert.equal(migrated.state.time,390);assert.equal(migrated.state.wave,2);console.log('PASS: existing five-minute saves migrate without adding an unexpected wave.');
 // Big tanks intercept attacks, absorb damage and ram without firing projectiles.
 for(const id of [1,11]){const at=d.tactics.nearest(id,{x:0,z:0}),tankFight=make({guardians:[{uid:'tank',id,hp:HEALTH[id],x:at.x,z:at.z},{uid:'friend',id:3,hp:90,x:at.x,z:at.z}],enemies:[{x:at.x+.8,z:at.z,id:0,level:1,hp:500,maxHp:500,index:1,attack:0,landing:0}]});const tank=tankFight.guards[0],friend=tankFight.guards[1],pirate=tankFight.enemies[0],before=pirate.x;tankFight.tick(.05,true);assert(tank.mesh.scale.x>=1.2);assert.equal(friend.hp,90);assert(tank.hp<HEALTH[id]);assert(HEALTH[id]-tank.hp<10);assert(pirate.hp<500);assert(pirate.stun>0);assert(pirate.x>before);assert.equal(tank.ram,1);tankFight.tick(.05,true);assert(tank.mesh.rotation.x>0);assert(!tank.mesh.getObjectByName('hammer'));assert(!tank.mesh.getObjectByName('shield'));}
@@ -39,7 +32,7 @@ for(const randomValue of [0,.5,.999999]){
  const boat=raid.ships[0];assert(Math.abs(boat.dock.z-(-108+216*randomValue))<1e-6);
  boat.mesh.position.set(boat.dock.x,0,boat.dock.z);boat.arrived=true;
  for(let i=0;i<400;i++)raid.tick(.05,true);
- assert.equal(raid.enemies.length,6);
+ assert.equal(raid.enemies.length,3);
  for(const enemy of raid.enemies){assert(world.allowed(enemy.spawn.x,enemy.spawn.z));assert(enemy.path.length>0);assert(enemy.path.every(p=>world.allowed(p.x,p.z)))}
 }
 for(const [w,h,large] of [[700,660,true],[180,300,false]]){
@@ -48,8 +41,9 @@ for(const [w,h,large] of [[700,660,true],[180,300,false]]){
  assert(hits.some(h=>h.d.kind==='bank'&&h.text.includes('은행')));
  world.drawBankGoal(ctx,w,h,large,76);
 }
-console.log('PASS: north/middle/south landings, all six crew have walkable bank routes, bank objective on both maps.');
+console.log('PASS: north/middle/south landings, all crew have walkable bank routes, bank objective on both maps.');
 
+const bank=world.landmarks.find(d=>d.kind==='bank');
 const tigerDefense=make({guardians:[{uid:'tiger',id:2,hp:150,weaponLevel:2,x:0,z:0}]});
 tigerDefense.selectGuard('tiger');
 assert(tigerDefense.placeGuard({x:bank.x,z:bank.z}));
@@ -62,13 +56,23 @@ assert(!tigerDefense.placeGuard({x:-60,z:0}));
 for(let i=0;i<1200;i++){tigerDefense.tick(.05,true);assert(world.allowed(tiger.mesh.position.x,tiger.mesh.position.z));assert(Math.hypot(tiger.mesh.position.x-bank.x,tiger.mesh.position.z-bank.z)<=4.001)}
 const savedTiger=JSON.parse(store.get('hwaseong:defense:v1')).guardians.find(g=>g.uid==='tiger');assert.equal(savedTiger.radius,4);assert.equal(savedTiger.weaponLevel,2);
 console.log('PASS: tiger at bank entrance, building click snaps safely, water rejected, tight patrol and upgrade retained.');
-// Bus raids use their own offset schedule and survive a mid-unload reload.
-const roadRaid=make({time:269.99,wave:1,busWave:0,hp:100000});roadRaid.tick(.02,false);assert.equal(roadRaid.buses.length,0);roadRaid.tick(.02,true);assert.equal(roadRaid.buses.length,1);
-let midway=null;const arrivals=[];let busCount=0;
-for(let i=0;i<1600;i++){roadRaid.tick(.05,true);const n=roadRaid.enemies.filter(e=>e.source==='bus').length;if(n>busCount){arrivals.push(roadRaid.state.time);busCount=n}const saved=JSON.parse(store.get('hwaseong:defense:v1'));if(!midway&&saved.buses?.[0]?.unloaded===2)midway=JSON.parse(JSON.stringify(saved));if(busCount===6)break}
-assert.equal(busCount,6);assert(midway);for(let i=1;i<arrivals.length;i++)assert(arrivals[i]-arrivals[i-1]>=3.15);
-assert(roadRaid.enemies.filter(e=>e.source==='bus').every(e=>e.path.length>0&&world.allowed(e.spawn.x,e.spawn.z)));assert.equal(new Set(roadRaid.enemies.filter(e=>e.source==='bus').map(e=>e.lane)).size,3);
-const resumed=make(midway);assert.equal(resumed.buses[0].unloaded,2);assert.equal(resumed.enemies.filter(e=>e.source==='bus').length,2);
-for(let i=0;i<400;i++)resumed.tick(.05,true);assert.equal(resumed.enemies.filter(e=>e.source==='bus').length,6);
-const robber=resumed.enemies.find(e=>e.source==='bus');robber.x=bank.x;robber.z=bank.z;robber.index=robber.path.length;robber.attack=0;const hp=resumed.state.hp;resumed.tick(.05,true);assert(resumed.state.hp<hp);
-console.log('PASS: bus pause, 90-second offset, six spaced robbers, three walkable bank routes, mid-unload save/resume without duplicates and bank damage.');
+
+// Alternating transport, increasing crew and persisted mid-unload progress.
+for(let wave=1;wave<=6;wave++){
+ const raid=make({scheduleVersion:2,time:wave*180-.01,wave:wave-1,busWave:Math.floor((wave-1)/2)});
+ raid.tick(.02,false);assert.equal(raid.buses.length+raid.ships.length,0);
+ raid.tick(.02,true);const isShip=wave%2===1,expected=3*Math.ceil(wave/2);
+ assert.equal(raid.ships.length,isShip?1:0);assert.equal(raid.buses.length,isShip?0:1);
+ const transport=isShip?raid.ships[0]:raid.buses[0];assert.equal(transport.crewCount,expected);
+ if(isShip){transport.arrived=true;transport.mesh.position.set(transport.dock.x,0,transport.dock.z)}else transport.distance=transport.stopDistance;
+ const times=[];let previous=0,midway;
+ for(let i=0;i<800;i++){raid.state.hp=100;raid.tick(.05,true);if(raid.enemies.length>previous){times.push(raid.state.time);previous=raid.enemies.length}const saved=JSON.parse(store.get('hwaseong:defense:v1'));if(!midway&&(isShip?saved.ships[0]:saved.buses[0])?.unloaded===1)midway=JSON.parse(JSON.stringify(saved));if(transport.unloaded===expected)break}
+ assert.equal(raid.enemies.length,expected);assert.equal(times.length,expected);for(let i=1;i<times.length;i++)assert(times[i]-times[i-1]>=3.15);
+ assert(raid.enemies.every(e=>e.id>=0&&e.id<6&&e.path.length>0));assert(midway);
+ const resumed=make(midway);const vehicle=isShip?resumed.ships[0]:resumed.buses[0];assert.equal(vehicle.crewCount,expected);
+ for(let i=0;i<800&&vehicle.unloaded<expected;i++){resumed.state.hp=100;resumed.tick(.05,true)}
+ assert.equal(resumed.enemies.length,expected);
+ const e=resumed.enemies[0];e.x=bank.x;e.z=bank.z;e.index=e.path.length;e.landing=0;e.attack=0;resumed.state.hp=100;resumed.tick(.05,true);assert(resumed.state.hp<100);
+}
+const legacy=make({time:410,wave:2,busWave:1});assert.equal(legacy.state.scheduleVersion,2);legacy.tick(.01,true);assert.equal(legacy.buses.length+legacy.ships.length,0);
+console.log('PASS: 3-minute alternating ship/bus raids, 3/3/6/6/9/9 crew, staggered unloading, model ID cycling, saved counts, bank damage and no migration surprise raid.');

@@ -15,22 +15,22 @@ export function createBusRaids({scene,world,bank,spawnEnemy,notify,saved=[]}){
   for(const side of [-1,1]){for(const z of [-1.8,-.5,.8])box('#acd9df',side*1.26,2,z,.04,.8,.9);for(const z of [-1.8,1.8]){const wheel=new T.Mesh(new T.CylinderGeometry(.48,.48,.24,12),new T.MeshStandardMaterial({color:'#30323b'}));wheel.rotation.z=Math.PI/2;wheel.position.set(side*1.3,.5,z);mesh.add(wheel)}box('#fff0ae',side*.8,.9,2.84,.4,.3,.08)}
   const door=box('#382d51',1.28,1.3,1.8,.08,1.8,.8);
   const crew=[];for(let id=0;id<6;id++){const m=createCreature(id,true);m.scale.multiplyScalar(.38);m.position.set((id%2-.5)*1.1,2.75,(Math.floor(id/2)-1)*1.3);mesh.add(m);crew.push(m)}
-  const bus={level,distance:0,unloaded:0,unloadClock:0,...data,mesh,crew,path,lengths,stopDistance:lengths[stop],door};
-  crew.forEach((m,i)=>m.visible=i>=bus.unloaded);buses.push(bus);scene.add(mesh);position(bus);return bus;
+  const bus={level,crewCount:6,distance:0,unloaded:0,unloadClock:0,...data,mesh,crew,path,lengths,stopDistance:lengths[stop],door};
+  crew.forEach((m,i)=>m.visible=i<Math.min(6,bus.crewCount-bus.unloaded));buses.push(bus);scene.add(mesh);position(bus);return bus;
  }
  function position(b){let i=1;while(i<b.lengths.length-1&&b.lengths[i]<b.distance)i++;const a=b.path[i-1],p=b.path[i],t=Math.min(1,Math.max(0,(b.distance-b.lengths[i-1])/(b.lengths[i]-b.lengths[i-1]||1)));b.mesh.position.set(a.x+(p.x-a.x)*t,0,a.z+(p.z-a.z)*t);b.mesh.rotation.y=Math.atan2(p.x-a.x,p.z-a.z);}
  for(const data of saved)add(data.level,data);
  function tick(dt){for(const b of [...buses]){
-  if(b.unloaded<6&&b.distance>=b.stopDistance){b.door.visible=false;b.unloadClock+=dt;
+  if(b.unloaded<b.crewCount&&b.distance>=b.stopDistance){b.door.visible=false;b.unloadClock+=dt;
    if(b.unloadClock>=3.2){b.unloadClock-=3.2;const id=b.unloaded++,pos=b.mesh.position,angle=b.mesh.rotation.y;const landing=world.safeSpawn({x:pos.x+Math.cos(angle)*2.2,z:pos.z-Math.sin(angle)*2.2+(id%3-1)*.7});
-    spawnEnemy({id,level:b.level,hp:80+b.level*30,x:landing.x,z:landing.z,spawn:landing,lane:id%3,landing:0,source:'bus'});b.crew[id].visible=false;
-    if(id===0)notify('악당 버스가 멈췄어요!','악당 6명이 차례로 내려 은행을 노려요.');
+    spawnEnemy({id:id%6,level:b.level,hp:80+b.level*30,x:landing.x,z:landing.z,spawn:landing,lane:id%3,landing:0,source:'bus'});b.crew.forEach((m,i)=>m.visible=i<Math.min(6,b.crewCount-b.unloaded));
+    if(id===0)notify('악당 버스가 멈췄어요!','악당 '+b.crewCount+'마리가 차례로 내려 은행을 노려요.');
    }
-  }else{b.door.visible=true;b.distance=Math.min(b.unloaded<6?b.stopDistance:b.lengths.at(-1),b.distance+dt*4);position(b)}
+  }else{b.door.visible=true;b.distance=Math.min(b.unloaded<b.crewCount?b.stopDistance:b.lengths.at(-1),b.distance+dt*4);position(b)}
   for(const member of b.crew)if(member.visible)animateSculptActor(member,dt,false,false);
-  if(b.unloaded===6&&b.distance>=b.lengths.at(-1)){scene.remove(b.mesh);buses.splice(buses.indexOf(b),1)}
+  if(b.unloaded===b.crewCount&&b.distance>=b.lengths.at(-1)){scene.remove(b.mesh);buses.splice(buses.indexOf(b),1)}
  }}
  function clear(){for(const b of buses)scene.remove(b.mesh);buses.length=0}
- const snapshot=()=>buses.map(({level,distance,unloaded,unloadClock})=>({level,distance,unloaded,unloadClock}));
+ const snapshot=()=>buses.map(({level,crewCount,distance,unloaded,unloadClock})=>({level,crewCount,distance,unloaded,unloadClock}));
  return {buses,add,tick,clear,snapshot};
 }
