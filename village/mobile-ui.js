@@ -16,15 +16,15 @@ export function createMobileUI({onMap,onMenuOpen}){
  document.addEventListener('pointerdown',e=>{if(expanded&&!toolbar.contains(e.target)&&!menu.contains(e.target))closeMenu()});
  $('mobile-map').onclick=()=>{closeMenu();onMap()};
  function setView(group,view){
-  const names=group==='atlas'?['map','list']:['stock','savings'];
+  const names=group==='atlas'?['map','upgrade','list']:['stock','savings'];
   $(group==='atlas'?'mapmenu':'bank-menu').dataset.view=view;
-  for(const name of names){const button=$(group+'-'+name+'-tab');button.setAttribute('aria-pressed',String(view===name))}
+  for(const name of names){const button=$(group+'-'+name+'-tab');button.setAttribute('aria-pressed',String(view===name));if(group==='atlas')$('atlas-'+name+'-pane').hidden=view!==name}
  }
- for(const [group,names] of [['atlas',['map','list']],['bank',['stock','savings']]]){
+ for(const [group,names] of [['atlas',['map','upgrade','list']],['bank',['stock','savings']]]){
   names.forEach((name,i)=>{
    const button=$(group+'-'+name+'-tab');
    button.onclick=()=>{if(!button.disabled)setView(group,name)};
-   button.onkeydown=e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key)||button.disabled)return;e.preventDefault();const next=$(group+'-'+names[(i+1)%names.length]+'-tab');if(!next.disabled){next.onclick();next.focus()}};
+   button.onkeydown=e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key)||button.disabled)return;e.preventDefault();const next=$(group+'-'+names[(i+(e.key==='ArrowLeft'?-1:1)+names.length)%names.length]+'-tab');if(!next.disabled){next.onclick();next.focus()}};
   });
  }
  function sync(){

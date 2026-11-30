@@ -65,3 +65,27 @@
 
 #runbtn{touch-action:none;user-select:none;-webkit-user-select:none;z-index:3}
 #runbtn[aria-pressed=true]{background:#246d5e;color:#fff;border-color:#d9ffb4;box-shadow:0 0 0 3px #83c77466}
+
+/* Placement and weapon growth have separate workspaces. */
+#mapmenu[data-view=upgrade] .atlas-map,#mapmenu[data-view=upgrade] .atlas-list{display:none}
+#mapmenu .atlas-upgrade{height:100%;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:4px}
+#mapmenu .upgrade-intro{margin:0;font-size:13px;line-height:1.5}
+#mapmenu #upgrade-cards{display:flex;flex:none;flex-wrap:wrap;overflow:visible;gap:8px;padding:2px}
+#mapmenu #upgrade-cards .guard-card{flex:0 0 108px;min-height:125px;display:flex;flex-direction:column;align-items:center;background:#fffdf5;border:2px solid transparent;border-radius:14px;color:#245649}
+#mapmenu #upgrade-cards .guard-card[aria-pressed=true]{border-color:#e5a936;background:#fff0bc}
+#mapmenu .atlas-upgrade .guard-growth{display:flex;flex-direction:column;gap:8px;padding:16px;overflow:visible}
+#mapmenu .atlas-upgrade #weapon-upgrade{align-self:flex-start;min-width:180px}
+#mapmenu #upgrade-to-map{align-self:flex-start;min-height:44px;padding:10px 16px;flex:none}
+@media(max-width:600px) and (min-height:551px){
+ #mapmenu .atlas-tabs button{font-size:13px;padding:7px 4px}
+ #mapmenu .guard-controls{grid-template-columns:1fr auto;padding:5px}
+ #mapmenu .guard-cards{height:82px}
+ #mapmenu .guard-card{min-height:78px;flex-basis:76px}
+ #mapmenu #guard-cards .guard-card img{width:32px;height:32px}
+ #mapmenu #guard-cards .guard-card small:last-child{display:none}
+ #mapmenu #guard-placement-hint{line-height:1.35}
+ #mapmenu #upgrade-cards .guard-card{flex-basis:calc(33.333% - 6px);min-height:115px}
+ #mapmenu #upgrade-cards .guard-card img{width:50px;height:50px}
+ #mapmenu .atlas-upgrade .guard-growth{display:flex}
+ #mapmenu .atlas-upgrade .guard-growth p{font-size:13px}
+}
