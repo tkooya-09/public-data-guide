@@ -1,3 +1,4 @@
+import {createBandits} from './bandits.js?v=11';
 import * as T from './three.module.js';
 import {CHARACTERS,createCharacter,characterPortraits} from './characters.js?v=cute-10';
 import {createLandscape} from './landscape.js?v=6';
@@ -135,6 +136,7 @@ function drawMap(pos){
 fullCanvas.onclick=e=>{const bounds=fullCanvas.getBoundingClientRect(),x=e.clientX-bounds.left,y=e.clientY-bounds.top;const hit=mapHits.find(b=>x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h)||mapHits.find(b=>Math.hypot(x-b.px,y-b.py)<12);if(hit)placeButtons.get(hit.key)?.onclick()};
 const doorMarker=new T.Mesh(new T.RingGeometry(.8,1,40),new T.MeshBasicMaterial({color:'#ffe59b',side:T.DoubleSide,transparent:true,opacity:.8}));doorMarker.rotation.x=-Math.PI/2;doorMarker.position.y=.13;scene.add(doorMarker);
 
+const bandits=createBandits(scene,world,wallet,({name,loss,balance})=>bubble(loss?name+'에게 '+loss.toLocaleString('ko-KR')+'만원을 빼앗겼어요!':name+'가 빈 주머니를 보고 돌아갔어요', '보유 '+balance.toLocaleString('ko-KR')+'만원 · 8초 동안 보호돼요. 달리기로 피해보세요!'));
 function frame(now){const dt=Math.min(.055,(now-then)/1000);then=now;
  if(game.isOpen()){game.tick(now);requestAnimationFrame(frame);return}
  if(started&&!document.hidden)wallet.tick(dt);bank.tick(now);
@@ -163,6 +165,7 @@ function frame(now){const dt=Math.min(.055,(now-then)/1000);then=now;
  doorMarker.visible=!!(selected||near);if(selected||near){doorMarker.position.x=(selected||near).x;doorMarker.position.z=(selected||near).z;doorMarker.scale.setScalar(reduced?1:1+Math.sin(now*.004)*.08)}
  if(now-mapTime>100){drawMap(pos);mapTime=now}
  world.animate(now/1000,reduced);
+ bandits.tick(dt,pos,started&&!modalOpen()&&!document.hidden,reduced);
  $('region').textContent=world.region(pos.x,pos.z);$('compass-needle').style.transform='rotate('+(-yaw)+'rad)';
 
  renderer.render(scene,camera);requestAnimationFrame(frame)}
