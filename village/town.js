@@ -1,7 +1,7 @@
-import {createDefense} from './defense.js?v=13';
+import {createDefense} from './defense.js?v=14';
 import {createBandits} from './bandits.js?v=13';
 import * as T from './three.module.js';
-import {CHARACTERS,createCharacter,characterPortraits} from './characters.js?v=13';
+import {CHARACTERS,createCharacter,characterPortraits} from './characters.js?v=14';
 import {createLandscape} from './landscape.js?v=13';
 import {createMinimap} from './minimap.js?v=4';
 import {createMissionPanel} from './mission-panel.js?v=6';
@@ -139,7 +139,7 @@ fullCanvas.onclick=e=>{const bounds=fullCanvas.getBoundingClientRect(),x=e.clien
 const doorMarker=new T.Mesh(new T.RingGeometry(.8,1,40),new T.MeshBasicMaterial({color:'#ffe59b',side:T.DoubleSide,transparent:true,opacity:.8}));doorMarker.rotation.x=-Math.PI/2;doorMarker.position.y=.13;scene.add(doorMarker);
 
 const bandits=createBandits(scene,world,wallet,({name,loss,balance})=>bubble(loss?name+'에게 '+loss.toLocaleString('ko-KR')+'만원을 빼앗겼어요!':name+'가 빈 주머니를 보고 돌아갔어요', '보유 '+balance.toLocaleString('ko-KR')+'만원 · 8초 동안 보호돼요. 달리기로 피해보세요!'));
-defense=createDefense({scene,world,wallet,storage,notify:bubble,onNight:night=>{sun.intensity=night?.45:2.15;ambient.intensity=night?.65:2;scene.background.set(night?'#253552':'#c5e7ee');scene.fog.color.set(night?'#253552':'#d3e5d9')}});
+defense=createDefense({scene,world,wallet,storage,notify:bubble,onLocate:shore=>{selected=shore;bubble('제부도 침입 위치를 표시했어요','금색 목적지로 이동하면 해적선과 상륙 지점을 볼 수 있어요.')},onNight:night=>{sun.intensity=night?.45:2.15;ambient.intensity=night?.65:2;scene.background.set(night?'#253552':'#c5e7ee');scene.fog.color.set(night?'#253552':'#d3e5d9')}});
 function frame(now){const dt=Math.min(.055,(now-then)/1000);then=now;
  if(game.isOpen()){game.tick(now);requestAnimationFrame(frame);return}
  defense.tick(dt,started&&!modalOpen()&&!document.hidden);

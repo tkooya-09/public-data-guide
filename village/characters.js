@@ -1,14 +1,14 @@
 import * as T from './three.module.js';
-import {createKoriyo} from './koriyo.js?v=cute-10';
 
-import {createHero} from './hero-friends.js?v=13';
+
+import {createHero} from './hero-friends.js?v=14';
 export const CHARACTERS=[
  {id:'koriyo',name:'코리요',description:'노란 별 머리의 다정한 탐험대장',color:'#ffd24d'},
  {id:'alkong',name:'알콩이',description:'분홍 원피스의 사랑스러운 친구',color:'#efa9bc'},
  {id:'dalkong',name:'달콩이',description:'알록달록 알 모자를 쓴 씩씩한 친구',color:'#c6ce83'},
  {id:'trex',name:'티렉스',description:'초록빛 몸과 튼튼한 꼬리의 공룡 친구',color:'#79b58b'}
 ];
-export function createCharacter(id){return id==='koriyo'?createKoriyo():createHero(id)}
+export function createCharacter(id){return createHero(id)}
 
 // Use the same models for selection portraits and for the walking avatar.
 export function characterPortraits(models){

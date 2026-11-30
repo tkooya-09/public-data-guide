@@ -5,7 +5,7 @@ import * as T from './three.module.js';
 const GOLD='#ffd24d',CREAM='#fff3d6',INK='#67452f';
 
 // A closed cushion following a rounded silhouette.
-function cushion(outline,center,depth,segments=96,rings=28){
+export function cushion(outline,center,depth,segments=96,rings=28){
  const curve=new T.CatmullRomCurve3(outline.map(([x,y])=>new T.Vector3(x,y,0)),true,'centripetal');
  const positions=[],indices=[];
  function vertex(x,y,z){positions.push(x,y,z)}
@@ -25,7 +25,7 @@ function cushion(outline,center,depth,segments=96,rings=28){
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(positions,3));g.setIndex(indices);g.computeVertexNormals();return g;
 }
 
-function paintedMesh(geometry,paint){
+export function paintedMesh(geometry,paint){
  geometry.computeBoundingBox();const box=geometry.boundingBox,size=box.getSize(new T.Vector3()),p=geometry.attributes.position,uv=[];
  for(let i=0;i<p.count;i++)uv.push((p.getX(i)-box.min.x)/size.x,(p.getY(i)-box.min.y)/size.y);
  geometry.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
