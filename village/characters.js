@@ -1,8 +1,8 @@
 import * as T from './three.module.js';
-import {createKoriyo} from './koriyo.js?v=1';
+import {createKoriyo} from './koriyo.js?v=2';
 
 export const CHARACTERS = [
- {id:'koriyo',name:'코리요',description:'노란 프릴과 초록 스카프의 공룡 친구',color:'#ffbf27'},
+ {id:'koriyo',name:'코리요',description:'노란 몸과 주황 무늬의 화성 공룡 친구',color:'#ffbf27'},
  {id:'rabbit',name:'토리',description:'긴 귀와 분홍 가방의 토끼 탐험가',color:'#ef94af'},
  {id:'cat',name:'나비',description:'뾰족한 귀와 파란 스카프의 고양이',color:'#e8a85c'},
  {id:'robot',name:'루미',description:'반짝이는 안테나의 민트빛 로봇',color:'#70c9bf'}
