@@ -1,6 +1,6 @@
 import * as T from './three.module.js';
-import {CHARACTERS,createCharacter,characterPortraits} from './characters.js?v=2';
-import {createLandscape} from './landscape.js?v=2';
+import {CHARACTERS,createCharacter,characterPortraits} from './characters.js?v=3';
+import {createLandscape} from './landscape.js?v=3';
 
 const $ = id => document.getElementById(id);
 const renderer = new T.WebGLRenderer({canvas:$('world'),antialias:true,powerPreference:'low-power'});
@@ -39,7 +39,10 @@ function enter(){if(modalOpen()||!near)return;if(near.kind==='mission')location.
 function bubble(title,sub){$('bubble').replaceChildren();const b=document.createElement('b'),sp=document.createElement('span');b.textContent=title;sp.textContent=sub;$('bubble').append(b,sp);$('bubble').classList.remove('dismissed');bubbleUntil=performance.now()+5000}
 let bubbleUntil=performance.now()+6500;
 let started=false,pendingCharacter=null;
-const characterButtons=[];
+const characterButtons=[],portraitImages=[];
+function setPortraitView(back){portraitImages.forEach((img,i)=>img.src=portraits[back?'back':'front'][i]);$('frontview').setAttribute('aria-pressed',String(!back));$('backview').setAttribute('aria-pressed',String(back));$('portrait-hint').textContent=back?'동글동글, 뒤에서도 귀여운 친구들':'마음에 드는 친구를 골라주세요'}
+$('frontview').onclick=()=>setPortraitView(false);
+$('backview').onclick=()=>setPortraitView(true);
 function characterIsolation(on){for(const el of document.body.children){if(!['character-menu','loading'].includes(el.id)&&el.tagName!=='SCRIPT')el.inert=on}}
 function chooseCharacter(id){
  pendingCharacter=CHARACTERS.find(c=>c.id===id)||null;
@@ -49,8 +52,8 @@ function chooseCharacter(id){
  $('character-selection').textContent=pendingCharacter?pendingCharacter.name+' 선택 · '+pendingCharacter.description:'함께할 친구를 선택해주세요.';
 }
 CHARACTERS.forEach((c,i)=>{
- const button=document.createElement('button');button.className='character-option';button.type='button';button.setAttribute('aria-pressed','false');
- const img=document.createElement('img');img.src=portraits[i];img.alt='';img.width=320;img.height=320;
+ const button=document.createElement('button');button.className='character-option';button.style.setProperty('--character-color',c.color);button.type='button';button.setAttribute('aria-pressed','false');
+ const img=document.createElement('img');img.src=portraits.front[i];portraitImages.push(img);img.alt='';img.width=320;img.height=320;
  const title=document.createElement('strong');title.textContent=c.name;
  const desc=document.createElement('span');desc.textContent=c.description;
  const check=document.createElement('span');check.className='character-check';check.textContent='✓ 선택';check.setAttribute('aria-hidden','true');
