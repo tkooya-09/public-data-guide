@@ -1,3 +1,4 @@
+import {bindRunControl} from './run-control.js?v=36';
 import {createDefense} from './defense.js?v=34';
 import {createBandits} from './bandits.js?v=24';
 import * as T from './three.module.js';
@@ -100,7 +101,7 @@ game=createMissionPanel({storage,wallet,getProgress:()=>progress,onComplete:(nex
 bank=createBankPanel({wallet,onOpen:()=>{clearInput();viewControls?.release();mobile?.openBank()},onClose:()=>{clearInput();$('action').focus();bubble('은행에서 나왔어요','모은 지원금 '+wallet.money.toLocaleString('ko-KR')+'만원 · 산책을 이어가요.')}});
 
 $('action').onclick=enter;
-$('runbtn').onclick=()=>{runMode=!runMode;$('runbtn').setAttribute('aria-pressed',String(runMode));$('runbtn').textContent=runMode?'걷기':'달리기'};
+bindRunControl($('runbtn'),enabled=>{runMode=enabled});
 $('landmark-close').onclick=()=>{$('landmark-menu').hidden=true;$('action').focus()};
 $('landmark-menu').addEventListener('click',e=>{if(e.target===$('landmark-menu'))$('landmark-close').onclick()});
 $('wave').onclick=()=>{waveUntil=performance.now()+2400;clearInput();bubble('반가워! 나는 '+activeCharacter.name+'야.','오늘도 너와 함께라서 신나!')};
