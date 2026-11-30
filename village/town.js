@@ -4,7 +4,7 @@ import {createLandscape} from './landscape.js?v=6';
 import {createMinimap} from './minimap.js?v=4';
 import {createMissionPanel} from './mission-panel.js?v=6';
 import {createWallet} from './wallet.js?v=6';
-import {createBankPanel} from './bank-panel.js?v=6';
+import {createBankPanel} from './bank-panel.js?v=7';
 
 const $ = id => document.getElementById(id);
 const renderer = new T.WebGLRenderer({canvas:$('world'),antialias:true,powerPreference:'low-power'});
