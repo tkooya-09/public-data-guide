@@ -63,7 +63,7 @@
 .map-size-controls span{font-size:12px;font-weight:700;color:#65806b;white-space:nowrap}.map-card small{display:block;font-size:12px;line-height:18px;margin-top:8px;white-space:nowrap}
 @media(pointer:coarse),(max-width:700px){
  .map-card{padding:10px;right:max(12px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom))}.map-card .map-heading{height:26px;padding-bottom:6px}.map-heading b{font-size:12px}.map-card .compass{width:20px;height:20px}.map-card .compass i{font-size:10px}
- .map-size-controls{height:36px;margin-top:8px}.map-size-controls button{flex-basis:36px;width:36px;height:36px;border-radius:11px;font-size:23px}.map-size-controls span{font-size:11px}.map-card small{display:none}
+ .map-size-controls{height:36px;margin-top:8px}.map-size-controls button{flex-basis:36px;width:36px;height:36px;border-radius:11px;font-size:23px}.map-size-controls span{font-size:11px;white-space:normal;line-height:1.3;min-width:0}.map-card small{display:none}
  #runbtn{left:17px;bottom:142px;min-width:104px;max-width:104px}.bubble{left:12px;bottom:275px;transform:none;min-width:0;max-width:calc(100vw - var(--minimap-width,180px) - 36px);padding:10px}.bubble b{font-size:14px}.bubble span{font-size:12px}
  #action{left:12px;bottom:205px;transform:none;max-width:calc(100vw - var(--minimap-width,180px) - 36px);min-height:44px;white-space:normal;padding:10px 12px;line-height:1.4}
 }
