@@ -21,13 +21,31 @@ const restored=make({guardians:[{uid:'g42',id:3,hp:37,x:p.x,z:p.z,anchor:p,radiu
 const lake=d.tactics.nearest(4,world.landmarks.find(x=>x.kind==='bank')),shore=world.safeSpawn({x:lake.x+13,z:lake.z});const dragonBattle=make({guardians:[{uid:'g1',id:4,hp:190,x:lake.x,z:lake.z}],enemies:[{x:shore.x,z:shore.z,id:5,level:1,hp:500,maxHp:500,index:1,attack:0,landing:0}]});dragonBattle.tick(.05,true);assert(dragonBattle.guards[0].hp<190);assert(dragonBattle.enemies[0].hp<500);
 console.log('PASS: counterattack, death without resurrection, saved position/health/radius, battle movement lock, lake dragon versus ranged pirate.');
 const battle=make();battle.tick(100,false);assert.equal(battle.state.time,0);battle.state.time=179.99;battle.tick(.02,true);assert.equal(battle.ships.length,1);assert(Math.abs(battle.ships[0].mesh.position.z)>110);const times=[];let previous=0;
-for(let i=0;i<2400;i++){battle.tick(.05,true);if(battle.enemies.length>previous){times.push(battle.state.time);previous=battle.enemies.length;}}
+for(let i=0;i<2600;i++){battle.tick(.05,true);if(battle.enemies.length>previous){times.push(battle.state.time);previous=battle.enemies.length;}}
 assert.equal(times.length,6);for(let i=1;i<6;i++)assert(times[i]-times[i-1]>=3.15);assert.equal(battle.enemies.length,6);assert(battle.enemies.every(e=>e.maxHp===110));assert.equal(new Set(battle.enemies.map(e=>e.lane)).size,3);assert(new Set(battle.enemies.map(e=>JSON.stringify(e.path))).size>=3);
 const bank=world.landmarks.find(x=>x.kind==='bank'),e=battle.enemies[0];battle.enemies.splice(1);e.x=bank.x;e.z=bank.z;e.index=e.path.length;e.landing=0;e.attack=0;battle.state.time=200;battle.state.hp=100;battle.tick(.01,true);assert.equal(battle.state.hp,94);e.attack=0;battle.state.time=345;battle.tick(.01,true);assert.equal(battle.state.hp,82);
-const waves=make({time:359.99,wave:1});waves.tick(.02,true);assert.equal(waves.ships.length,2);assert.deepEqual(new Set(waves.ships.map(s=>s.edge)),new Set([-1,1]));for(let i=0;i<2200;i++)waves.tick(.05,true);assert.equal(waves.enemies.length,12);assert(waves.enemies.every(e=>e.maxHp===140));assert(waves.enemies.every(e=>Math.abs(e.spawn.z-world.doors.find(x=>x.key==='sea').z)<20));
-console.log('PASS: 3-minute waves, top/bottom approaches, middle-coast landings spaced 3.2s, three raid routes, six per boat, level scaling, night x2 and pause.');
+const waves=make({time:359.99,wave:1});waves.tick(.02,true);assert.equal(waves.ships.length,2);assert.deepEqual(new Set(waves.ships.map(s=>s.edge)),new Set([-1,1]));for(let i=0;i<2800;i++)waves.tick(.05,true);assert.equal(waves.enemies.length,12);assert(waves.enemies.every(e=>e.maxHp===140));assert(waves.enemies.every(e=>Math.abs(e.spawn.z)<120&&world.allowed(e.spawn.x,e.spawn.z)));assert(waves.ships.every(s=>Math.abs(s.dock.z)<=108));assert(waves.enemies.every(e=>e.path.length>0));
+console.log('PASS: 3-minute waves, top/bottom approaches, full-coast landings spaced 3.2s, three raid routes, six per boat, level scaling, night x2 and pause.');
 
 const migrated=make({rules:1,time:650,wave:2});assert.equal(migrated.state.time,390);assert.equal(migrated.state.wave,2);console.log('PASS: existing five-minute saves migrate without adding an unexpected wave.');
 // Big tanks intercept attacks, absorb damage and ram without firing projectiles.
 for(const id of [1,11]){const at=d.tactics.nearest(id,{x:0,z:0}),tankFight=make({guardians:[{uid:'tank',id,hp:HEALTH[id],x:at.x,z:at.z},{uid:'friend',id:3,hp:90,x:at.x,z:at.z}],enemies:[{x:at.x+.8,z:at.z,id:0,level:1,hp:500,maxHp:500,index:1,attack:0,landing:0}]});const tank=tankFight.guards[0],friend=tankFight.guards[1],pirate=tankFight.enemies[0],before=pirate.x;tankFight.tick(.05,true);assert(tank.mesh.scale.x>=1.2);assert.equal(friend.hp,90);assert(tank.hp<HEALTH[id]);assert(HEALTH[id]-tank.hp<10);assert(pirate.hp<500);assert(pirate.stun>0);assert(pirate.x>before);assert.equal(tank.ram,1);tankFight.tick(.05,true);assert(tank.mesh.rotation.x>0);assert(!tank.mesh.getObjectByName('hammer'));assert(!tank.mesh.getObjectByName('shield'));}
 console.log('PASS: larger bull/pig, tank priority, damage reduction, head/snout ram animation, impact and short stun.');
+
+// Sample both ends and the middle of the coast, then unload real crew into walkable routes.
+for(const randomValue of [0,.5,.999999]){
+ const original=Math.random;let raid;
+ try{Math.random=()=>randomValue;raid=make({time:179.99,wave:0});raid.tick(.02,true)}finally{Math.random=original}
+ const boat=raid.ships[0];assert(Math.abs(boat.dock.z-(-108+216*randomValue))<1e-6);
+ boat.mesh.position.set(boat.dock.x,0,boat.dock.z);boat.arrived=true;
+ for(let i=0;i<400;i++)raid.tick(.05,true);
+ assert.equal(raid.enemies.length,6);
+ for(const enemy of raid.enemies){assert(world.allowed(enemy.spawn.x,enemy.spawn.z));assert(enemy.path.length>0);assert(enemy.path.every(p=>world.allowed(p.x,p.z)))}
+}
+for(const [w,h,large] of [[700,660,true],[180,300,false]]){
+ const canvas=createCanvas(w,h),ctx=canvas.getContext('2d');
+ const hits=world.drawMap(ctx,{x:0,z:0},null,[],0,w,h,large);
+ assert(hits.some(h=>h.d.kind==='bank'&&h.text.includes('은행')));
+ world.drawBankGoal(ctx,w,h,large,76);
+}
+console.log('PASS: north/middle/south landings, all six crew have walkable bank routes, bank objective on both maps.');

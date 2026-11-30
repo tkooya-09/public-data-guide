@@ -1,8 +1,8 @@
-import {createDefense} from './defense.js?v=25';
+import {createDefense} from './defense.js?v=27';
 import {createBandits} from './bandits.js?v=24';
 import * as T from './three.module.js';
 import {CHARACTERS,createCharacter,characterPortraits} from './characters.js?v=24';
-import {createLandscape} from './landscape.js?v=25';
+import {createLandscape} from './landscape.js?v=27';
 import {createMinimap} from './minimap.js?v=4';
 import {createMissionPanel} from './mission-panel.js?v=19';
 import {createWallet} from './wallet.js?v=26';
@@ -143,8 +143,8 @@ function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=i
 const camPos=new T.Vector3(),target=new T.Vector3();camera.position.set(avatar.position.x+Math.sin(yaw)*distance*Math.cos(pitch),1.4+distance*Math.sin(pitch),avatar.position.z+Math.cos(yaw)*distance*Math.cos(pitch));let then=performance.now(),mapTime=0;
 const fullCanvas=$('travelmap'),fullMap=fullCanvas.getContext('2d');let mapHits=[];
 function drawMap(pos){
- world.drawMap(mini.context,pos,selected,progress,angle,mini.width,mini.height);defense?.drawTactics(mini.context,mini.width,mini.height);
- if(!$('mapmenu').hidden){refreshGuardGrowth();const bounds=fullCanvas.getBoundingClientRect();if(bounds.width<1)return;const w=Math.round(bounds.width),h=Math.round(bounds.height),ratio=Math.min(devicePixelRatio||1,2);if(fullCanvas.width!==Math.round(w*ratio)||fullCanvas.height!==Math.round(h*ratio)){fullCanvas.width=Math.round(w*ratio);fullCanvas.height=Math.round(h*ratio)}fullMap.setTransform(ratio,0,0,ratio,0,0);mapHits=world.drawMap(fullMap,pos,selected,progress,angle,w,h,true);defense?.drawTactics(fullMap,w,h,true)}
+ world.drawMap(mini.context,pos,selected,progress,angle,mini.width,mini.height);defense?.drawTactics(mini.context,mini.width,mini.height);world.drawBankGoal(mini.context,mini.width,mini.height,false,defense?.state.hp??100);
+ if(!$('mapmenu').hidden){refreshGuardGrowth();const bounds=fullCanvas.getBoundingClientRect();if(bounds.width<1)return;const w=Math.round(bounds.width),h=Math.round(bounds.height),ratio=Math.min(devicePixelRatio||1,2);if(fullCanvas.width!==Math.round(w*ratio)||fullCanvas.height!==Math.round(h*ratio)){fullCanvas.width=Math.round(w*ratio);fullCanvas.height=Math.round(h*ratio)}fullMap.setTransform(ratio,0,0,ratio,0,0);mapHits=world.drawMap(fullMap,pos,selected,progress,angle,w,h,true);defense?.drawTactics(fullMap,w,h,true);world.drawBankGoal(fullMap,w,h,true,defense?.state.hp??100)}
 }
 function refreshGuardList(){
  const list=$('guard-cards'),roster=defense?.roster()||[],scrollTop=list.scrollTop,scrollLeft=list.scrollLeft;list.replaceChildren();
