@@ -1,4 +1,4 @@
-import {createDefense} from './defense.js?v=31';
+import {createDefense} from './defense.js?v=32';
 import {createBandits} from './bandits.js?v=24';
 import * as T from './three.module.js';
 import {CHARACTERS,createCharacter,characterPortraits} from './characters.js?v=24';
@@ -158,11 +158,12 @@ function refreshGuardGrowth(){
  const signature=JSON.stringify([g?.uid,g?.weaponLevel,g?.attack,g?.synergies,defense?.balance]);if(panel.dataset.signature===signature)return;const restoreFocus=document.activeElement?.id==='weapon-upgrade';panel.dataset.signature=signature;panel.replaceChildren();
  if(!g){const p=document.createElement('p');p.textContent='친구를 고르면 무기 강화와 궁합을 볼 수 있어요.';panel.append(p);return}
  const heading=document.createElement('strong');heading.textContent=g.weapon+' +'+g.weaponLevel;
+ const effect=document.createElement('p');effect.textContent=g.weaponEffect+' · '+g.cooldown+'초마다 공격';
  const stats=document.createElement('p');stats.textContent='공격력 '+g.attack+' · 보유 '+defense.balance.toLocaleString()+'만원';
  const synergy=document.createElement('p');synergy.className='synergy-info';const partnerId=g.partner.members.find(id=>id!==g.id),names=['쥐','소','호랑이','토끼','용','뱀','말','양','원숭이','닭','개','돼지'];synergy.textContent=g.synergies.length?'♥ '+g.partner.name+' · '+g.partner.effect: names[partnerId]+([4,5,6,7,9].includes(partnerId)?'과':'와')+' 18m 이내 → '+g.partner.effect;
  const upgrade=document.createElement('button');upgrade.type='button';upgrade.id='weapon-upgrade';upgrade.disabled=!g.canUpgrade;upgrade.textContent=g.upgradeCost===null?'최고 단계 +5':'+ '+(g.weaponLevel+1)+' 강화 · '+g.upgradeCost.toLocaleString()+'만원';upgrade.setAttribute('aria-label',g.weapon+' 다음 단계 강화'+(g.upgradeCost===null?' 완료':', 비용 '+g.upgradeCost+'만원, 다음 공격력 '+g.nextAttack));upgrade.onclick=()=>{const result=defense.upgradeWeapon(g.uid);$('guard-placement-hint').textContent=result.message;refreshGuardList();$('weapon-upgrade')?.focus({preventScroll:true})};
- const note=document.createElement('small');note.textContent=g.upgradeCost===null?'공격력 +100% · 최고 강화':(g.canUpgrade?'확정 강화 · 다음 공격력 '+g.nextAttack:'돈이 부족해요 · 다음 공격력 '+g.nextAttack);
- panel.append(heading,stats,synergy,upgrade,note);if(restoreFocus)upgrade.focus({preventScroll:true});
+ const note=document.createElement('small');note.textContent=g.upgradeCost===null?'공격력 +125% · 최고 강화':(g.canUpgrade?'확정 강화 · 다음 공격력 '+g.nextAttack:'돈이 부족해요 · 다음 공격력 '+g.nextAttack);
+ panel.append(heading,stats,effect,synergy,upgrade,note);if(restoreFocus)upgrade.focus({preventScroll:true});
 }
 $('guard-cancel').onclick=()=>{defense.selectGuard(null);refreshGuardList();$('guard-placement-hint').textContent='친구 사진을 누른 뒤 초록색 자리를 눌러주세요.'};
 $('missionbtn').onclick=()=>{$('mapbtn').onclick();$('atlas-list-tab').onclick();$('atlas-list-tab').focus()};

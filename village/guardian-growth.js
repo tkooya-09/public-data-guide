@@ -1,3 +1,4 @@
+import {WEAPONS} from './weapon-power.js?v=32';
 export const MAX_WEAPON_LEVEL=5;
 export const SYNERGY_DISTANCE=18;
 export const SYNERGIES=[
@@ -11,4 +12,4 @@ export const SYNERGIES=[
 export const weaponLevel=value=>Number.isInteger(value)?Math.max(0,Math.min(MAX_WEAPON_LEVEL,value)):0;
 export function upgradeCost(id,level,price){level=weaponLevel(level);return level>=MAX_WEAPON_LEVEL?null:Math.ceil(price*.3*(level+1)/10)*10}
 export function activeSynergies(unit,guards){if(unit.hp<=0)return [];return SYNERGIES.filter(s=>s.members.includes(unit.id)&&guards.some(other=>other!==unit&&other.hp>0&&other.id!==unit.id&&s.members.includes(other.id)&&Math.hypot(unit.mesh.position.x-other.mesh.position.x,unit.mesh.position.z-other.mesh.position.z)<=SYNERGY_DISTANCE))}
-export function combatStats(unit,guards,base){const level=weaponLevel(unit.weaponLevel),synergies=activeSynergies(unit,guards);return {level,damage:base[4]*(1+.2*level)*(1+synergies.reduce((n,s)=>n+(s.damage||0),0)),cooldown:base[5]/(1+synergies.reduce((n,s)=>n+(s.speed||0),0)),incoming:1-synergies.reduce((n,s)=>n+(s.defense||0),0),regen:synergies.reduce((n,s)=>n+(s.regen||0),0),healing:3*(1+.2*level),synergies}}
+export function combatStats(unit,guards,base){const level=weaponLevel(unit.weaponLevel),synergies=activeSynergies(unit,guards);return {level,damage:base[4]*1.4*(1+.25*level)*(1+synergies.reduce((n,s)=>n+(s.damage||0),0)),cooldown:base[5]*.85*(WEAPONS[unit.id].speed||1)/(1+.04*level)/(1+synergies.reduce((n,s)=>n+(s.speed||0),0)),incoming:1-synergies.reduce((n,s)=>n+(s.defense||0),0),regen:synergies.reduce((n,s)=>n+(s.regen||0),0),healing:6*(1+.25*level),synergies}}
