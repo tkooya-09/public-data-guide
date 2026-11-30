@@ -1,7 +1,8 @@
-import {createBandits} from './bandits.js?v=11';
+import {createDefense} from './defense.js?v=13';
+import {createBandits} from './bandits.js?v=13';
 import * as T from './three.module.js';
-import {CHARACTERS,createCharacter,characterPortraits} from './characters.js?v=cute-10';
-import {createLandscape} from './landscape.js?v=6';
+import {CHARACTERS,createCharacter,characterPortraits} from './characters.js?v=13';
+import {createLandscape} from './landscape.js?v=13';
 import {createMinimap} from './minimap.js?v=4';
 import {createMissionPanel} from './mission-panel.js?v=6';
 import {createWallet} from './wallet.js?v=6';
@@ -15,7 +16,7 @@ renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));
 const scene=new T.Scene(), camera=new T.PerspectiveCamera(52,1,.15,420);
 scene.background=new T.Color(0xc5e7ee);scene.fog=new T.FogExp2(0xd3e5d9,.0035);
 renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
-scene.add(new T.HemisphereLight(0xfff8df,0xa3af8c,2));
+const ambient=new T.HemisphereLight(0xfff8df,0xa3af8c,2);scene.add(ambient);
 const sun=new T.DirectionalLight(0xffecbf,2.15);sun.position.set(-60,110,80);scene.add(sun);
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=T.PCFSoftShadowMap;
@@ -37,7 +38,7 @@ const previous=doors.find(d=>d.key===returned);
 if(previous){const spawn=world.safeSpawn({x:previous.x,z:previous.z+1});avatar.position.set(spawn.x,0,spawn.z)}
 let yaw=previous?0:-.9,pitch=.28,distance=11,angle=yaw,phase=0,near=null;
 body.rotation.y=angle;
-let game=null,bank=null,mobile=null,viewControls=null;const progressNodes=[],placeButtons=new Map();
+let defense=null,game=null,bank=null,mobile=null,viewControls=null;const progressNodes=[],placeButtons=new Map();
 let runMode=false;
 let waveUntil=0,selected=null;
 let progress=[];try{const saved=JSON.parse(storage.getItem('bigdata:welfare-quest:v3b1'));if(Array.isArray(saved))progress=saved}catch{}
@@ -45,8 +46,8 @@ function updateProgress(){const completed=places.reduce((n,_,i)=>n+Number(!!prog
 updateProgress();
 const keys=new Set();const stick={x:0,y:0};
 function clearInput(){keys.clear();stick.x=stick.y=0;$('nub').style.transform='';game?.release()}
-function modalOpen(){return !!mobile?.isMenuOpen()||!$('character-menu').hidden||!$('help').hidden||!$('mapmenu').hidden||!$('landmark-menu').hidden||!$('mission-menu').hidden||!$('bank-menu').hidden}
-function enter(){if(!started||modalOpen()||!near)return;if(near.kind==='mission')game.open(near.key,portraits.front[CHARACTERS.indexOf(activeCharacter)]);else if(near.kind==='bank')bank.open();else{$('landmark-title').textContent=near.label;$('landmark-description').textContent=near.description;$('landmark-menu').hidden=false;clearInput();$('landmark-close').focus()}}
+function modalOpen(){return !!defense?.isOpen()||!!mobile?.isMenuOpen()||!$('character-menu').hidden||!$('help').hidden||!$('mapmenu').hidden||!$('landmark-menu').hidden||!$('mission-menu').hidden||!$('bank-menu').hidden}
+function enter(){if(!started||modalOpen()||!near)return;if(near.kind==='mission')game.open(near.key,portraits.front[CHARACTERS.indexOf(activeCharacter)]);else if(near.kind==='bank')bank.open();else if(near.key.startsWith('tomb-')){clearInput();defense.shop()}else{$('landmark-title').textContent=near.label;$('landmark-description').textContent=near.description;$('landmark-menu').hidden=false;clearInput();$('landmark-close').focus()}}
 function bubble(title,sub){$('bubble').replaceChildren();const b=document.createElement('b'),sp=document.createElement('span');b.textContent=title;sp.textContent=sub;$('bubble').append(b,sp);$('bubble').classList.remove('dismissed');bubbleUntil=performance.now()+5000}
 let bubbleUntil=performance.now()+6500;
 let started=false,pendingCharacter=null;
@@ -84,7 +85,7 @@ $('character-start').onclick=()=>{
 };
 let remembered=null;try{remembered=localStorage.getItem('hwaseong:village:character')}catch{}
 if(previous){chooseCharacter(CHARACTERS.some(c=>c.id===remembered)?remembered:'koriyo');$('character-start').onclick()}else $('walk-start').focus();
-game=createMissionPanel({storage,wallet,getProgress:()=>progress,onComplete:(next)=>{progress=next;updateProgress()},onOpen:()=>{clearInput();viewControls?.release();mobile?.closeMenu()},onClose:(mission,completed)=>{clearInput();$('action').focus();bubble(completed?'미션을 완료했어요!':'산책을 이어가요',completed?'여행지도에 완료 표시를 남겼어요.':'같은 자리에서 다음 이야기를 찾아보세요.')}});
+game=createMissionPanel({storage,wallet,getProgress:()=>progress,onComplete:(next,mission)=>{progress=next;updateProgress();defense?.reward(mission)},onOpen:()=>{clearInput();viewControls?.release();mobile?.closeMenu()},onClose:(mission,completed)=>{clearInput();$('action').focus();bubble(completed?'미션을 완료했어요!':'산책을 이어가요',completed?'지원금과 십이지신 친구를 받았어요. 친구는 은행을 지켜요.':'같은 자리에서 다음 이야기를 찾아보세요.')}});
 bank=createBankPanel({wallet,onOpen:()=>{clearInput();viewControls?.release();mobile?.openBank()},onClose:()=>{clearInput();$('action').focus();bubble('은행에서 나왔어요','모은 지원금 '+wallet.money.toLocaleString('ko-KR')+'만원 · 산책을 이어가요.')}});
 
 $('action').onclick=enter;
@@ -102,6 +103,7 @@ $('wander').onclick=()=>{selected=null;$('mapmenu').hidden=true;$('mapbtn').focu
 destinations.forEach((d,i)=>{const btn=document.createElement('button');btn.className='place';btn.textContent=d.label;const small=document.createElement('small');small.textContent=d.kind==='bank'?'입장 가능 · 주식·적금':d.kind==='landmark'?'풍경과 이야기':progress[i]?'✓ 미션 완료':'복지 미션 · 목적지 선택';if(d.kind==='mission')progressNodes.push(small);btn.append(small);btn.onclick=()=>{selected=d;$('mapmenu').hidden=true;clearInput();bubble(d.label+'에 가볼까?','여행지도에서 금색 목적지를 확인해요.');$('mapbtn').focus()};placeButtons.set(d.key,btn);$(d.kind==='mission'?'places':'landmarks').append(btn)});
 for(const id of ['help','mapmenu'])$(id).addEventListener('click',e=>{if(e.target===$(id)){$(id).hidden=true;$(id==='help'?'info':'mapbtn').focus()}});
 addEventListener('keydown',e=>{
+ if(defense?.isOpen()){clearInput();return}
  if(e.key==='Escape'&&mobile?.closeMenu(true)){e.preventDefault();clearInput();return}
  if(game?.isOpen()){game.keyDown(e);return}
  if(bank?.isOpen()){bank.keyDown(e);return}
@@ -137,8 +139,10 @@ fullCanvas.onclick=e=>{const bounds=fullCanvas.getBoundingClientRect(),x=e.clien
 const doorMarker=new T.Mesh(new T.RingGeometry(.8,1,40),new T.MeshBasicMaterial({color:'#ffe59b',side:T.DoubleSide,transparent:true,opacity:.8}));doorMarker.rotation.x=-Math.PI/2;doorMarker.position.y=.13;scene.add(doorMarker);
 
 const bandits=createBandits(scene,world,wallet,({name,loss,balance})=>bubble(loss?name+'에게 '+loss.toLocaleString('ko-KR')+'만원을 빼앗겼어요!':name+'가 빈 주머니를 보고 돌아갔어요', '보유 '+balance.toLocaleString('ko-KR')+'만원 · 8초 동안 보호돼요. 달리기로 피해보세요!'));
+defense=createDefense({scene,world,wallet,storage,notify:bubble,onNight:night=>{sun.intensity=night?.45:2.15;ambient.intensity=night?.65:2;scene.background.set(night?'#253552':'#c5e7ee');scene.fog.color.set(night?'#253552':'#d3e5d9')}});
 function frame(now){const dt=Math.min(.055,(now-then)/1000);then=now;
  if(game.isOpen()){game.tick(now);requestAnimationFrame(frame);return}
+ defense.tick(dt,started&&!modalOpen()&&!document.hidden);
  if(started&&!document.hidden)wallet.tick(dt);bank.tick(now);
  let x=stick.x+Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft'));
  let z=stick.y+Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.has('arrowup'));
@@ -158,7 +162,7 @@ function frame(now){const dt=Math.min(.055,(now-then)/1000);then=now;
  camPos.set(pos.x+sy*range,1.4+distance*Math.sin(pitch),pos.z+cy*range);camera.position.lerp(camPos,Math.min(1,dt*9));target.set(pos.x,1.35,pos.z);camera.lookAt(target);
  const closest=destinations.reduce((a,b)=>Math.hypot(a.x-pos.x,a.z-pos.z)<Math.hypot(b.x-pos.x,b.z-pos.z)?a:b);
  const next=Math.hypot(closest.x-pos.x,closest.z-pos.z)<3.25?closest:null;
- near=next;$('action').hidden=!started||!near;if(near)$('action').textContent=near.kind==='bank'?(mobile?.isCompact()?'은행 들어가기':'은행 들어가기 · E'):near.label+(near.kind==='mission'?' 미션 입장':' 둘러보기');
+ near=next;$('action').hidden=!started||!near;if(near)$('action').textContent=near.kind==='bank'?(mobile?.isCompact()?'은행 들어가기':'은행 들어가기 · E'):near.label+(near.key.startsWith('tomb-')?' 상점 입장':near.kind==='mission'?' 미션 입장':' 둘러보기');
  const destination=selected||closest,metres=Math.round(Math.hypot(destination.x-pos.x,destination.z-pos.z));
  const guide=(selected?'목적지 · ':'가까운 곳 · ')+destination.label;if($('guide').textContent!==guide)$('guide').textContent=guide;
  $('distance').textContent=metres<4?(destination.kind==='bank'?'초록색 은행 문 앞이에요. E키나 입장 버튼을 눌러보세요.':destination.kind==='mission'?'문 앞에 도착했어요. 미션에 입장해 보세요.':'도착했어요. 주변 풍경을 둘러보세요.'):activeCharacter.name+'의 발걸음으로 약 '+metres+'m 남았어요.';

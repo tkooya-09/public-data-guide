@@ -66,7 +66,7 @@ export function createLandscape(scene,storage){
   lamp(o.x-w/MAP.scale/2-7,o.y+20);flowers(o.x+w/MAP.scale/2+9,o.y+20,i%2?'#e9a1bd':'#fff1a8');
  }
  missionObjects.forEach(civic);
- const descriptions={goal:'여행의 끝에 만나는 꿈의 아파트. 북쪽 마을의 가장 높은 집이에요.',gtx:'역 앞에서 잠깐 쉬어가요. 철길 너머로 새로운 여행을 상상해 보세요.',tomb:'초록 잔디 언덕과 고즈넉한 길이 만나는 융건릉 산책길이에요.',bank:'초록색 문 앞으로 오세요. 모은 지원금으로 주식과 적금을 체험할 수 있어요.',tower:'서쪽 해안과 마을을 바라보는 전망대예요.'};
+ const descriptions={goal:'여행의 끝에 만나는 꿈의 아파트. 북쪽 마을의 가장 높은 집이에요.',gtx:'역 앞에서 잠깐 쉬어가요. 철길 너머로 새로운 여행을 상상해 보세요.',tomb:'십이지신 친구를 영입해 화성 행복은행을 지켜요.',bank:'초록색 문 앞으로 오세요. 모은 지원금으로 주식과 적금을 체험할 수 있어요.',tower:'서쪽 해안과 마을을 바라보는 전망대예요.'};
  let towerNumber=0;
  for(const o of layout){const p=group(o.x,o.y),v=toWorld(o.x,o.y);
   if(o.type==='goal'){
@@ -106,7 +106,7 @@ export function createLandscape(scene,storage){
   else if(o.type==='signpost'){box(p,'#927957',0,1,0,.12,2,.12);label(p,String(o.label||'산책길').slice(0,24),0,1.9,.1,3.4,'#547b68')}
   else if(o.type==='house'){box(p,'#efe0c1',0,2,0,5,4,4);mesh(p,roof,'#d8977e',0,5,0,4.1,2.5,3.4);box(p,'#6c9ca5',-1.2,2,2.05,1,1.3,.1);box(p,'#92765b',.8,1.1,2.05,1,2.2,.1);block(o.x,o.y,5.5,4.5,6)}
   else if(o.type==='worker'&&o.kind==='farm'){for(let row=0;row<5;row++){box(p,'#947351',0,.06,-2+row*.8,4,.12,.45);for(let j=0;j<6;j++)orb(p,'#90b867',-1.7+j*.65,.27,-2+row*.8,.23,.22,.23)}}
-  if(['goal','gtx','tomb','bank','tower'].includes(o.type)){const names={goal:'꿈의 아파트',gtx:'GTX 동탄역',tomb:'융건릉',bank:'화성 행복은행',tower:'해안 전망대 '+(o.type==='tower'?++towerNumber:'')};landmarks.push({key:o.type+'-'+landmarks.length,label:names[o.type],kind:o.type==='bank'?'bank':'landmark',x:v.x,z:v.z+(o.type==='tower'?3.5:o.type==='bank'?5.6:6.5),mapX:o.x,mapY:o.y,description:descriptions[o.type]})}
+  if(['goal','gtx','tomb','bank','tower'].includes(o.type)){const names={goal:'꿈의 아파트',gtx:'GTX 동탄역',tomb:'융건릉 수호대 상점',bank:'화성 행복은행',tower:'해안 전망대 '+(o.type==='tower'?++towerNumber:'')};landmarks.push({key:o.type+'-'+landmarks.length,label:names[o.type],kind:o.type==='bank'?'bank':'landmark',x:v.x,z:v.z+(o.type==='tower'?3.5:o.type==='bank'?5.6:6.5),mapX:o.x,mapY:o.y,description:descriptions[o.type]})}
  }
  // Additional planting follows the original roads and keeps all entrances clear.
  function reserved(x,y,pad=0){if(bigObjects.some(o=>Math.hypot(x-o.x,y-o.y)<(o.type==='lake'?(o.r||52)+25:60)+pad))return true;if(spine.some(s=>Math.hypot(x-s.x,y-s.y)<40+pad))return true;return false}

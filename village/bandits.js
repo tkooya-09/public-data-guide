@@ -1,14 +1,14 @@
 import * as T from './three.module.js';
 import {toWorld} from './layout.js';
-// Shared geometries and materials keep ten roaming neighbours inexpensive.
+// Shared geometries and materials keep twenty roaming neighbours inexpensive.
 export function createBandits(scene,world,wallet,onHit){
  const sphere=new T.SphereGeometry(1,16,12),mats=new Map();
  const mat=c=>{if(!mats.has(c))mats.set(c,new T.MeshStandardMaterial({color:c,roughness:.8}));return mats.get(c)};
  function part(p,c,x,y,z,a,b,d){const o=new T.Mesh(sphere,mat(c));o.position.set(x,y,z);o.scale.set(a,b,d);p.add(o);return o}
  const safe=(x,z)=>world.allowed(x,z)&&Math.hypot(x-world.start.x,z-world.start.z)>13&&[...world.doors,...world.landmarks].every(d=>Math.hypot(x-d.x,z-d.z)>6);
  const actors=[];
- for(let i=0;i<10;i++){
-  const desired=toWorld(i%2?680:340,110+Math.floor(i/2)*265);let home=null;
+ for(let i=0;i<20;i++){
+  const desired=toWorld(i%2?680:340,65+Math.floor(i/2)*130);let home=null;
   for(let r=0;r<24&&!home;r+=1.5)for(let a=0;a<Math.PI*2;a+=Math.PI/12){const x=desired.x+Math.cos(a)*r,z=desired.z+Math.sin(a)*r;if(safe(x,z)){home={x,z};break}}
   if(!home)throw Error('No safe bandit territory '+i);
   const root=new T.Group(),body=new T.Group();root.add(body);root.position.set(home.x,0,home.z);scene.add(root);
