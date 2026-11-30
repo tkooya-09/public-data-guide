@@ -1,4 +1,4 @@
-import {createDefense} from './defense.js?v=32';
+import {createDefense} from './defense.js?v=33';
 import {createBandits} from './bandits.js?v=24';
 import * as T from './three.module.js';
 import {CHARACTERS,createCharacter,characterPortraits} from './characters.js?v=24';
@@ -150,7 +150,7 @@ function refreshGuardList(){
  const list=$('guard-cards'),roster=defense?.roster()||[],scrollTop=list.scrollTop,scrollLeft=list.scrollLeft;list.replaceChildren();
  $('guard-cancel').hidden=!defense?.selectedGuard;
  if(!roster.length){const note=document.createElement('p');note.textContent='아직 친구가 없어요. 융건릉에서 영입하거나 미션을 완료하세요.';list.append(note)}
- for(const g of roster){const card=document.createElement('button');card.type='button';card.className='guard-card';card.setAttribute('aria-pressed',String(g.uid===defense.selectedGuard));const img=document.createElement('img');img.src='./assets/sculpt/guardian-'+g.id+'.png?v=24';img.alt='';img.width=64;img.height=64;const name=document.createElement('strong');name.textContent=g.name+' +'+g.weaponLevel;const terrain=document.createElement('small');terrain.textContent=g.terrain;const hp=document.createElement('small');hp.textContent='♥ '+g.hp+'/'+g.maxHp;const compatible=document.createElement('small');compatible.className='guard-compatibility';compatible.textContent=g.synergies.length?'♥ 궁합 발동':'';card.append(img,name,terrain,hp,compatible);card.onclick=()=>{defense.selectGuard(g.uid);refreshGuardList();$('guard-placement-hint').textContent=g.id===2?'호랑이를 은행 앞에 붙이려면 금색 은행 아이콘이나 은행 이름을 눌러주세요.':g.name+'를 놓을 '+g.terrain+'의 초록색 자리를 눌러주세요.'};list.append(card)}
+ for(const g of roster){const card=document.createElement('button');card.type='button';card.className='guard-card';card.setAttribute('aria-pressed',String(g.uid===defense.selectedGuard));const img=document.createElement('img');img.src='./assets/sculpt/guardian-'+g.id+'.png?v=24';img.alt='';img.width=64;img.height=64;const name=document.createElement('strong');name.textContent=g.name+' +'+g.weaponLevel;const terrain=document.createElement('small');terrain.textContent=g.terrain+' · 크기 '+g.size;const hp=document.createElement('small');hp.textContent='♥ '+g.hp+'/'+g.maxHp;const compatible=document.createElement('small');compatible.className='guard-compatibility';compatible.textContent=g.synergies.length?'♥ 궁합 발동':'';card.append(img,name,terrain,hp,compatible);card.onclick=()=>{defense.selectGuard(g.uid);refreshGuardList();$('guard-placement-hint').textContent=g.id===2?'호랑이를 은행 앞에 붙이려면 금색 은행 아이콘이나 은행 이름을 눌러주세요.':g.name+'를 놓을 '+g.terrain+'의 초록색 자리를 눌러주세요.'};list.append(card)}
  list.scrollTop=scrollTop;list.scrollLeft=scrollLeft;refreshGuardGrowth();
 }
 function refreshGuardGrowth(){
