@@ -6,7 +6,7 @@ import {createMapLabels} from './map-labels.js?v=6';
 export function createLandscape(scene,storage){
  const layout=readLayout(storage),town=new T.Group();town.name='landscape';scene.add(town);
  const cube=new T.BoxGeometry(1,1,1),softCube=roundedBoxGeometry(.12,6),ball=new T.SphereGeometry(1,16,12),tube=new T.CylinderGeometry(1,1,1,16),roof=softRoofGeometry();
- const mats=new Map(),obstacles=[],cameraBlocks=[],water=[],boats=[],clouds=[],doors=[],landmarks=[],spine=spinePoints();let seed=771;
+ const mats=new Map(),obstacles=[],cameraBlocks=[],water=[],boats=[],clouds=[],doors=[],landmarks=[],spine=spinePoints(),tacticalTrees=[];let seed=771;
  const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
  const mat=c=>{if(!mats.has(c))mats.set(c,new T.MeshStandardMaterial({color:c,roughness:.84}));return mats.get(c)};
  function mesh(p,g,c,x,y,z,w,h,d){const m=new T.Mesh(g,mat(c));m.position.set(x,y,z);m.scale.set(w,h,d);p.add(m);return m}
@@ -21,7 +21,7 @@ export function createLandscape(scene,storage){
  }
  function bench(x,y,rotation=0){const p=group(x,y);p.rotation.y=rotation;for(const s of [-1,1]){box(p,'#425d62',s*.95,.4,0,.14,.8,.8);box(p,'#425d62',s*.95,.9,-.32,.12,1,.12)}for(let i=0;i<4;i++)box(p,'#c68b57',0,.73,-.3+i*.2,2.3,.12,.16);for(let i=0;i<3;i++)box(p,'#dfaa76',0,1+i*.2,-.37,2.3,.14,.12);roundBlock(x,y,1.15)}
  function lamp(x,y){const p=group(x,y);mesh(p,tube,'#486466',0,1.65,0,.07,3.3,.07);box(p,'#486466',.23,3.3,0,.6,.09,.09);orb(p,'#ffe9ad',.48,3.17,0,.2,.23,.2);box(p,'#497576',.48,3.43,0,.55,.1,.5)}
- function tree(x,y,size=1,blossom=false,solid=true){const p=group(x,y);p.scale.setScalar(size);mesh(p,tube,'#86654d',0,1.6,0,.17,3.2,.23);for(let k=0;k<5;k++){const a=k*2.4,r=k===4?0:.85;orb(p,blossom?['#f6bad0','#ffdae5','#efadc7'][k%3]:['#91bd7c','#6ba789','#b0ce87'][k%3],Math.cos(a)*r,3+(k===4?.9:rand()*.4),Math.sin(a)*r,1.3,1.4,1.3)}if(solid)roundBlock(x,y,.3*size);}
+ function tree(x,y,size=1,blossom=false,solid=true){tacticalTrees.push(toWorld(x,y));const p=group(x,y);p.scale.setScalar(size);mesh(p,tube,'#86654d',0,1.6,0,.17,3.2,.23);for(let k=0;k<5;k++){const a=k*2.4,r=k===4?0:.85;orb(p,blossom?['#f6bad0','#ffdae5','#efadc7'][k%3]:['#91bd7c','#6ba789','#b0ce87'][k%3],Math.cos(a)*r,3+(k===4?.9:rand()*.4),Math.sin(a)*r,1.3,1.4,1.3)}if(solid)roundBlock(x,y,.3*size);}
  function flowers(x,y,color='#f5bc89'){const p=group(x,y);for(let i=0;i<9;i++){const a=i*2.4,r=.25+rand()*.8;orb(p,'#73945d',Math.cos(a)*r,.18,Math.sin(a)*r,.35,.25,.3);orb(p,i%3?color:'#fff5c5',Math.cos(a)*r,.4,Math.sin(a)*r,.14,.12,.13)}}
  function fence(o){const p=group(o.x,o.y);p.rotation.y=o.rot?Math.PI/2:0;for(let i=-2;i<=2;i++)box(p,'#fff5dd',i*.7,.65,0,.13,1.3,.15);for(let i=-2;i<=2;i++)orb(p,'#fff5dd',i*.7,1.3,0,.11,.12,.11);box(p,'#e9d8b4',0,.45,0,3.5,.12,.12);box(p,'#e9d8b4',0,1.05,0,3.5,.12,.12)}
  const missionObjects=ROAD_BRANCHES.map((s,i)=>({...layout.find(o=>o.type==='bldg'&&o.stage===i),key:s.key,label:LABELS[i],index:i}));
@@ -130,11 +130,12 @@ export function createLandscape(scene,storage){
   c.drawImage(groundCanvas,ox,oy,MAP.width*scale,MAP.height*scale);
   const dot=(x,y)=>[ox+x*scale,oy+y*scale];
   for(const o of layout.filter(o=>o.type==='lake')){const [x,y]=dot(o.x,o.y);c.fillStyle='#65b9c8';c.beginPath();c.ellipse(x,y,(o.r||52)*scale,(o.r||52)*scale*.8,0,0,Math.PI*2);c.fill()}
+  for(const tree of tacticalTrees){const p=toMap(tree.x,tree.z),[x,y]=dot(p.x,p.y);c.fillStyle='#6a9e6d88';c.beginPath();c.arc(x,y,large?2.3:1.2,0,Math.PI*2);c.fill()}
   const mp=toMap(pos.x,pos.z),[px,py]=dot(mp.x,mp.y);
   if(selected){const dest=toMap(selected.x,selected.z),[tx,ty]=dot(dest.x,dest.y);c.strokeStyle='#cf8a29';c.lineWidth=2;c.setLineDash([4,4]);c.beginPath();c.moveTo(px,py);c.lineTo(tx,ty);c.stroke();c.setLineDash([]);c.beginPath();c.arc(tx,ty,large?11:8,0,Math.PI*2);c.stroke()}
   const labels=mapLabels.draw(c,width,height,large,dot,selected,progress);
   c.save();c.translate(px,py);c.rotate(-angle);c.fillStyle='#fff';c.beginPath();c.arc(0,0,7,0,Math.PI*2);c.fill();c.fillStyle='#1d6b61';c.beginPath();c.moveTo(0,8);c.lineTo(-5,-5);c.lineTo(5,-5);c.closePath();c.fill();c.restore();c.fillStyle='#36594e';c.font='bold '+(large?16:14)+'px system-ui';c.textAlign='left';c.fillText('N',8,15);return labels;
  }
  function region(x,z){const p=toMap(x,z);return p.x<300?'제부도 · 서해 산책길':p.y<380?'역과 주거마을':p.y>920?'청년 · 가족마을':p.x>640?'동탄 · 공원 산책길':'융건릉 · 중앙마을'}
- return {layout,doors,landmarks,obstacles,cameraBlocks,start:safeSpawn(start),allowed,safeSpawn,animate,drawMap,region,groundCanvas};
+ return {layout,tacticalTrees,doors,landmarks,obstacles,cameraBlocks,start:safeSpawn(start),allowed,safeSpawn,animate,drawMap,region,groundCanvas};
 }
