@@ -51,3 +51,14 @@
  .toolbar{top:50px}
 }
 @media(max-width:350px){#wallet-card .wallet-label{display:none}}
+
+/* A tiny live overview replaces the mobile map button; tapping opens the atlas. */
+@media(max-width:700px),(max-width:1024px) and (pointer:coarse),(max-width:950px) and (max-height:550px){
+ #mobile-map{display:none}
+ #minimap-card{display:block;position:fixed;z-index:2;right:max(18px,env(safe-area-inset-right));bottom:calc(var(--safe-bottom) + 84px);width:96px;max-width:96px;padding:5px;border:1px solid #fffdf0;border-radius:12px;background:#fffdf0df;box-shadow:0 3px 14px #244c3925;overflow:hidden}
+ #minimap-card .map-heading,#minimap-card .map-size-controls,#minimap-card>small{display:none}
+ #minimap-card canvas{display:block;border-radius:7px;cursor:pointer;touch-action:manipulation}
+ body.welcome #minimap-card{display:none}
+ #action{right:130px;width:calc(100% - 146px)}
+}
+@media(max-width:950px) and (max-height:550px){#minimap-card{width:80px;max-width:80px;right:max(16px,env(safe-area-inset-right));bottom:calc(var(--safe-bottom) + 68px)}}

@@ -43,14 +43,15 @@ export function createMapLabels(destinations){
 }
 
 // Draw last so guardians, terrain highlights and raid markers cannot hide the objective.
-export function drawBankGoal(c,x,y,large,hp=100){
- const r=large?15:10;c.save();c.translate(x,y);
+export function drawBankGoal(c,x,y,large,hp=100,tiny=false){
+ const r=tiny?5:large?15:10;c.save();c.translate(x,y);
  c.fillStyle='#ffc95b44';c.strokeStyle='#d17a13';c.lineWidth=large?3:2;
  c.beginPath();c.arc(0,0,r+7,0,Math.PI*2);c.fill();c.stroke();
  c.fillStyle='#fff7d7';c.beginPath();c.arc(0,0,r,0,Math.PI*2);c.fill();
  c.fillStyle='#80501e';c.beginPath();c.moveTo(-r*.65,-r*.2);c.lineTo(0,-r*.65);c.lineTo(r*.65,-r*.2);c.closePath();c.fill();
  for(const dx of [-.45,0,.45])c.fillRect(r*dx-1,-r*.1,2,r*.65);
  c.fillRect(-r*.65,r*.6,r*1.3,2);
+ if(tiny){c.restore();return;}
  const text='은행 '+Math.round(hp)+'%',font=large?13:10;c.font='800 '+font+'px sans-serif';
  const w=c.measureText(text).width+14;c.fillStyle='#80501e';c.beginPath();c.roundRect(-w/2,r+9,w,font+8,5);c.fill();
  c.fillStyle='#fff7da';c.textAlign='center';c.textBaseline='middle';c.fillText(text,0,r+13+font/2);c.restore();

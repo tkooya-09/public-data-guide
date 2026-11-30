@@ -1,7 +1,7 @@
 import * as T from './three.module.js';
 import {roundedBoxGeometry,softRoofGeometry} from './soft-shapes.js?v=3';
 import {MAP,ROAD_BRANCHES,LABELS,readLayout,toWorld,toMap,traceSpine,spinePoints} from './layout.js?v=2';
-import {createMapLabels,drawBankGoal as paintBankGoal} from './map-labels.js?v=27';
+import {createMapLabels,drawBankGoal as paintBankGoal} from './map-labels.js?v=35';
 
 export function createLandscape(scene,storage){
  const layout=readLayout(storage),town=new T.Group();town.name='landscape';scene.add(town);
@@ -133,13 +133,13 @@ export function createLandscape(scene,storage){
   for(const tree of tacticalTrees){const p=toMap(tree.x,tree.z),[x,y]=dot(p.x,p.y);c.fillStyle='#6a9e6d88';c.beginPath();c.arc(x,y,large?2.3:1.2,0,Math.PI*2);c.fill()}
   const mp=toMap(pos.x,pos.z),[px,py]=dot(mp.x,mp.y);
   if(selected){const dest=toMap(selected.x,selected.z),[tx,ty]=dot(dest.x,dest.y);c.strokeStyle='#cf8a29';c.lineWidth=2;c.setLineDash([4,4]);c.beginPath();c.moveTo(px,py);c.lineTo(tx,ty);c.stroke();c.setLineDash([]);c.beginPath();c.arc(tx,ty,large?11:8,0,Math.PI*2);c.stroke()}
-  const labels=mapLabels.draw(c,width,height,large,dot,selected,progress);
+  const labels=width<=110?[]:mapLabels.draw(c,width,height,large,dot,selected,progress);
   c.save();c.translate(px,py);c.rotate(-angle);c.fillStyle='#fff';c.beginPath();c.arc(0,0,7,0,Math.PI*2);c.fill();c.fillStyle='#1d6b61';c.beginPath();c.moveTo(0,8);c.lineTo(-5,-5);c.lineTo(5,-5);c.closePath();c.fill();c.restore();c.fillStyle='#36594e';c.font='bold '+(large?16:14)+'px system-ui';c.textAlign='left';c.fillText('N',8,15);return labels;
  }
  function drawBankGoal(c,width,height,large=false,hp=100){
   const bank=landmarks.find(d=>d.kind==='bank');if(!bank)return;
   const margin=large?24:10,scale=Math.min((width-margin*2)/MAP.width,(height-margin*2)/MAP.height);
-  paintBankGoal(c,(width-MAP.width*scale)/2+bank.mapX*scale,(height-MAP.height*scale)/2+bank.mapY*scale,large,hp);
+  paintBankGoal(c,(width-MAP.width*scale)/2+bank.mapX*scale,(height-MAP.height*scale)/2+bank.mapY*scale,large,hp,width<=110);
  }
  function region(x,z){const p=toMap(x,z);return p.x<300?'제부도 · 서해 산책길':p.y<380?'역과 주거마을':p.y>920?'청년 · 가족마을':p.x>640?'동탄 · 공원 산책길':'융건릉 · 중앙마을'}
  return {layout,tacticalTrees,doors,landmarks,obstacles,cameraBlocks,start:safeSpawn(start),allowed,safeSpawn,animate,drawMap,drawBankGoal,region,groundCanvas};

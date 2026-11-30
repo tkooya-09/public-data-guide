@@ -6,7 +6,8 @@ export function createMinimap({card,canvas,smaller,larger,storage}){
  const state={context:canvas.getContext('2d'),width:0,height:0,resize};
  let sizes=[],width=0;
  function resize(){
-  const compact=innerWidth<=700||matchMedia('(pointer: coarse)').matches;
+  const compact=matchMedia('(max-width:700px), (max-width:1024px) and (pointer:coarse), (max-width:950px) and (max-height:550px)').matches;
+  if(compact){state.width=innerHeight<=550?68:84;state.height=Math.round(state.width*360/264);card.style.setProperty('--minimap-width',(state.width+12)+'px');canvas.style.width=state.width+'px';canvas.style.height=state.height+'px';const ratio=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(state.width*ratio);canvas.height=Math.round(state.height*ratio);state.context.setTransform(canvas.width/state.width,0,0,canvas.height/state.height,0,0);smaller.disabled=larger.disabled=true;return;}
   const padding=compact?24:28,overhead=compact?94:136;
   const requested=compact?[132,156,180,204,228]:[192,232,272,312,352];
   const heightLimit=compact?(innerWidth>innerHeight?innerHeight-110:Math.min(innerHeight-100,Math.max(220,innerHeight*.52))):innerHeight-125;
