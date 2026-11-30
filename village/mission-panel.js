@@ -1,5 +1,5 @@
 import {createMission,MISSION_INFO} from './games/missions.js?v=5';
-import {createWallet} from './wallet.js?v=6';
+import {createWallet} from './wallet.js?v=19';
 
 export function createMissionPanel({storage,wallet=createWallet(storage),getProgress,onComplete,onOpen,onClose}){
  const $=id=>document.getElementById(id),panel=$('mission-menu'),canvas=$('mission-canvas'),ctx=canvas.getContext('2d');

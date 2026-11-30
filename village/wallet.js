@@ -18,7 +18,7 @@ export function createWallet(storage,{random=Math.random}={}){
   const amount=Math.floor((money-100)*ratio);if(money<=100||amount<=0)return {error:'수수료 100만원과 투자할 지원금이 필요해요.'};
   const before=money;investments++;
   if(investments%20===1||jackpot<investments&&Math.floor((jackpot-1)/20)!==Math.floor((investments-1)/20))jackpot=Math.floor((investments-1)/20)*20+1+Math.floor(random()*20);
-  const win=Math.max(.1,.4-.1*Math.floor(((investments-1)%20)/5)),weights=[win*.27,win*.73,(1-win)*.30,(1-win)*.45,(1-win)*.25];
+  const win=Math.max(.25,.5-.1*Math.floor(((investments-1)%20)/5)),weights=[win*.27,win*.73,(1-win)*.30,(1-win)*.45,(1-win)*.25];
   const values=[2,1.5,1,.6,.3],names=['크게 올랐어요!','시세가 올랐어요!','시세가 그대로예요.','시세가 내렸어요.','시세가 많이 내렸어요.'];
   let pick=4,r=random(),sum=0;for(let i=0;i<weights.length;i++){sum+=weights[i];if(r<sum){pick=i;break}}
   const multiplier=investments===jackpot?3:values[pick],label=investments===jackpot?'행운의 상승!':names[pick];
