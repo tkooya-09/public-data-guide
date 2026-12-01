@@ -1,0 +1,13 @@
+import * as T from './three.module.js';
+import {DEFENSE_ITEMS} from './defense-items.js?v=61';
+export function createEnemyLoot({scene,state,wallet,equipment,save,notify,weaponNames,random=Math.random}){
+ state.lootWeapons=Array.isArray(state.lootWeapons)?[...new Set(state.lootWeapons.filter(i=>Number.isInteger(i)&&i>0&&i<12))]:[];
+ const drops=[],geo=new T.BoxGeometry(.75,.55,.6),coin=new T.SphereGeometry(.3,10,8),mats={money:new T.MeshStandardMaterial({color:'#ffd15b',metalness:.3,roughness:.4}),item:new T.MeshStandardMaterial({color:'#83d6c0'}),weapon:new T.MeshStandardMaterial({color:'#ce95ff',emissive:'#8041b5',emissiveIntensity:.4})};
+ function add(data){const mesh=new T.Group(),body=new T.Mesh(data.kind==='money'?coin:geo,mats[data.kind]);body.position.y=.5;if(data.kind==='money')body.scale.set(1,1,.45);mesh.add(body);const ribbon=new T.Mesh(new T.BoxGeometry(.12,.6,.65),mats.money);ribbon.position.y=.5;if(data.kind!=='money')mesh.add(ribbon);mesh.position.set(data.x,0,data.z);scene.add(mesh);drops.push({...data,mesh})}
+ for(const d of Array.isArray(state.enemyDrops)?state.enemyDrops:[])if(Number.isFinite(d.x)&&Number.isFinite(d.z)&&((d.kind==='money'&&Number.isFinite(d.amount)&&d.amount>0)||(d.kind==='item'&&DEFENSE_ITEMS[d.id])||(d.kind==='weapon'&&Number.isInteger(d.id)&&d.id>0&&d.id<12)))add(d);
+ function snapshot(){state.enemyDrops=drops.map(({mesh,...d})=>d)}
+ function spawn(enemy){add({kind:'money',amount:50+Math.floor(random()*51),x:enemy.x,z:enemy.z});const chance=random();if(chance<.05)add({kind:'weapon',id:1+Math.floor(random()*11),x:enemy.x+.7,z:enemy.z});else if(chance<.2)add({kind:'item',id:Math.floor(random()*12),x:enemy.x+.7,z:enemy.z});snapshot()}
+ function collect(p){const nearby=drops.filter(d=>Math.hypot(d.x-p.x,d.z-p.z)<=3);if(!nearby.length)return false;let money=0,names=[],blocked=false;for(const d of nearby){if(d.kind==='item'&&!equipment.canBuy(d.id)){blocked=true;continue}if(d.kind==='money')money+=d.amount;else if(d.kind==='item'){if(!equipment.grant(d.id)){blocked=true;continue}names.push(DEFENSE_ITEMS[d.id].name)}else if(state.lootWeapons.includes(d.id)){money+=150;names.push('중복 무기 → 150만원')}else{state.lootWeapons.push(d.id);names.push('희귀 '+weaponNames[d.id]+' (+50% 공격력)')}scene.remove(d.mesh);drops.splice(drops.indexOf(d),1)}if(money)wallet.setMoney(wallet.money+money);snapshot();save();notify(money||names.length?'🎁 전리품 획득'+(money?' · '+money+'만원':''):'🎒 가방이 꽉 찼어요',names.join(' · ')+(blocked?' · 남은 아이템은 가방 확장 후 주워주세요.':names.length?'':'주변 도둑을 물리치고 보상을 모으세요.'));return true}
+ function tick(clock){for(const d of drops){d.mesh.rotation.y=clock;d.mesh.position.y=.08+Math.sin(clock*3+d.x)*.08}}
+ snapshot();return {spawn,collect,tick,snapshot,drops};
+}
