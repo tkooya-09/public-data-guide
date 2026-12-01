@@ -83,7 +83,21 @@ export function createLandscape(scene,storage){
    box(p,'#497e6d',0,1.5,3.35,2,3,.15);for(const x of [-2.8,2.8])box(p,'#99cbd0',x,1.9,3.35,2,1.9,.15);
    box(p,'#e3cf9c',0,.1,4.6,5,.2,2.8);label(p,'동물 · 아이템 상점',0,4.2,3.6,8,'#96652f');block(o.x,o.y,10,7,5.5);
   }else if(o.type==='bank'){
-   p.name='bank-building';box(p,'#eee3d1',0,2.9,0,9,5.8,6.5);box(p,'#53777c',0,5.9,0,10,.6,7.5);
+   p.name='bank-building';
+   // A rounded little fortress: wider hall, twin towers and cream battlements.
+   box(p,'#eee3d1',0,3.8,0,11.4,7.6,6.5);box(p,'#d6c4a4',0,.35,0,11.8,.7,6.8);
+   box(p,'#648c83',0,7.65,0,11.8,.5,7);box(p,'#fff0d5',0,8,0,12,.35,7.2);
+   for(let x=-4.8;x<=4.9;x+=1.6)for(const z of [-3.3,3.3])box(p,'#fff0d5',x,8.5,z,.9,1,.65);
+   for(const x of [-6.2,6.2]){
+    const tower=mesh(p,tube,'#e6d6b9',x,4.6,0,1.65,9.2,1.65);tower.name='bank-castle-tower';
+    mesh(p,tube,'#cbbb9b',x,.35,0,1.85,.7,1.85);mesh(p,tube,'#fff0d5',x,9.2,0,1.9,.55,1.9);
+    for(let i=0;i<8;i++){const a=i*Math.PI/4;box(p,'#fff0d5',x+Math.cos(a)*1.55,9.8,Math.sin(a)*1.55,.65,.9,.65)}
+    for(const y of [3.3,6.6]){box(p,'#486e75',x,y,1.64,.65,1.45,.12);orb(p,'#486e75',x,y+.7,1.64,.325,.33,.08);}
+    mesh(p,tube,'#bd9348',x,11,0,.05,2.5,.05);box(p,x<0?'#e8ae65':'#7cb7a2',x+.5,11.7,0,1,.6,.06);
+    roundBlock(o.x+x/MAP.scale,o.y,1.85);cameraBlocks.push({x:v.x+x,z:v.z,w:1.9,d:1.9,h:12.5});
+   }
+   for(const x of [-3.6,3.6]){box(p,'#d4c3a5',x,5.9,3.3,1.35,2.1,.15);box(p,'#79b0b7',x,5.9,3.42,1.05,1.75,.1);box(p,'#fff0d5',x,5.9,3.5,.12,1.8,.08);}
+   orb(p,'#e2b95e',0,6.6,3.5,.65,.65,.12);label(p,'★',0,6.6,3.65,.85,'#aa8134');
    for(const x of [-3.6,3.6]){mesh(p,tube,'#fff2d9',x,2.6,3.6,.3,5.2,.3);box(p,'#d4cbb7',x,.2,3.6,.9,.4,.9)}
    // A clear double doorway, warm lamps, and a walkable mat face the approach path.
    box(p,'#fff6dc',0,1.7,3.32,3.2,3.4,.25);box(p,'#254f4e',0,1.6,3.49,2.75,3.1,.14);
@@ -92,7 +106,7 @@ export function createLandscape(scene,storage){
    for(const x of [-1.8,1.8]){box(p,'#496b60',x,2.7,3.42,.16,.6,.15);orb(p,'#ffe6a0',x,2.6,3.58,.18,.28,.16)}
    box(p,'#ddd5bd',0,.1,4.65,4.8,.2,2.8);box(p,'#72a18b',0,.22,5.12,3.4,.04,1.3);
    for(const x of [-.32,.32])orb(p,'#fff3c8',x,.25,5.13+(x<0?.14:-.14),.12,.02,.22);
-   label(p,'입구',0,3.05,3.8,1.25,'#316f5e');label(p,'화성 행복은행',0,4.9,3.8,8,'#446a74');block(o.x,o.y,10,7,6.5);
+   label(p,'입구',0,3.05,3.8,1.25,'#316f5e');label(p,'화성 행복은행',0,4.9,3.8,8,'#446a74');block(o.x,o.y,11.8,7,8.8);
   }else if(o.type==='tower'){
    for(const s of [-1,1])for(const z of [-1.3,1.3])box(p,'#9f805c',s*1.3,3,z,.18,6,.18);box(p,'#d8bb87',0,5.7,0,3.4,.35,3.4);mesh(p,roof,'#567b79',0,7,0,3,2,3);for(const z of [-1.6,1.6])box(p,'#b29467',0,6.25,z,3.2,.12,.12);block(o.x,o.y,3.5,3.5,8);
   }else if(o.type==='lake'){

@@ -3,7 +3,7 @@ import {createDefense} from './defense.js?v=40';
 import {createBandits} from './bandits.js?v=24';
 import * as T from './three.module.js';
 import {CHARACTERS,createCharacter,characterPortraits} from './characters.js?v=24';
-import {createLandscape} from './landscape.js?v=40';
+import {createLandscape} from './landscape.js?v=41';
 import {createMinimap} from './minimap.js?v=35';
 import {createMissionPanel} from './mission-panel.js?v=19';
 import {createWallet} from './wallet.js?v=26';

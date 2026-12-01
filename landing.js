@@ -19,7 +19,7 @@ function selectHero(id){
   card.setAttribute('aria-pressed',String(active));
   card.querySelector('.hero-check').textContent=active?'✓ 선택했어요':'선택하기';
  }
- startLink.href='village/?v=strategy-40&hero='+encodeURIComponent(id);
+ startLink.href='village/?v=castle-41&hero='+encodeURIComponent(id);
  startLink.textContent=selected.dataset.name+'와 산책 시작';
  document.querySelector('.start-note').textContent=selected.dataset.name+' 선택 완료! 시작 버튼을 눌러 출발해요.';
 }
