@@ -1,3 +1,4 @@
+import {createEnemyGuide} from './enemy-guide.js?v=66';
 import {createHiddenTreasures} from './hidden-treasures.js?v=61';
 import {createHeroGear} from './hero-gear.js?v=63';
 import {createGuardianPanel} from './guardian-panel.js?v=48';
@@ -55,7 +56,7 @@ if(previous){const spawn=world.safeSpawn({x:previous.x,z:previous.z+1});avatar.p
 let yaw=previous?0:-.9,pitch=.28,distance=11,angle=yaw,phase=0,near=null;
 try{const p=JSON.parse(storage.getItem(POSITION_KEY));if(!previous&&Number.isFinite(p?.x)&&Number.isFinite(p?.z)){const spawn=world.safeSpawn(p);avatar.position.set(spawn.x,0,spawn.z);if(Number.isFinite(p.yaw))yaw=angle=p.yaw}}catch{}
 body.rotation.y=angle;
-let heroGear=null,guardianPanel=null,savePanel=null,defense=null,game=null,bank=null,mobile=null,viewControls=null;const progressNodes=[],placeButtons=new Map();
+let enemyGuide=null,heroGear=null,guardianPanel=null,savePanel=null,defense=null,game=null,bank=null,mobile=null,viewControls=null;const progressNodes=[],placeButtons=new Map();
 let runMode=false;
 let waveUntil=0,selected=null;
 let progress=[];try{const saved=JSON.parse(storage.getItem('bigdata:welfare-quest:v3b1'));if(Array.isArray(saved))progress=saved}catch{}
@@ -63,7 +64,7 @@ function updateProgress(){const completed=places.reduce((n,_,i)=>n+Number(!!prog
 updateProgress();
 const keys=new Set();const stick={x:0,y:0};
 function clearInput(){keys.clear();stick.x=stick.y=0;$('nub').style.transform='';game?.release()}
-function modalOpen(){return !!heroGear?.isOpen||!!guardianPanel?.isOpen||!!savePanel?.isOpen||!!defense?.isOpen()||!!mobile?.isMenuOpen()||!$('character-menu').hidden||!$('help').hidden||!$('mapmenu').hidden||!$('landmark-menu').hidden||!$('mission-menu').hidden||!$('bank-menu').hidden}
+function modalOpen(){return !!enemyGuide?.isOpen||!!heroGear?.isOpen||!!guardianPanel?.isOpen||!!savePanel?.isOpen||!!defense?.isOpen()||!!mobile?.isMenuOpen()||!$('character-menu').hidden||!$('help').hidden||!$('mapmenu').hidden||!$('landmark-menu').hidden||!$('mission-menu').hidden||!$('bank-menu').hidden}
 function enter(){if(!started||modalOpen()||!near)return;if(near.kind==='mission')game.open(near.key,portraits.front[CHARACTERS.indexOf(activeCharacter)]);else if(near.kind==='bank')bank.open();else if(near.kind==='shop'){clearInput();defense.shop()}else{$('landmark-title').textContent=near.label;$('landmark-description').textContent=near.description;$('landmark-menu').hidden=false;clearInput();$('landmark-close').focus()}}
 let lastNotice='',lastNoticeAt=-Infinity;
 function bubble(title,sub,duration=2800){const now=performance.now(),key=title+'|'+sub;if(key===lastNotice&&now-lastNoticeAt<4000)return;lastNotice=key;lastNoticeAt=now;$('bubble').replaceChildren();const b=document.createElement('b'),sp=document.createElement('span');b.textContent=title;sp.textContent=sub;$('bubble').append(b,sp);$('bubble').classList.remove('dismissed');bubbleUntil=now+Math.min(duration,4000)}
@@ -207,6 +208,7 @@ const doorMarker=new T.Mesh(new T.RingGeometry(.8,1,40),new T.MeshBasicMaterial(
 defense=createDefense({scene,world,wallet,storage,camera,notify:bubble,onDeploy:uid=>{if(uid.startsWith('i'))chooseItem(uid);else{selectedItem=null;rosterMode='guards';defense.selectGuard(uid)};$('mapbtn').onclick();$('guard-placement-hint').textContent='새 친구 사진을 지도 위 원하는 초록색 자리로 끌어 놓으세요.';},onLocate:shore=>{selected=shore;bubble('제부도 침입 위치를 표시했어요','금색 목적지로 이동하면 해적선과 상륙 지점을 볼 수 있어요.')},onNight:night=>{sun.intensity=night?.45:2.15;ambient.intensity=night?.65:2;scene.background.set(night?'#253552':'#c5e7ee');scene.fog.color.set(night?'#253552':'#d3e5d9')}});
 const bandits=createBandits(scene,world,wallet,({name,loss,balance})=>bubble(loss?name+'에게 '+loss.toLocaleString('ko-KR')+'만원을 빼앗겼어요!':name+'가 빈 주머니를 보고 돌아갔어요', '보유 '+balance.toLocaleString('ko-KR')+'만원 · 8초 동안 보호돼요. 달리기로 피해보세요!'),{state:defense.state,onDefeat:e=>defense.loot.spawn(e),save:()=>defense.save()});
 defense.setWildTargets(bandits.actors);
+enemyGuide=createEnemyGuide({defense,bandits,onOpen:()=>{mobile?.closeMenu();clearInput();viewControls?.release()}});$('enemy-guide-btn').onclick=()=>enemyGuide.open();
 // Full combat statistics are available in Menu instead of covering the world.
 const defenseHud=$('defense-hud');$('game-toolbar').append(defenseHud.querySelector('.defense-details'),defenseHud.querySelector('button'));
 heroGear=createHeroGear({defense,position:()=>avatar.position,facing:()=>angle,notify:bubble,onChange:refreshGuardList});
