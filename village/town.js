@@ -1,8 +1,10 @@
-import {DEFENSE_ITEMS,itemStats,itemPortraits} from './defense-items.js?v=46';
+import {createHeroGear} from './hero-gear.js?v=48';
+import {createGuardianPanel} from './guardian-panel.js?v=48';
+import {DEFENSE_ITEMS,itemStats,itemPortraits} from './defense-items.js?v=48';
 import {POSITION_KEY,writeCheckpoint,restoreCheckpoint,createSavePanel} from './save-game.js?v=43';
 import {bindGuardDrag} from './guard-drag.js?v=42';
 import {bindRunControl} from './run-control.js?v=36';
-import {createDefense} from './defense.js?v=47';
+import {createDefense} from './defense.js?v=48';
 import {createBandits} from './bandits.js?v=24';
 import * as T from './three.module.js';
 import {CHARACTERS,createCharacter,characterPortraits} from './characters.js?v=24';
@@ -52,7 +54,7 @@ if(previous){const spawn=world.safeSpawn({x:previous.x,z:previous.z+1});avatar.p
 let yaw=previous?0:-.9,pitch=.28,distance=11,angle=yaw,phase=0,near=null;
 try{const p=JSON.parse(storage.getItem(POSITION_KEY));if(!previous&&Number.isFinite(p?.x)&&Number.isFinite(p?.z)){const spawn=world.safeSpawn(p);avatar.position.set(spawn.x,0,spawn.z);if(Number.isFinite(p.yaw))yaw=angle=p.yaw}}catch{}
 body.rotation.y=angle;
-let savePanel=null,defense=null,game=null,bank=null,mobile=null,viewControls=null;const progressNodes=[],placeButtons=new Map();
+let heroGear=null,guardianPanel=null,savePanel=null,defense=null,game=null,bank=null,mobile=null,viewControls=null;const progressNodes=[],placeButtons=new Map();
 let runMode=false;
 let waveUntil=0,selected=null;
 let progress=[];try{const saved=JSON.parse(storage.getItem('bigdata:welfare-quest:v3b1'));if(Array.isArray(saved))progress=saved}catch{}
@@ -60,7 +62,7 @@ function updateProgress(){const completed=places.reduce((n,_,i)=>n+Number(!!prog
 updateProgress();
 const keys=new Set();const stick={x:0,y:0};
 function clearInput(){keys.clear();stick.x=stick.y=0;$('nub').style.transform='';game?.release()}
-function modalOpen(){return !!savePanel?.isOpen||!!defense?.isOpen()||!!mobile?.isMenuOpen()||!$('character-menu').hidden||!$('help').hidden||!$('mapmenu').hidden||!$('landmark-menu').hidden||!$('mission-menu').hidden||!$('bank-menu').hidden}
+function modalOpen(){return !!heroGear?.isOpen||!!guardianPanel?.isOpen||!!savePanel?.isOpen||!!defense?.isOpen()||!!mobile?.isMenuOpen()||!$('character-menu').hidden||!$('help').hidden||!$('mapmenu').hidden||!$('landmark-menu').hidden||!$('mission-menu').hidden||!$('bank-menu').hidden}
 function enter(){if(!started||modalOpen()||!near)return;if(near.kind==='mission')game.open(near.key,portraits.front[CHARACTERS.indexOf(activeCharacter)]);else if(near.kind==='bank')bank.open();else if(near.kind==='shop'){clearInput();defense.shop()}else{$('landmark-title').textContent=near.label;$('landmark-description').textContent=near.description;$('landmark-menu').hidden=false;clearInput();$('landmark-close').focus()}}
 function bubble(title,sub,duration=5000){$('bubble').replaceChildren();const b=document.createElement('b'),sp=document.createElement('span');b.textContent=title;sp.textContent=sub;$('bubble').append(b,sp);$('bubble').classList.remove('dismissed');bubbleUntil=performance.now()+duration}
 let bubbleUntil=performance.now()+6500;
@@ -121,7 +123,7 @@ $('wander').onclick=()=>{selected=null;$('mapmenu').hidden=true;$('mapbtn').focu
 destinations.forEach((d,i)=>{const btn=document.createElement('button');btn.className='place';btn.textContent=d.label;const small=document.createElement('small');small.textContent=d.kind==='bank'?'입장 가능 · 주식·적금':d.kind==='shop'?'동물 영입 · 아이템 구매':d.kind==='landmark'?'풍경과 이야기':progress[i]?'✓ 미션 완료':'복지 미션 · 목적지 선택';if(d.kind==='mission')progressNodes.push(small);btn.append(small);btn.onclick=()=>{selected=d;$('mapmenu').hidden=true;clearInput();bubble(d.label+'에 가볼까?','여행지도에서 금색 목적지를 확인해요.');$('mapbtn').focus()};placeButtons.set(d.key,btn);$(d.kind==='mission'?'places':'landmarks').append(btn)});
 for(const id of ['help','mapmenu'])$(id).addEventListener('click',e=>{if(e.target===$(id)){$(id).hidden=true;$(id==='help'?'info':'mapbtn').focus()}});
 addEventListener('keydown',e=>{
- if(savePanel?.isOpen||defense?.isOpen()){clearInput();return}
+ if(heroGear?.isOpen||guardianPanel?.isOpen||savePanel?.isOpen||defense?.isOpen()){clearInput();return}
  if(e.key==='Escape'&&mobile?.closeMenu(true)){e.preventDefault();clearInput();return}
  if(game?.isOpen()){game.keyDown(e);return}
  if(bank?.isOpen()){bank.keyDown(e);return}
@@ -135,7 +137,7 @@ addEventListener('keydown',e=>{
   if(e.key==='Tab'){const modal=!$('help').hidden?$('help'):$('mapmenu'),els=[...modal.querySelectorAll('button,a,select')].filter(el=>el.getClientRects?el.getClientRects().length>0:!el.hidden);if(e.shiftKey&&document.activeElement===els[0]){e.preventDefault();els.at(-1)?.focus()}else if(!e.shiftKey&&document.activeElement===els.at(-1)){e.preventDefault();els[0]?.focus()}}return
  }
  if(['BUTTON','A'].includes(document.activeElement?.tagName)&&[' ','Enter'].includes(e.key))return;
- const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d','e','shift'].includes(k)){e.preventDefault();keys.add(k);if(k==='e'&&!e.repeat)enter()}
+ const k=e.key.toLowerCase();if(started&&['r','w','b',' '].includes(k)){e.preventDefault();if(!e.repeat){clearInput();viewControls.release();if(k==='r')heroGear.use();else if(k==='w')heroGear.weapons();else if(k==='b')heroGear.bag();else if(!defense.attackHero(avatar.position))bubble('공격할 도둑이 가까이 없거나 준비 중이에요','W로 무기를 선택할 수 있어요.')}return}if(['arrowup','arrowdown','arrowleft','arrowright','a','s','d','e','shift'].includes(k)){e.preventDefault();keys.add(k);if(k==='e'&&!e.repeat)enter()}
 });
 addEventListener('keyup',e=>{keys.delete(e.key.toLowerCase());game?.keyUp(e)});
 addEventListener('blur',()=>{clearInput();viewControls?.release();mobile?.closeMenu()});
@@ -165,7 +167,7 @@ function refreshGuardList(){
  const list=$('guard-cards'),roster=defense?.roster()||[],scrollTop=list.scrollTop,scrollLeft=list.scrollLeft;list.replaceChildren();
  $('guard-cancel').hidden=!defense?.selectedGuard&&!selectedItem;$('roster-guards').setAttribute('aria-pressed',String(rosterMode==='guards'));$('roster-items').setAttribute('aria-pressed',String(rosterMode==='items'));
  if(!roster.length){const note=document.createElement('p');note.textContent='아직 친구가 없어요. 수호대 상점에서 영입하거나 미션을 완료하세요.';list.append(note);upgradeList.append(note.cloneNode(true))}
- for(const g of roster){const card=document.createElement('button');card.type='button';card.className='guard-card';card.dataset.uid=g.uid;card.setAttribute('aria-pressed',String(g.uid===defense.selectedGuard));const img=document.createElement('img');img.src='./assets/sculpt/guardian-'+g.id+'.png?v=24';img.alt='';img.width=64;img.height=64;const name=document.createElement('strong');name.textContent=g.name+' +'+g.weaponLevel;const terrain=document.createElement('small');terrain.textContent=g.terrain+' · 크기 '+g.size;const hp=document.createElement('small');hp.textContent='♥ '+g.hp+'/'+g.maxHp;const compatible=document.createElement('small');compatible.className='guard-compatibility';compatible.textContent=g.synergies.length?'♥ 궁합 발동':'';card.append(img,name,terrain,hp,compatible);card.onclick=()=>{selectedItem=null;defense.selectGuard(g.uid);refreshGuardList();$('guard-placement-hint').textContent=g.id===2?'호랑이를 은행 앞에 붙이려면 금색 은행 아이콘이나 은행 이름을 눌러주세요.':g.name+'를 놓을 '+g.terrain+'의 초록색 자리를 눌러주세요.'};list.append(card);const upgradeCard=card.cloneNode(true);upgradeCard.onclick=card.onclick;upgradeList.append(upgradeCard)}
+ for(const g of roster){const card=document.createElement('button');card.type='button';card.className='guard-card';card.dataset.uid=g.uid;card.setAttribute('aria-pressed',String(g.uid===defense.selectedGuard));const img=document.createElement('img');img.src='./assets/sculpt/guardian-'+g.id+'.png?v=24';img.alt='';img.width=64;img.height=64;const name=document.createElement('strong');name.textContent=g.name+' +'+g.weaponLevel;const terrain=document.createElement('small');terrain.textContent=g.terrain+' · 크기 '+g.size;const hp=document.createElement('small');hp.textContent='♥ '+g.hp+'/'+g.maxHp;const compatible=document.createElement('small');compatible.className='guard-compatibility';compatible.textContent=g.synergies.length?'♥ 궁합 발동':'';card.append(img,name,terrain,hp,compatible);card.onclick=()=>{selectedItem=null;defense.selectGuard(g.uid);refreshGuardList();guardianPanel.open(g.uid);$('guard-placement-hint').textContent=g.id===2?'호랑이를 은행 앞에 붙이려면 금색 은행 아이콘이나 은행 이름을 눌러주세요.':g.name+'를 놓을 '+g.terrain+'의 초록색 자리를 눌러주세요.'};list.append(card);const upgradeCard=card.cloneNode(true);upgradeCard.onclick=card.onclick;upgradeList.append(upgradeCard)}
  const equipment=itemRoster();if(rosterMode==='items'){list.replaceChildren();const bag=defense.equipment.bagInfo(),info=document.createElement('p');info.className='bag-capacity';info.textContent='🎒 '+bag.name+' · '+bag.used+'/'+bag.capacity+'칸'+(bag.level<0?' — 상점에서 먼저 구매하세요.':'');list.append(info);for(const item of equipment)list.append(equipmentCard(item));if(!equipment.length){const note=document.createElement('p');note.textContent='상점에서 방어 아이템을 구매하세요.';list.append(note)}}if(equipment.length){const title=document.createElement('h3');title.textContent='방어 아이템 강화';upgradeList.append(title);for(const item of equipment)upgradeList.append(equipmentCard(item))}
  list.scrollTop=scrollTop;list.scrollLeft=scrollLeft;refreshGuardGrowth();
 }
@@ -184,7 +186,8 @@ function refreshGuardGrowth(){
 $('upgrade-to-map').onclick=()=>{$('atlas-map-tab').onclick();$('atlas-map-tab').focus()};
 $('guard-cancel').onclick=()=>{selectedItem=null;defense.selectGuard(null);refreshGuardList();$('guard-placement-hint').textContent='친구 사진을 지도 위 초록색 구역으로 끌어 놓으세요.'};
 $('missionbtn').onclick=()=>{$('mapbtn').onclick();$('atlas-list-tab').onclick();$('atlas-list-tab').focus()};
-fullCanvas.onclick=e=>{const bounds=fullCanvas.getBoundingClientRect(),x=e.clientX-bounds.left,y=e.clientY-bounds.top;if(selectedItem){const placed=defense.equipment.place(selectedItem,dropPoint(e));$('guard-placement-hint').textContent=placed?'아이템 설치 완료!':'설치 불가: 육지의 빈 자리로 옮겨주세요.';refreshGuardList();return}if(defense?.selectedGuard){const placed=defense.placeGuard(dropPoint(e));$('guard-placement-hint').textContent=placed?'배치 완료! 친구가 이 주변에서 자동으로 순찰해요.':'배치 불가: 초록 구역을 선택해주세요. 전투 중에는 이동할 수 없어요.';refreshGuardList();return}const hit=mapHits.find(b=>x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h)||mapHits.find(b=>Math.hypot(x-b.px,y-b.py)<12);if(hit)placeButtons.get(hit.key)?.onclick()};
+fullCanvas.onclick=e=>{const guard=pickGuardOnMap(e);if(guard&&!selectedItem){guardianPanel.open(guard.uid);return}const bounds=fullCanvas.getBoundingClientRect(),x=e.clientX-bounds.left,y=e.clientY-bounds.top;if(selectedItem){const placed=defense.equipment.place(selectedItem,dropPoint(e));$('guard-placement-hint').textContent=placed?'아이템 설치 완료!':'설치 불가: 육지의 빈 자리로 옮겨주세요.';refreshGuardList();return}if(defense?.selectedGuard){const placed=defense.placeGuard(dropPoint(e));$('guard-placement-hint').textContent=placed?'배치 완료! 친구가 이 주변에서 자동으로 순찰해요.':'배치 불가: 초록 구역을 선택해주세요. 전투 중에는 이동할 수 없어요.';refreshGuardList();return}const hit=mapHits.find(b=>x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h)||mapHits.find(b=>Math.hypot(x-b.px,y-b.py)<12);if(hit)placeButtons.get(hit.key)?.onclick()};
+function pickGuardOnMap(e){const b=fullCanvas.getBoundingClientRect(),p=defense.tactics.projection(b.width,b.height,true);return defense.guards.map(g=>{const at=p.point(g.mesh.position.x,g.mesh.position.z);return {g,d:Math.hypot(e.clientX-b.left-at.x,e.clientY-b.top-at.y)}}).filter(v=>v.d<18).sort((a,b)=>a.d-b.d)[0]?.g}
 function dropPoint(e){const b=fullCanvas.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;const hit=mapHits.find(h=>h.d.kind==='bank'&&((x>=h.x&&x<=h.x+h.w&&y>=h.y&&y<=h.y+h.h)||Math.hypot(x-h.px,y-h.py)<10));return hit?{x:hit.d.x,z:hit.d.z}:defense.tactics.projection(b.width,b.height,true).world(x,y)}
 const dragGhost=document.createElement('div');dragGhost.className='guard-drag-ghost';dragGhost.hidden=true;const dragImage=document.createElement('img'),dragLabel=document.createElement('span');dragImage.alt='';dragGhost.append(dragImage,dragLabel);document.body.append(dragGhost);
 bindGuardDrag({root:$('mapmenu'),canvas:fullCanvas,
@@ -202,6 +205,14 @@ const bandits=createBandits(scene,world,wallet,({name,loss,balance})=>bubble(los
 defense=createDefense({scene,world,wallet,storage,camera,notify:bubble,onDeploy:uid=>{if(uid.startsWith('i'))chooseItem(uid);else{selectedItem=null;rosterMode='guards';defense.selectGuard(uid)};$('mapbtn').onclick();$('guard-placement-hint').textContent='새 친구 사진을 지도 위 원하는 초록색 자리로 끌어 놓으세요.';},onLocate:shore=>{selected=shore;bubble('제부도 침입 위치를 표시했어요','금색 목적지로 이동하면 해적선과 상륙 지점을 볼 수 있어요.')},onNight:night=>{sun.intensity=night?.45:2.15;ambient.intensity=night?.65:2;scene.background.set(night?'#253552':'#c5e7ee');scene.fog.color.set(night?'#253552':'#d3e5d9')}});
 // Full combat statistics are available in Menu instead of covering the world.
 const defenseHud=$('defense-hud');$('game-toolbar').append(defenseHud.querySelector('.defense-details'),defenseHud.querySelector('button'));
+heroGear=createHeroGear({defense,position:()=>avatar.position,facing:()=>angle,notify:bubble,onChange:refreshGuardList});
+$('bagbtn').onclick=()=>{mobile?.closeMenu();clearInput();heroGear.bag()};$('weaponbtn').onclick=()=>{mobile?.closeMenu();clearInput();heroGear.weapons()};$('useitembtn').onclick=()=>{mobile?.closeMenu();heroGear.use()};
+guardianPanel=createGuardianPanel({defense,onChange:refreshGuardList,onPlace:uid=>{selectedItem=null;rosterMode='guards';defense.selectGuard(uid);$('mapbtn').onclick();$('atlas-map-tab').onclick()},onItem:()=>{$('mapbtn').onclick();$('atlas-map-tab').onclick();$('roster-items').onclick()}});
+const guardRay=new T.Raycaster();let guardTap=null;
+$('world').addEventListener('pointerdown',e=>{if(e.button>0||modalOpen())return;guardTap={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false}});
+$('world').addEventListener('pointermove',e=>{if(guardTap&&Math.hypot(e.clientX-guardTap.x,e.clientY-guardTap.y)>6)guardTap.moved=true});
+$('world').addEventListener('pointercancel',()=>{guardTap=null});
+$('world').addEventListener('pointerup',e=>{const tap=guardTap;guardTap=null;if(!tap||tap.id!==e.pointerId||tap.moved||modalOpen()||!started)return;const b=$('world').getBoundingClientRect();guardRay.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1),camera);const hit=guardRay.intersectObjects(defense.guards.map(g=>g.mesh),true)[0];if(!hit)return;const g=defense.guards.find(g=>{let o=hit.object;while(o){if(o===g.mesh)return true;o=o.parent}return false});if(g){clearInput();viewControls.release();guardianPanel.open(g.uid)}});
 $('quick-map').onclick=()=>$('mapbtn').onclick();$('quick-save').onclick=()=>$('savebtn').onclick();
 function savePosition(){if(!started)return;storage.setItem(POSITION_KEY,JSON.stringify({x:avatar.position.x,z:avatar.position.z,yaw,savedAt:Date.now()}))}
 function saveNow(){if(!started)throw Error('Start game first');wallet.setMoney(wallet.money);if(Number((storage.getItem('bigdata:welfare-extra:v3b1')||'').split('|')[0])!==wallet.money)throw Error('Wallet save failed');if(!defense.save())throw Error('Defense save failed');savePosition();storage.setItem('hwaseong:village:character',activeCharacter.id);return writeCheckpoint(storage,{money:wallet.money,guards:defense.roster().length,hero:activeCharacter.name})}
@@ -215,7 +226,7 @@ function frame(now){const dt=Math.min(.055,(now-then)/1000);then=now;
  defense.tick(dt,started&&!modalOpen()&&!document.hidden);
  if(started&&!document.hidden)wallet.tick(dt);bank.tick(now);
  let x=stick.x+Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft'));
- let z=stick.y+Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.has('arrowup'));
+ let z=stick.y+Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('arrowup'));
  if(!started||modalOpen()||now<waveUntil){x=0;z=0}
  const len=Math.max(1,Math.hypot(x,z));x/=len;z/=len;
  const speed=(runMode||keys.has('shift'))?10:6;
