@@ -1,0 +1,39 @@
+/* Keep the play view quiet; secondary controls and full stats live in Menu. */
+header{z-index:4}
+.quick-tools{display:flex;gap:8px;pointer-events:auto;align-items:center}
+.quick-tools>button{min-height:44px;border:1px solid #fffdf2;border-radius:14px;padding:10px 15px;background:#fffdf3ed;color:#295c4f;font:700 13px system-ui;box-shadow:0 4px 16px #24493816}
+.quick-tools #quick-map{background:#2d7060;color:white;border-color:#2d7060}
+#game-toolbar .defense-details{display:block;grid-column:1/-1;font-size:12px;line-height:1.8;padding:10px;border-radius:10px;background:#edf3e8;color:#537264;white-space:normal}
+#game-toolbar button{min-height:42px}
+#game-toolbar #resetbtn{background:#fbede6;color:#a0654e}
+body:not(.mobile-layout) header{top:16px;left:18px;right:18px;align-items:center}
+body:not(.mobile-layout) .brand{padding:8px 13px 8px 9px;border-radius:16px;gap:9px;height:48px}
+body:not(.mobile-layout) .brand small{display:none}
+body:not(.mobile-layout) .brand h1{font-size:18px;letter-spacing:-.6px;margin:0}
+body:not(.mobile-layout) .brand-icon{width:32px;height:32px;font-size:22px;border-radius:11px}
+body:not(.mobile-layout) #menu-toggle{display:block;min-width:64px;height:44px;font-size:12px}
+body:not(.mobile-layout) #menu-toggle span{display:inline;font-size:17px;margin-right:5px}
+body:not(.mobile-layout) #game-toolbar{display:none;position:absolute;top:56px;right:0;width:296px;padding:10px;grid-template-columns:1fr 1fr;gap:6px;border-radius:18px;background:#fffdf5fa;max-height:calc(100dvh - 92px);overflow:auto}
+body.menu-open:not(.mobile-layout) #game-toolbar{display:grid}
+body:not(.mobile-layout) #wallet-card{top:76px;left:18px;right:auto;width:220px;min-height:50px;height:50px;padding:7px 11px;border:1px solid #e5cf99;border-radius:14px;gap:10px;box-shadow:0 4px 16px #24493816}
+body:not(.mobile-layout) .wallet-coin{width:30px;height:30px;font-size:23px}
+body:not(.mobile-layout) #current-money{font-size:20px;line-height:1.2}
+body:not(.mobile-layout) #defense-hud{left:18px;right:auto;top:134px;transform:none;width:max-content;max-width:300px;min-height:32px;padding:7px 11px;justify-content:flex-start;border-radius:11px;font-size:12px;box-shadow:0 3px 12px #24493816}
+#defense-hud .defense-essentials{display:block;font-variant-numeric:tabular-nums}
+body:not(.mobile-layout) .mission-card{left:18px;top:180px;width:220px;padding:11px 13px;border-radius:14px;background:#fffff0d9;box-shadow:none}
+body:not(.mobile-layout) .mission-card .eyebrow,body:not(.mobile-layout) .mission-card .progress,body:not(.mobile-layout) #progress-label{display:none}
+body:not(.mobile-layout) .mission-card h2{font-size:13px;margin:0 0 5px;line-height:1.5}
+body:not(.mobile-layout) .mission-card p{font-size:12px;line-height:1.5}
+body:not(.mobile-layout) #minimap-card{right:18px;bottom:18px;padding:10px;border-radius:17px;box-shadow:0 5px 20px #24493820}
+body:not(.mobile-layout) #minimap-card>small{display:none}
+body:not(.mobile-layout) .map-heading{padding-bottom:6px}
+body:not(.mobile-layout) .map-heading b{font-size:12px}
+body:not(.mobile-layout) .map-size-controls{margin-top:6px}
+body:not(.mobile-layout) .foot{bottom:18px;padding:7px 12px;gap:10px;font-size:10px;box-shadow:none;background:#fffdf0c9}
+body:not(.mobile-layout) .foot kbd{font-size:10px;padding:1px 3px}
+body:not(.mobile-layout) #action{bottom:66px;font-size:14px;padding:11px 20px;border-radius:14px;box-shadow:0 3px 0 #b67c25,0 5px 14px #4c422520}
+body:not(.mobile-layout) .bubble{bottom:125px;padding:10px 16px;max-width:min(440px,80vw);min-width:0}
+body:not(.mobile-layout) .bubble b{font-size:14px}body:not(.mobile-layout) .bubble span{font-size:12px}
+body.mobile-layout .quick-tools #quick-map,body.mobile-layout .quick-tools #quick-save{display:none}
+body.mobile-layout .quick-tools{gap:0}
+body.mobile-layout #game-toolbar{max-height:calc(100dvh - 90px);overflow:auto}

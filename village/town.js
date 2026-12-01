@@ -6,7 +6,7 @@ import {createBandits} from './bandits.js?v=24';
 import * as T from './three.module.js';
 import {CHARACTERS,createCharacter,characterPortraits} from './characters.js?v=24';
 import {createLandscape} from './landscape.js?v=42';
-import {createMinimap} from './minimap.js?v=35';
+import {createMinimap} from './minimap.js?v=44';
 import {createMissionPanel} from './mission-panel.js?v=19';
 import {createWallet} from './wallet.js?v=26';
 import {createGameStorage} from './game-storage.js?v=43';
@@ -191,6 +191,9 @@ const doorMarker=new T.Mesh(new T.RingGeometry(.8,1,40),new T.MeshBasicMaterial(
 
 const bandits=createBandits(scene,world,wallet,({name,loss,balance})=>bubble(loss?name+'에게 '+loss.toLocaleString('ko-KR')+'만원을 빼앗겼어요!':name+'가 빈 주머니를 보고 돌아갔어요', '보유 '+balance.toLocaleString('ko-KR')+'만원 · 8초 동안 보호돼요. 달리기로 피해보세요!'));
 defense=createDefense({scene,world,wallet,storage,camera,notify:bubble,onDeploy:uid=>{defense.selectGuard(uid);$('mapbtn').onclick();$('guard-placement-hint').textContent='새 친구 사진을 지도 위 원하는 초록색 자리로 끌어 놓으세요.';},onLocate:shore=>{selected=shore;bubble('제부도 침입 위치를 표시했어요','금색 목적지로 이동하면 해적선과 상륙 지점을 볼 수 있어요.')},onNight:night=>{sun.intensity=night?.45:2.15;ambient.intensity=night?.65:2;scene.background.set(night?'#253552':'#c5e7ee');scene.fog.color.set(night?'#253552':'#d3e5d9')}});
+// Full combat statistics are available in Menu instead of covering the world.
+const defenseHud=$('defense-hud');$('game-toolbar').append(defenseHud.querySelector('.defense-details'),defenseHud.querySelector('button'));
+$('quick-map').onclick=()=>$('mapbtn').onclick();$('quick-save').onclick=()=>$('savebtn').onclick();
 function savePosition(){if(!started)return;storage.setItem(POSITION_KEY,JSON.stringify({x:avatar.position.x,z:avatar.position.z,yaw,savedAt:Date.now()}))}
 function saveNow(){if(!started)throw Error('Start game first');wallet.setMoney(wallet.money);if(Number((storage.getItem('bigdata:welfare-extra:v3b1')||'').split('|')[0])!==wallet.money)throw Error('Wallet save failed');if(!defense.save())throw Error('Defense save failed');savePosition();storage.setItem('hwaseong:village:character',activeCharacter.id);return writeCheckpoint(storage,{money:wallet.money,guards:defense.roster().length,hero:activeCharacter.name})}
 savePanel=createSavePanel({storage,onSave:saveNow,onRestore:()=>{restoreCheckpoint(storage);location.replace('./?v=save-43&continue=1')},onHome:()=>location.assign('../?v=save-43')});
@@ -220,7 +223,7 @@ function frame(now){const dt=Math.min(.055,(now-then)/1000);then=now;
  camPos.set(pos.x+sy*range,1.4+distance*Math.sin(pitch),pos.z+cy*range);camera.position.lerp(camPos,Math.min(1,dt*9));target.set(pos.x,1.35,pos.z);camera.lookAt(target);
  const closest=destinations.reduce((a,b)=>Math.hypot(a.x-pos.x,a.z-pos.z)<Math.hypot(b.x-pos.x,b.z-pos.z)?a:b);
  const next=Math.hypot(closest.x-pos.x,closest.z-pos.z)<3.25?closest:null;
- near=next;$('action').hidden=!started||!near;if(near)$('action').textContent=near.kind==='bank'?(mobile?.isCompact()?'은행 들어가기':'은행 들어가기 · E'):near.label+(near.kind==='shop'?' 상점 입장':near.kind==='mission'?' 미션 입장':' 둘러보기');
+ near=next;$('action').hidden=!started||!near;if(near)$('action').textContent=near.kind==='bank'?(mobile?.isCompact()?'은행 들어가기':'은행 들어가기 · E'):(near.kind==='shop'?'상점 들어가기':near.label+(near.kind==='mission'?' 미션 입장':' 둘러보기'));
  const destination=selected||closest,metres=Math.round(Math.hypot(destination.x-pos.x,destination.z-pos.z));
  const guide=(selected?'목적지 · ':'가까운 곳 · ')+destination.label;if($('guide').textContent!==guide)$('guide').textContent=guide;
  $('distance').textContent=metres<4?(destination.kind==='bank'?'초록색 은행 문 앞이에요. E키나 입장 버튼을 눌러보세요.':destination.kind==='mission'?'문 앞에 도착했어요. 미션에 입장해 보세요.':'도착했어요. 주변 풍경을 둘러보세요.'):activeCharacter.name+'의 발걸음으로 약 '+metres+'m 남았어요.';
