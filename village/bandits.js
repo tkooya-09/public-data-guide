@@ -58,7 +58,7 @@ export function createBandits(scene,world,wallet,onHit,{state={},onDefeat=()=>{}
    const dx=tx-p.x,dz=tz-p.z,len=Math.hypot(dx,dz),step=Math.min(len,dt*speed);
    if(len>.1){const nx=p.x+dx/len*step,nz=p.z+dz/len*step;if(safe(nx,p.z))p.x=nx;if(safe(p.x,nz))p.z=nz;a.root.rotation.y=Math.atan2(dx,dz)}
    if(a.mode==='return'&&(Math.hypot(p.x-a.home.x,p.z-a.home.z)<.4||a.timer<=0)){p.set(a.home.x,0,a.home.z);a.mode='hide';a.landing=1;a.root.visible=false;a.timer=5+actors.indexOf(a)%12}
-   if(a.mode==='chase'&&d<(Math.max(1.3,a.root.scale.x*.85))&&protection<=0&&a.cool<=0){const loss=Math.floor(wallet.money*a.lossRate);wallet.setMoney(wallet.money-loss);protection=8;a.cool=15;a.mode='return';a.timer=15;onHit({name:a.name+' Lv.'+a.level,loss,balance:wallet.money})}
+   if(a.mode==='chase'&&d<(Math.max(1.3,a.root.scale.x*.85))&&protection<=0&&a.cool<=0){const loss=Math.floor(wallet.money*a.lossRate);wallet.setMoney(wallet.money-loss);protection=8;a.cool=15;a.mode='return';a.timer=15;onHit({damage:a.rank==='final'?38:a.rank==='boss'?26:a.rank==='mini'?16:8+a.level*2,name:a.name+' Lv.'+a.level,loss,balance:wallet.money})}
    if(a.boss)a.body.children[0]?.userData.animate?.(time,!reduced&&len>.1,a.mode==='chase');else animateSculptActor(a.body,dt,false,!reduced&&len>.1);
   }snapshot();
  }

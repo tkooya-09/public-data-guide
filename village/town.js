@@ -1,4 +1,5 @@
-import {createEnemyGuide} from './enemy-guide.js?v=69';
+import {createHeroHealth} from './hero-health.js?v=70';
+import {createEnemyGuide} from './enemy-guide.js?v=70';
 import {createHiddenTreasures} from './hidden-treasures.js?v=61';
 import {createHeroGear} from './hero-gear.js?v=63';
 import {createGuardianPanel} from './guardian-panel.js?v=48';
@@ -7,7 +8,7 @@ import {POSITION_KEY,writeCheckpoint,restoreCheckpoint,createSavePanel} from './
 import {bindGuardDrag} from './guard-drag.js?v=42';
 import {bindRunControl} from './run-control.js?v=36';
 import {createDefense} from './defense.js?v=69';
-import {createBandits} from './bandits.js?v=69';
+import {createBandits} from './bandits.js?v=70';
 import * as T from './three.module.js';
 import {CHARACTERS,createCharacter,characterPortraits} from './characters.js?v=24';
 import {createLandscape} from './landscape.js?v=57';
@@ -206,7 +207,8 @@ const doorMarker=new T.Mesh(new T.RingGeometry(.8,1,40),new T.MeshBasicMaterial(
 
 
 defense=createDefense({scene,world,wallet,storage,camera,notify:bubble,onDeploy:uid=>{if(uid.startsWith('i'))chooseItem(uid);else{selectedItem=null;rosterMode='guards';defense.selectGuard(uid)};$('mapbtn').onclick();$('guard-placement-hint').textContent='새 친구 사진을 지도 위 원하는 초록색 자리로 끌어 놓으세요.';},onLocate:shore=>{selected=shore;bubble('제부도 침입 위치를 표시했어요','금색 목적지로 이동하면 해적선과 상륙 지점을 볼 수 있어요.')},onNight:night=>{sun.intensity=night?.45:2.15;ambient.intensity=night?.65:2;scene.background.set(night?'#253552':'#c5e7ee');scene.fog.color.set(night?'#253552':'#d3e5d9')}});
-const bandits=createBandits(scene,world,wallet,({name,loss,balance})=>bubble(loss?name+'에게 '+loss.toLocaleString('ko-KR')+'만원을 빼앗겼어요!':name+'가 빈 주머니를 보고 돌아갔어요', '보유 '+balance.toLocaleString('ko-KR')+'만원 · 8초 동안 보호돼요. 달리기로 피해보세요!'),{state:defense.state,onDefeat:e=>defense.loot.spawn(e),save:()=>defense.save()});
+const heroHealth=createHeroHealth({state:defense.state,onChange:(hp,max)=>{$('hero-hp-text').textContent='♥ '+hp+'/'+max;$('hero-hp-fill').style.width=(hp/max*100)+'%';$('hero-vitals').setAttribute('aria-valuenow',hp);$('hero-vitals').dataset.low=String(hp<=30)},onHit:(name,damage)=>bubble('♥ 체력 -'+damage,'8초 동안 공격을 피하면 천천히 회복해요.'),onFaint:()=>{const p=world.safeSpawn(world.start);avatar.position.set(p.x,0,p.z);clearInput();defense.selectEnemy(null);bubble('잠깐 쉬고 다시 출발해요','체력 50으로 시작 지점에 돌아왔어요. 8초 동안 보호돼요.')},save:()=>defense.save()});
+const bandits=createBandits(scene,world,wallet,({name,loss,balance,damage})=>{heroHealth.hurt(damage||10,name);if(heroHealth.shield>=8)return;bubble(name+'의 공격'+(loss?' · '+loss.toLocaleString('ko-KR')+'만원 분실':''),'♥ '+Math.ceil(heroHealth.hp)+'/100 · 보유 '+balance.toLocaleString('ko-KR')+'만원')},{state:defense.state,onDefeat:e=>defense.loot.spawn(e),save:()=>defense.save()});
 defense.setWildTargets(bandits.actors);
 enemyGuide=createEnemyGuide({defense,bandits,onOpen:()=>{mobile?.closeMenu();clearInput();viewControls?.release()}});$('enemy-guide-btn').onclick=()=>enemyGuide.open();
 // Full combat statistics are available in Menu instead of covering the world.
@@ -263,7 +265,8 @@ function frame(now){const dt=Math.min(.055,(now-then)/1000);then=now;
  doorMarker.visible=!!(selected||near);if(selected||near){doorMarker.position.x=(selected||near).x;doorMarker.position.z=(selected||near).z;doorMarker.scale.setScalar(reduced?1:1+Math.sin(now*.004)*.08)}
  if(now-mapTime>100){drawMap(pos);mapTime=now}
  world.animate(now/1000,reduced);
- bandits.tick(dt,pos,started&&!modalOpen()&&!document.hidden,reduced);
+ bandits.tick(dt,pos,started&&!modalOpen()&&!document.hidden&&defense.state.hp>0,reduced);
+ heroHealth.tick(dt,started&&!modalOpen()&&!document.hidden&&defense.state.hp>0,pos,defense.enemies,defense.state.time%180>=165);
  $('region').textContent=world.region(pos.x,pos.z);$('compass-needle').style.transform='rotate('+(-yaw)+'rad)';
 
  $('touch-actions').hidden=!started||modalOpen()||defense.state.hp<=0;
