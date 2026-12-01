@@ -4,7 +4,7 @@ import {DEFENSE_ITEMS,itemStats,itemPortraits} from './defense-items.js?v=48';
 import {POSITION_KEY,writeCheckpoint,restoreCheckpoint,createSavePanel} from './save-game.js?v=43';
 import {bindGuardDrag} from './guard-drag.js?v=42';
 import {bindRunControl} from './run-control.js?v=36';
-import {createDefense} from './defense.js?v=48';
+import {createDefense} from './defense.js?v=54';
 import {createBandits} from './bandits.js?v=24';
 import * as T from './three.module.js';
 import {CHARACTERS,createCharacter,characterPortraits} from './characters.js?v=24';

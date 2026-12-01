@@ -20,7 +20,7 @@ const duel=make({guardians:[{uid:'g42',id:3,hp:5,x:p.x,z:p.z,anchor:p,radius:4}]
 const restored=make({guardians:[{uid:'g42',id:3,hp:37,x:p.x,z:p.z,anchor:p,radius:12}]});assert.equal(restored.guards[0].hp,37);assert.equal(restored.guards[0].radius,12);assert.equal(restored.guards[0].mesh.position.x,p.x);
 const lake=d.tactics.nearest(4,world.landmarks.find(x=>x.kind==='bank')),shore=world.safeSpawn({x:lake.x+13,z:lake.z});const dragonBattle=make({guardians:[{uid:'g1',id:4,hp:190,x:lake.x,z:lake.z}],enemies:[{x:shore.x,z:shore.z,id:5,level:1,hp:500,maxHp:500,index:1,attack:0,landing:0}]});dragonBattle.tick(.05,true);assert(dragonBattle.guards[0].hp<190);assert(dragonBattle.enemies[0].hp<500);
 console.log('PASS: counterattack, death without resurrection, saved position/health/radius, battle movement lock, lake dragon versus ranged pirate.');
-const migrated=make({rules:1,time:650,wave:2});assert.equal(migrated.state.time,390);assert.equal(migrated.state.wave,2);console.log('PASS: existing five-minute saves migrate without adding an unexpected wave.');
+const migrated=make({rules:1,time:650,wave:2});assert.equal(migrated.state.time,390);assert.equal(migrated.state.wave,6);console.log('PASS: existing five-minute saves migrate without adding an unexpected wave.');
 // Big tanks intercept attacks, absorb damage and ram without firing projectiles.
 for(const id of [1,11]){const at=d.tactics.nearest(id,{x:0,z:0}),tankFight=make({guardians:[{uid:'tank',id,hp:HEALTH[id],x:at.x,z:at.z},{uid:'friend',id:3,hp:90,x:at.x,z:at.z}],enemies:[{x:at.x+.8,z:at.z,id:0,level:1,hp:500,maxHp:500,index:1,attack:0,landing:0}]});const tank=tankFight.guards[0],friend=tankFight.guards[1],pirate=tankFight.enemies[0],before=pirate.x;tankFight.tick(.05,true);assert(tank.mesh.scale.x>=1.2);assert.equal(friend.hp,90);assert(tank.hp<HEALTH[id]);assert(HEALTH[id]-tank.hp<10);assert(pirate.hp<500);assert(pirate.stun>0);assert(pirate.x>before);assert.equal(tank.ram,1);tankFight.tick(.05,true);assert(tank.mesh.rotation.x>0);assert(!tank.mesh.getObjectByName('hammer'));assert(!tank.mesh.getObjectByName('shield'));}
 console.log('PASS: larger bull/pig, tank priority, damage reduction, head/snout ram animation, impact and short stun.');
@@ -57,11 +57,11 @@ for(let i=0;i<1200;i++){tigerDefense.tick(.05,true);assert(world.allowed(tiger.m
 const savedTiger=JSON.parse(store.get('hwaseong:defense:v1')).guardians.find(g=>g.uid==='tiger');assert.equal(savedTiger.radius,4);assert.equal(savedTiger.weaponLevel,2);
 console.log('PASS: tiger at bank entrance, building click snaps safely, water rejected, tight patrol and upgrade retained.');
 
-// Alternating transport, increasing crew and persisted mid-unload progress.
-for(let wave=1;wave<=6;wave++){
- const raid=make({scheduleVersion:2,time:wave*180-.01,wave:wave-1,busWave:Math.floor((wave-1)/2)});
+// Minute-based ships, increasing crew and persisted mid-unload progress.
+for(let wave=1;wave<=5;wave++){
+ const raid=make({scheduleVersion:3,time:wave*60-.01,wave:wave-1,busWave:0});
  raid.tick(.02,false);assert.equal(raid.buses.length+raid.ships.length,0);
- raid.tick(.02,true);const isShip=wave%2===1,expected=3*Math.ceil(wave/2);
+ raid.tick(.02,true);const isShip=true,expected=wave;
  assert.equal(raid.ships.length,isShip?1:0);assert.equal(raid.buses.length,isShip?0:1);
  const transport=isShip?raid.ships[0]:raid.buses[0];assert.equal(transport.crewCount,expected);
  if(isShip){transport.arrived=true;transport.mesh.position.set(transport.dock.x,0,transport.dock.z)}else transport.distance=transport.stopDistance;
@@ -74,10 +74,13 @@ for(let wave=1;wave<=6;wave++){
  assert.equal(resumed.enemies.length,expected);
  const e=resumed.enemies[0];e.x=bank.x;e.z=bank.z;e.index=e.path.length;e.landing=0;e.attack=0;resumed.state.hp=100;resumed.tick(.05,true);assert(resumed.state.hp<100);
 }
-const legacy=make({time:410,wave:2,busWave:1});assert.equal(legacy.state.scheduleVersion,2);legacy.tick(.01,true);assert.equal(legacy.buses.length+legacy.ships.length,0);
-console.log('PASS: 3-minute alternating ship/bus raids, 3/3/6/6/9/9 crew, staggered unloading, model ID cycling, saved counts, bank damage and no migration surprise raid.');
+const legacy=make({time:410,wave:2,busWave:1});assert.equal(legacy.state.scheduleVersion,3);legacy.tick(.01,true);assert.equal(legacy.buses.length+legacy.ships.length,0);
+console.log('PASS: minute-based ship raids, 1/2/3/4/5 crew, staggered unloading, model ID cycling, saved counts, bank damage and no migration surprise raid.');
 // Guardian support slots survive saves and deploy without consuming inventory twice.
 const support=make({guardians:[{uid:'support-g',id:3,hp:90,x:p.x,z:p.z,anchor:p,radius:8}]});wallet.setMoney(100000);assert(support.equipment.buyBag(0));const itemUid=support.equipment.buy(0);assert(support.equipSupport('support-g',itemUid));assert.equal(support.roster()[0].support,itemUid);support.save();const supportReload=createDefense({...config,scene:new T.Scene()});assert.equal(supportReload.roster()[0].support,itemUid);assert(supportReload.equipSupport('support-g',null));assert.equal(supportReload.roster()[0].support,null);
 const supportState=JSON.parse(store.get('hwaseong:defense:v1'));supportState.items[0].assignedTo='support-g';supportState.enemies=[{x:p.x+.5,z:p.z,id:0,level:1,hp:500,maxHp:500,index:0,attack:1,landing:0}];const armed=make(supportState);armed.tick(.05,true);assert(armed.equipment.items[0].placed);assert.equal(armed.equipment.items[0].assignedTo,null);assert.equal(armed.equipment.bagInfo().used,0);
 assert(!armed.selectHeroWeapon(4));assert(armed.selectHeroWeapon(3));const foe=armed.enemies[0],beforeHp=foe.hp;assert(armed.attackHero({x:foe.x+1,z:foe.z}));assert(foe.hp<beforeHp);assert(!armed.attackHero({x:foe.x+1,z:foe.z}));armed.save();assert.equal(JSON.parse(store.get('hwaseong:defense:v1')).heroWeapon,3);
 console.log('PASS: support assign/unassign/save/automatic deployment, hero weapon unlock/select/damage/cooldown/save.');
+
+for(const time of [360,720]){const raid=make({scheduleVersion:3,time:time-.01,wave:time/60-1,busWave:time/360-1});raid.tick(.02,true);assert.equal(raid.ships.length,1);assert.equal(raid.ships[0].crewCount,time/60);assert.equal(raid.buses.length,1);assert.equal(raid.buses[0].crewCount,time/360*3);raid.save();const resumed=make(JSON.parse(store.get('hwaseong:defense:v1')));resumed.tick(.02,true);assert.equal(resumed.ships.length,1);assert.equal(resumed.buses.length,1)}
+console.log('PASS: independent unchanged bus schedule at 6/12 minutes, simultaneous arrivals, no duplicate after reload.');
