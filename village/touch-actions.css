@@ -1,18 +1,18 @@
-#touch-actions{display:none}
+#touch-actions{display:contents}#touch-actions>button:not(#runbtn){display:none}
 @media(max-width:700px),(max-width:1024px) and (pointer:coarse),(max-width:950px) and (max-height:550px){
- #touch-actions{position:fixed;z-index:4;right:max(12px,env(safe-area-inset-right));bottom:calc(var(--safe-bottom) + 52px);width:128px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;touch-action:manipulation}
+ #touch-actions{position:fixed;z-index:4;right:max(12px,env(safe-area-inset-right));bottom:calc(var(--safe-bottom) + 12px);width:clamp(168px,50vw,192px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;touch-action:manipulation}
  #touch-actions[hidden],body.welcome #touch-actions,body.menu-open #touch-actions{display:none}
- #touch-actions button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;min-height:44px;padding:3px 2px;border:1px solid #fffdf7;border-radius:11px;background:#fff9e9ef;color:#245d4d;font-family:inherit;font-size:14px;font-weight:800;line-height:1.1;box-shadow:0 3px 0 #31533b28;touch-action:manipulation;user-select:none;-webkit-user-select:none}
- #touch-actions button span{font-size:9px;line-height:1.3;white-space:nowrap}
+ #touch-actions>button,#touch-actions #runbtn{position:static;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;min-width:0;max-width:none;min-height:44px;height:44px;margin:0;padding:3px 2px;border:1px solid #fffdf7;border-radius:11px;background:#fff9e9ef;color:#245d4d;font-family:inherit;font-size:14px;font-weight:800;line-height:1.1;box-shadow:0 3px 0 #31533b28;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+ #touch-actions button span,#touch-actions #runbtn{font-size:9px;line-height:1.3;white-space:nowrap}
+ #touch-actions #runbtn::before{content:'🏃';font-size:14px;line-height:1.1}
+ #touch-actions #runbtn[aria-pressed=true]{background:#246d5e;color:#fff;border-color:#d9ffb4}
  #touch-actions #touch-attack{background:#f7c45b;color:#634417;border-color:#fff0b9}
  #touch-actions button:active,#touch-actions button.firing{transform:translateY(2px);box-shadow:none;background:#d8ebc6}
  #touch-actions button:focus-visible{outline:3px solid #2d7b66;outline-offset:2px}
- #runbtn{right:max(12px,env(safe-area-inset-right));width:128px;min-width:128px;max-width:128px;bottom:calc(var(--safe-bottom) + 10px);height:36px;min-height:36px;font-size:12px;border-radius:12px}
- #minimap-card{right:max(12px,env(safe-area-inset-right));bottom:calc(var(--safe-bottom) + 148px);width:86px;max-width:86px;padding:4px}
- #action{left:16px;right:auto;bottom:calc(var(--safe-bottom) + 160px);width:calc(100vw - 204px);max-width:220px;transform:none;font-size:12px;padding:8px;min-height:44px}
+ #minimap-card{right:max(12px,env(safe-area-inset-right));bottom:calc(var(--safe-bottom) + 116px);width:104px;max-width:104px;padding:4px}
+ #action{display:none!important}
 }
 @media(max-height:550px) and (max-width:950px){
- #touch-actions{width:128px;bottom:calc(var(--safe-bottom) + 50px);gap:4px}#touch-actions button{min-height:44px;padding:3px;font-size:14px}#touch-actions button span{font-size:9px}
- #runbtn{width:128px;min-width:128px;max-width:128px;bottom:calc(var(--safe-bottom) + 8px);height:36px;min-height:36px}
- #minimap-card{bottom:calc(var(--safe-bottom) + 146px);width:70px;max-width:70px}#action{bottom:calc(var(--safe-bottom) + 122px)}
+ #touch-actions{bottom:calc(var(--safe-bottom) + 8px)}
+ #minimap-card{bottom:calc(var(--safe-bottom) + 108px);width:86px;max-width:86px}
 }

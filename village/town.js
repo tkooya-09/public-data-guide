@@ -9,7 +9,7 @@ import {createBandits} from './bandits.js?v=24';
 import * as T from './three.module.js';
 import {CHARACTERS,createCharacter,characterPortraits} from './characters.js?v=24';
 import {createLandscape} from './landscape.js?v=42';
-import {createMinimap} from './minimap.js?v=51';
+import {createMinimap} from './minimap.js?v=52';
 import {createMissionPanel} from './mission-panel.js?v=19';
 import {createWallet} from './wallet.js?v=26';
 import {createGameStorage} from './game-storage.js?v=43';
@@ -207,6 +207,7 @@ defense=createDefense({scene,world,wallet,storage,camera,notify:bubble,onDeploy:
 const defenseHud=$('defense-hud');$('game-toolbar').append(defenseHud.querySelector('.defense-details'),defenseHud.querySelector('button'));
 heroGear=createHeroGear({defense,position:()=>avatar.position,facing:()=>angle,notify:bubble,onChange:refreshGuardList});
 $('touch-attack').onclick=()=>{if(!started||modalOpen())return;if(!defense.attackHero(avatar.position))bubble('도둑 가까이에서 공격해주세요','무기마다 사거리가 달라요. 연속 공격은 잠시 기다려주세요.');else{const b=$('touch-attack');b.classList.add('firing');setTimeout(()=>b.classList.remove('firing'),180)}};
+$('touch-open').onclick=()=>{if(!started||modalOpen())return;if(near){clearInput();enter();return}const p=avatar.position,item=defense.equipment.items.filter(i=>i.placed&&Math.hypot(i.x-p.x,i.z-p.z)<=4).sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z))[0];if(!item){bubble('문이나 설치 아이템 가까이 가주세요','문 앞에서는 열기, 설치 아이템 옆에서는 가방에 줍기예요.');return}if(defense.equipment.pack(item.uid)){refreshGuardList();bubble(DEFENSE_ITEMS[item.id].name+' 줍기 완료','가방에 보관했어요.')}else bubble('지금은 주울 수 없어요','가방 공간을 확보하고 주변 도둑을 먼저 물리쳐주세요.')};
 $('touch-bag').onclick=()=>{if(!started||modalOpen())return;clearInput();viewControls.release();heroGear.bag()};
 $('touch-weapon').onclick=()=>{if(!started||modalOpen())return;clearInput();viewControls.release();heroGear.weapons()};
 $('touch-item').onclick=()=>{if(!started||modalOpen())return;heroGear.use()};
