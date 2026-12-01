@@ -9,8 +9,8 @@ export function createBandits(scene,world,wallet,onHit,{state={},onDefeat=()=>{}
  function part(p,c,x,y,z,a,b,d){const o=new T.Mesh(sphere,mat(c));o.position.set(x,y,z);o.scale.set(a,b,d);p.add(o);return o}
  const safe=(x,z)=>world.allowed(x,z)&&Math.hypot(x-world.start.x,z-world.start.z)>13&&[...world.doors,...world.landmarks].every(d=>Math.hypot(x-d.x,z-d.z)>6);
  const actors=[];
- for(let i=0;i<50;i++){
-  const desired=toWorld(i%2?680:340,35+Math.floor(i/2)*51);let home=null;
+ for(let i=0;i<20;i++){
+  const desired=toWorld(i%2?680:340,65+Math.floor(i/2)*130);let home=null;
   for(let r=0;r<24&&!home;r+=1.5)for(let a=0;a<Math.PI*2;a+=Math.PI/12){const x=desired.x+Math.cos(a)*r,z=desired.z+Math.sin(a)*r;if(safe(x,z)){home={x,z};break}}
   if(!home)throw Error('No safe bandit territory '+i);
   const plants=(world.treasurePlants||world.tacticalTrees||[]).map(p=>({x:p.x+1.6,z:p.z})).filter(p=>safe(p.x,p.z)&&actors.every(a=>Math.hypot(a.home.x-p.x,a.home.z-p.z)>5)).sort((a,b)=>Math.hypot(a.x-home.x,a.z-home.z)-Math.hypot(b.x-home.x,b.z-home.z));if(plants[0])home=plants[0];
