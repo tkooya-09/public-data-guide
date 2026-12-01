@@ -65,8 +65,9 @@ const keys=new Set();const stick={x:0,y:0};
 function clearInput(){keys.clear();stick.x=stick.y=0;$('nub').style.transform='';game?.release()}
 function modalOpen(){return !!heroGear?.isOpen||!!guardianPanel?.isOpen||!!savePanel?.isOpen||!!defense?.isOpen()||!!mobile?.isMenuOpen()||!$('character-menu').hidden||!$('help').hidden||!$('mapmenu').hidden||!$('landmark-menu').hidden||!$('mission-menu').hidden||!$('bank-menu').hidden}
 function enter(){if(!started||modalOpen()||!near)return;if(near.kind==='mission')game.open(near.key,portraits.front[CHARACTERS.indexOf(activeCharacter)]);else if(near.kind==='bank')bank.open();else if(near.kind==='shop'){clearInput();defense.shop()}else{$('landmark-title').textContent=near.label;$('landmark-description').textContent=near.description;$('landmark-menu').hidden=false;clearInput();$('landmark-close').focus()}}
-function bubble(title,sub,duration=5000){$('bubble').replaceChildren();const b=document.createElement('b'),sp=document.createElement('span');b.textContent=title;sp.textContent=sub;$('bubble').append(b,sp);$('bubble').classList.remove('dismissed');bubbleUntil=performance.now()+duration}
-let bubbleUntil=performance.now()+6500;
+let lastNotice='',lastNoticeAt=-Infinity;
+function bubble(title,sub,duration=2800){const now=performance.now(),key=title+'|'+sub;if(key===lastNotice&&now-lastNoticeAt<4000)return;lastNotice=key;lastNoticeAt=now;$('bubble').replaceChildren();const b=document.createElement('b'),sp=document.createElement('span');b.textContent=title;sp.textContent=sub;$('bubble').append(b,sp);$('bubble').classList.remove('dismissed');bubbleUntil=now+Math.min(duration,4000)}
+let bubbleUntil=performance.now()+2800;
 let started=false,pendingCharacter=null;
 const characterButtons=[],portraitImages=[];
 function setPortraitView(back){portraitImages.forEach((img,i)=>img.src=portraits[back?'back':'front'][i]);$('frontview').setAttribute('aria-pressed',String(!back));$('backview').setAttribute('aria-pressed',String(back));$('portrait-hint').textContent=back?'동글동글, 뒤에서도 귀여운 친구들':'마음에 드는 친구를 골라주세요'}
