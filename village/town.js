@@ -7,7 +7,7 @@ import {DEFENSE_ITEMS,itemStats,itemPortraits} from './defense-items.js?v=61';
 import {POSITION_KEY,writeCheckpoint,restoreCheckpoint,createSavePanel} from './save-game.js?v=43';
 import {bindGuardDrag} from './guard-drag.js?v=42';
 import {bindRunControl} from './run-control.js?v=36';
-import {createDefense} from './defense.js?v=72';
+import {createDefense} from './defense.js?v=73';
 import {createBandits} from './bandits.js?v=72';
 import * as T from './three.module.js';
 import {CHARACTERS,createCharacter,characterPortraits} from './characters.js?v=24';
@@ -206,7 +206,7 @@ for(const kind of ['shop','bank'])$('find-'+kind).onclick=()=>{const d=world.lan
 const doorMarker=new T.Mesh(new T.RingGeometry(.8,1,40),new T.MeshBasicMaterial({color:'#ffe59b',side:T.DoubleSide,transparent:true,opacity:.8}));doorMarker.rotation.x=-Math.PI/2;doorMarker.position.y=.13;scene.add(doorMarker);
 
 
-defense=createDefense({scene,world,wallet,storage,camera,notify:bubble,onDeploy:uid=>{if(uid.startsWith('i'))chooseItem(uid);else{selectedItem=null;rosterMode='guards';defense.selectGuard(uid)};$('mapbtn').onclick();$('guard-placement-hint').textContent='새 친구 사진을 지도 위 원하는 초록색 자리로 끌어 놓으세요.';},onLocate:shore=>{selected=shore;bubble('제부도 침입 위치를 표시했어요','금색 목적지로 이동하면 해적선과 상륙 지점을 볼 수 있어요.')},onNight:night=>{sun.intensity=night?.45:2.15;ambient.intensity=night?.65:2;scene.background.set(night?'#253552':'#c5e7ee');scene.fog.color.set(night?'#253552':'#d3e5d9')}});
+defense=createDefense({scene,world,wallet,storage,camera,notify:bubble,onDeploy:uid=>{if(uid.startsWith('i')){chooseItem(uid);$('mapbtn').onclick();$('guard-placement-hint').textContent='아이템을 원하는 자리에 놓으세요.'}else{selectedItem=null;rosterMode='guards';defense.selectGuard(uid);refreshGuardList();}},onLocate:shore=>{selected=shore;bubble('제부도 침입 위치를 표시했어요','금색 목적지로 이동하면 해적선과 상륙 지점을 볼 수 있어요.')},onNight:night=>{sun.intensity=night?.45:2.15;ambient.intensity=night?.65:2;scene.background.set(night?'#253552':'#c5e7ee');scene.fog.color.set(night?'#253552':'#d3e5d9')}});
 const heroHealth=createHeroHealth({state:defense.state,onChange:(hp,max)=>{$('hero-hp-text').textContent='♥ '+hp+'/'+max;$('hero-hp-fill').style.width=(hp/max*100)+'%';$('hero-vitals').setAttribute('aria-valuenow',hp);$('hero-vitals').dataset.low=String(hp<=30)},onHit:(name,damage)=>bubble('♥ 체력 -'+damage,'8초 동안 공격을 피하면 천천히 회복해요.'),onFaint:()=>{const p=world.safeSpawn(world.start);avatar.position.set(p.x,0,p.z);clearInput();defense.selectEnemy(null);bubble('잠깐 쉬고 다시 출발해요','체력 50으로 시작 지점에 돌아왔어요. 8초 동안 보호돼요.')},save:()=>defense.save()});
 const bandits=createBandits(scene,world,wallet,({name,loss,balance,damage})=>{heroHealth.hurt(damage||10,name);if(heroHealth.shield>=8)return;bubble(name+'의 공격'+(loss?' · '+loss.toLocaleString('ko-KR')+'만원 분실':''),'♥ '+Math.ceil(heroHealth.hp)+'/100 · 보유 '+balance.toLocaleString('ko-KR')+'만원')},{state:defense.state,onDefeat:e=>defense.loot.spawn(e),save:()=>defense.save()});
 defense.setWildTargets(bandits.actors);

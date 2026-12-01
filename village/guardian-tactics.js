@@ -13,9 +13,11 @@ export function createTactics(world){
  for(const o of world.layout.filter(o=>['bldg','goal','gtx','tomb','shop','bank','house','tower'].includes(o.type))){const p={x:o.x,y:o.y+34},end=spine.reduce((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)<Math.hypot(b.x-p.x,b.y-p.y)?a:b);line(p,end,1.25)}
  function road(x,z){return segments.some(({a,b,r})=>{const dx=b.x-a.x,dz=b.z-a.z,t=Math.max(0,Math.min(1,((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz||1)));return Math.hypot(x-a.x-dx*t,z-a.z-dz*t)<r})}
  function zone(x,z){if(lakes.some(l=>((x-l.x)/(l.r-.45))**2+((z-l.z)/(l.r*.8-.45))**2<1))return 'lake';if(!world.allowed(x,z))return null;if(road(x,z))return 'road';if(buildings.some(b=>Math.hypot(x-b.x,z-b.z)<11))return 'building';if(trees.some(t=>Math.hypot(x-t.x,z-t.z)<5.5))return 'forest';return 'field'}
- function accepts(id,x,z){return HABITATS[id]==='land'?world.allowed(x,z)&&zone(x,z)!=='lake':zone(x,z)===HABITATS[id]}
+ const bank=world.landmarks.find(d=>d.kind==='bank');
+ function bankZone(x,z){return !!bank&&Math.hypot(x-bank.x,z-bank.z)<=18&&world.allowed(x,z)&&zone(x,z)!=='lake'}
+ function accepts(id,x,z){if(bankZone(x,z))return true;return HABITATS[id]==='land'?world.allowed(x,z)&&zone(x,z)!=='lake':zone(x,z)===HABITATS[id]}
  const candidates=new Map();
  function nearest(id,preferred){const habitat=HABITATS[id];if(!candidates.has(habitat)){const list=[];for(let z=-117;z<=117;z+=2)for(let x=-48;x<=76;x+=2)if(accepts(id,x,z))list.push({x,z});candidates.set(habitat,list)}return candidates.get(habitat).reduce((best,p)=>!best||Math.hypot(p.x-preferred.x,p.z-preferred.z)<Math.hypot(best.x-preferred.x,best.z-preferred.z)?p:best,null)}
  function projection(w,h,large=false){const margin=large?24:10,scale=Math.min((w-margin*2)/MAP.width,(h-margin*2)/MAP.height),ox=(w-MAP.width*scale)/2,oy=(h-MAP.height*scale)/2;return {point(x,z){const p=toMap(x,z);return {x:ox+p.x*scale,y:oy+p.y*scale}},world(x,y){return toWorld((x-ox)/scale,(y-oy)/scale)},scale}}
- return {zone,accepts,nearest,projection,lakes};
+ return {zone,accepts,nearest,projection,lakes,bankZone};
 }
