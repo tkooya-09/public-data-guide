@@ -19,8 +19,8 @@ function selectHero(id){
   card.setAttribute('aria-pressed',String(active));
   card.querySelector('.hero-check').textContent=active?'✓ 선택했어요':'선택하기';
  }
- startLink.href='village/?v=castle-41&hero='+encodeURIComponent(id);
- startLink.textContent=selected.dataset.name+'와 산책 시작';
+ startLink.href='village/?v=drag-42&hero='+encodeURIComponent(id);
+ startLink.textContent=selected.dataset.name+'와 은행 지키기';
  document.querySelector('.start-note').textContent=selected.dataset.name+' 선택 완료! 시작 버튼을 눌러 출발해요.';
 }
 for(const card of heroCards)card.addEventListener('click',()=>selectHero(card.dataset.hero));

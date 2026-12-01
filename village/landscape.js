@@ -1,7 +1,7 @@
 import * as T from './three.module.js';
 import {roundedBoxGeometry,softRoofGeometry} from './soft-shapes.js?v=3';
 import {MAP,ROAD_BRANCHES,LABELS,readLayout,toWorld,toMap,traceSpine,spinePoints} from './layout.js?v=40';
-import {createMapLabels,drawBankGoal as paintBankGoal} from './map-labels.js?v=40';
+import {createMapLabels,drawShopGoal,drawBankGoal as paintBankGoal} from './map-labels.js?v=42';
 
 export function createLandscape(scene,storage){
  const layout=readLayout(storage),town=new T.Group();town.name='landscape';scene.add(town);
@@ -158,6 +158,7 @@ export function createLandscape(scene,storage){
  function drawBankGoal(c,width,height,large=false,hp=100){
   const bank=landmarks.find(d=>d.kind==='bank');if(!bank)return;
   const margin=large?24:10,scale=Math.min((width-margin*2)/MAP.width,(height-margin*2)/MAP.height);
+  const shop=landmarks.find(d=>d.kind==='shop');if(shop)drawShopGoal(c,(width-MAP.width*scale)/2+shop.mapX*scale,(height-MAP.height*scale)/2+shop.mapY*scale,large,width<=110);
   paintBankGoal(c,(width-MAP.width*scale)/2+bank.mapX*scale,(height-MAP.height*scale)/2+bank.mapY*scale,large,hp,width<=110);
  }
  function region(x,z){const p=toMap(x,z);return p.x<300?'제부도 · 서해 산책길':p.y<380?'역과 주거마을':p.y>920?'청년 · 가족마을':p.x>640?'동탄 · 공원 산책길':'융건릉 · 중앙마을'}

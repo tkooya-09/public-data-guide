@@ -56,3 +56,10 @@ export function drawBankGoal(c,x,y,large,hp=100,tiny=false){
  const w=c.measureText(text).width+14;c.fillStyle='#80501e';c.beginPath();c.roundRect(-w/2,r+9,w,font+8,5);c.fill();
  c.fillStyle='#fff7da';c.textAlign='center';c.textBaseline='middle';c.fillText(text,0,r+13+font/2);c.restore();
 }
+
+export function drawShopGoal(c,x,y,large,tiny=false){
+ const r=tiny?5:large?14:9;c.save();c.translate(x,y);c.fillStyle='#fff4d7';c.strokeStyle='#b06f2f';c.lineWidth=large?2.5:1.5;c.beginPath();c.arc(0,0,r+4,0,Math.PI*2);c.fill();c.stroke();
+ c.fillStyle='#c78b4d';c.fillRect(-r*.7,-r*.25,r*1.4,r);c.fillStyle='#fff2cd';c.fillRect(-r*.4,r*.1,r*.8,r*.65);
+ for(let i=0;i<4;i++){c.fillStyle=i%2?'#fff6df':'#d68959';c.fillRect(-r*.8+i*r*.4,-r*.65,r*.4,r*.55)}
+ if(!tiny){const text=large?'상점 · 동물/아이템':'상점';c.font='800 '+(large?12:10)+'px sans-serif';const w=c.measureText(text).width+12;c.fillStyle='#99602a';c.beginPath();c.roundRect(-w/2,-r-24,w,18,5);c.fill();c.fillStyle='#fff9eb';c.textAlign='center';c.textBaseline='middle';c.fillText(text,0,-r-15)}c.restore();
+}
