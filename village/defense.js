@@ -1,5 +1,5 @@
 import {BASIC_HEART,createHeartShots} from './heart-shot.js?v=56';
-import {BAGS,itemSize,DEFENSE_ITEMS,createDefenseItems,itemPortraits} from './defense-items.js?v=48';
+import {BAGS,itemSize,DEFENSE_ITEMS,createDefenseItems,itemPortraits} from './defense-items.js?v=57';
 import {chooseDefenseTarget,steerWithinHabitat,choosePirateVictim,routeDanger} from './battle-ai.js?v=47';
 import {GUARD_SPEED,WEAPONS,weaponRange,strikeWeapon} from './weapon-power.js?v=47';
 import {upcomingRaids,warnUpcomingRaids} from './raid-alerts.js?v=54';

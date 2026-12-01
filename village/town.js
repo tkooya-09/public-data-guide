@@ -1,14 +1,15 @@
+import {createHiddenTreasures} from './hidden-treasures.js?v=57';
 import {createHeroGear} from './hero-gear.js?v=56';
 import {createGuardianPanel} from './guardian-panel.js?v=48';
-import {DEFENSE_ITEMS,itemStats,itemPortraits} from './defense-items.js?v=48';
+import {DEFENSE_ITEMS,itemStats,itemPortraits} from './defense-items.js?v=57';
 import {POSITION_KEY,writeCheckpoint,restoreCheckpoint,createSavePanel} from './save-game.js?v=43';
 import {bindGuardDrag} from './guard-drag.js?v=42';
 import {bindRunControl} from './run-control.js?v=36';
-import {createDefense} from './defense.js?v=56';
+import {createDefense} from './defense.js?v=57';
 import {createBandits} from './bandits.js?v=24';
 import * as T from './three.module.js';
 import {CHARACTERS,createCharacter,characterPortraits} from './characters.js?v=24';
-import {createLandscape} from './landscape.js?v=42';
+import {createLandscape} from './landscape.js?v=57';
 import {createMinimap} from './minimap.js?v=52';
 import {createMissionPanel} from './mission-panel.js?v=19';
 import {createWallet} from './wallet.js?v=26';
@@ -207,7 +208,8 @@ defense=createDefense({scene,world,wallet,storage,camera,notify:bubble,onDeploy:
 const defenseHud=$('defense-hud');$('game-toolbar').append(defenseHud.querySelector('.defense-details'),defenseHud.querySelector('button'));
 heroGear=createHeroGear({defense,position:()=>avatar.position,facing:()=>angle,notify:bubble,onChange:refreshGuardList});
 $('touch-attack').onclick=()=>{if(!started||modalOpen())return;if(!defense.attackHero(avatar.position,body.rotation.y))bubble('선택한 도둑의 4m 안으로 다가가세요','공격 준비 중이면 잠시 뒤 다시 눌러주세요.');else{const b=$('touch-attack');b.classList.add('firing');setTimeout(()=>b.classList.remove('firing'),180)}};
-$('touch-open').onclick=()=>{if(!started||modalOpen())return;if(near){clearInput();enter();return}const p=avatar.position,item=defense.equipment.items.filter(i=>i.placed&&Math.hypot(i.x-p.x,i.z-p.z)<=4).sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z))[0];if(!item){bubble('문이나 설치 아이템 가까이 가주세요','문 앞에서는 열기, 설치 아이템 옆에서는 가방에 줍기예요.');return}if(defense.equipment.pack(item.uid)){refreshGuardList();bubble(DEFENSE_ITEMS[item.id].name+' 줍기 완료','가방에 보관했어요.')}else bubble('지금은 주울 수 없어요','가방 공간을 확보하고 주변 도둑을 먼저 물리쳐주세요.')};
+const treasures=createHiddenTreasures({scene,world,state:defense.state,wallet,equipment:defense.equipment,save:()=>defense.save(),notify:bubble});
+$('touch-open').onclick=()=>{if(!started||modalOpen())return;if(near){clearInput();enter();return}const p=avatar.position,item=defense.equipment.items.filter(i=>i.placed&&Math.hypot(i.x-p.x,i.z-p.z)<=4).sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z))[0];if(!item){if(treasures.collect(p)){refreshGuardList();return}bubble('주변을 더 찾아보세요','나무와 덤불 가까이에서 열기·줍기를 누르면 숨은 상자를 찾을 수 있어요.');return}if(defense.equipment.pack(item.uid)){refreshGuardList();bubble(DEFENSE_ITEMS[item.id].name+' 줍기 완료','가방에 보관했어요.')}else bubble('지금은 주울 수 없어요','가방 공간을 확보하고 주변 도둑을 먼저 물리쳐주세요.')};
 $('touch-bag').onclick=()=>{if(!started||modalOpen())return;clearInput();viewControls.release();heroGear.bag()};
 $('touch-weapon').onclick=()=>{if(!started||modalOpen())return;clearInput();viewControls.release();heroGear.weapons()};
 $('touch-item').onclick=()=>{if(!started||modalOpen())return;heroGear.use()};
@@ -229,6 +231,7 @@ function frame(now){const dt=Math.min(.055,(now-then)/1000);then=now;
  if(game.isOpen()){game.tick(now);requestAnimationFrame(frame);return}
  if(started&&(positionSaveTime+=dt)>5){positionSaveTime=0;try{savePosition()}catch{}}
  defense.tick(dt,started&&!modalOpen()&&!document.hidden);
+ treasures.update(avatar.position,started&&!modalOpen());
  if(started&&!document.hidden)wallet.tick(dt);bank.tick(now);
  let x=stick.x+Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft'));
  let z=stick.y+Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('arrowup'));
