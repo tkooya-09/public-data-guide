@@ -85,5 +85,11 @@ console.log('PASS: support assign/unassign/save/automatic deployment, hero weapo
 for(const time of [360,720]){const raid=make({scheduleVersion:3,time:time-.01,wave:time/60-1,busWave:time/360-1});raid.tick(.02,true);assert.equal(raid.ships.length,1);assert.equal(raid.ships[0].crewCount,time/60);assert.equal(raid.buses.length,1);assert.equal(raid.buses[0].crewCount,time/360*3);raid.save();const resumed=make(JSON.parse(store.get('hwaseong:defense:v1')));resumed.tick(.02,true);assert.equal(resumed.ships.length,1);assert.equal(resumed.buses.length,1)}
 console.log('PASS: independent unchanged bus schedule at 6/12 minutes, simultaneous arrivals, no duplicate after reload.');
 
-const aim=make({time:10,enemies:[{x:p.x+2,z:p.z,id:0,level:1,hp:110,maxHp:110,index:0,attack:99,landing:0}]});const victim=aim.enemies[0];assert(aim.selectEnemy(victim));assert(!aim.selectEnemy({hp:100}));assert(aim.selectEnemy(victim));assert(!aim.attackHero({x:p.x-10,z:p.z},0));assert(aim.attackHero(p,0));assert(!aim.attackHero(p,0));
-console.log('PASS: enemy selection validation, selected target short-range limit and attack cooldown.');
+const aim=make({time:10,enemies:[{x:p.x+2,z:p.z,id:0,level:1,hp:110,maxHp:110,index:0,attack:99,landing:0}]});const victim=aim.enemies[0];assert(aim.selectEnemy(victim));assert(!aim.selectEnemy({hp:100}));assert(aim.selectEnemy(victim));assert(!aim.attackHero({x:p.x-25,z:p.z},0));assert(aim.attackHero(p,0));assert(!aim.attackHero(p,0));
+console.log('PASS: enemy selection validation, selected target 20m range limit and attack cooldown.');
+
+// Both maps hide enemy positions and transport markers at night, without deleting units.
+const mapRaid=make({time:160,wave:2,enemies:[{x:p.x+2,z:p.z,id:0,level:1,hp:110,maxHp:110,index:0,attack:99,landing:0}]});
+const markerColors=(large)=>{const colors=[];const ctx=new Proxy({},{get:(o,k)=>k==='fill'?()=>colors.push(o.fillStyle):k in o?o[k]:()=>{},set:(o,k,v)=>(o[k]=v,true)});mapRaid.drawTactics(ctx,660,900,large);return colors};
+for(const large of [false,true]){mapRaid.state.time=164;assert(markerColors(large).includes('#d65458'));mapRaid.state.time=165;assert(!markerColors(large).includes('#d65458'));assert.equal(mapRaid.enemies.length,1);mapRaid.state.time=180;assert(markerColors(large).includes('#d65458'))}
+console.log('PASS: enemies hidden on both maps at night and visible again at dawn; enemies remain in world.');

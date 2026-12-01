@@ -1,5 +1,5 @@
 import * as T from './three.module.js';
-export const BASIC_HEART={name:'💕 작은 하트',range:4,hitsToDefeat:3,speed:6,cooldown:.8};
+export const BASIC_HEART={name:'💕 작은 하트',range:20,hitsToDefeat:3,speed:12,cooldown:.8};
 const shape=new T.Shape();shape.moveTo(0,-.28);shape.bezierCurveTo(-.52,.02,-.34,.52,0,.23);shape.bezierCurveTo(.34,.52,.52,.02,0,-.28);
 const geometry=new T.ExtrudeGeometry(shape,{depth:.06,bevelEnabled:true,bevelSize:.025,bevelThickness:.02,bevelSegments:2,steps:1,curveSegments:10});
 const pink=new T.MeshStandardMaterial({color:'#ff80ac',emissive:'#ff477e',emissiveIntensity:.25,roughness:.45}),light=new T.MeshStandardMaterial({color:'#ffc0d7',roughness:.5});
