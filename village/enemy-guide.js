@@ -1,6 +1,7 @@
+import {BOSSES,bossPortrait} from './boss-creatures.js?v=68';
 export const RAID_NAMES=['다람이','여우니','늑대장','사자왕','곰이','새새'];
 export const FOREST_NAMES=['찍이','두리',...RAID_NAMES];
-export function enemyPortrait(name){const i=FOREST_NAMES.indexOf(name);return './assets/sculpt/'+(i<2?'bandit-'+Math.max(0,i):'pirate-'+(i-2))+'.png'}
+export function enemyPortrait(name){const boss=BOSSES.findIndex(b=>b.name===name);if(boss>=0)return bossPortrait(boss);const i=FOREST_NAMES.indexOf(name);return './assets/sculpt/'+(i<2?'bandit-'+Math.max(0,i):'pirate-'+(i-2))+'.png'}
 export function enemyStars(level){return '★'.repeat(Math.min(5,Math.max(1,Math.floor(level)||1)))}
 const temper={aggressive:'선제공격 · 10m',ambush:'근접매복 · 3m',retaliate:'공격받으면 반격'};
 export function raidStats(id,level,night=false){return {name:RAID_NAMES[id],hp:80+level*30,damage:(7+level*3)*(night?2:1),bank:(4+level*2)*(night?2:1),speed:(1.15+id*.025+Math.min(.85,level*.07)).toFixed(2),attack:id===5?'원거리 · 1.5초':'근접 · 1.1초',hearts:3}}
@@ -15,11 +16,11 @@ export function createEnemyGuide({defense,bandits,onOpen=()=>{}}){
  for(const [label,l] of [['해적 · 현재 단계 Lv.'+level,level],['버스 악당 · 현재 단계 Lv.'+busLevel,busLevel]]){dialog.append(el('h3',label));table(['이름','체력','수호대 피해','은행 피해','이동 m/s','공격'],RAID_NAMES.map((_,id)=>{const s=raidStats(id,l,night);return [identity(s.name,l),s.hp,s.damage,s.bank,s.speed,s.attack]}))}
  dialog.append(el('p','해적선은 1분마다 1·2·3…마리, 버스는 6분마다 3·6·9…마리가 옵니다. 일반 해적·버스 악당은 기본 하트 3발로 처치할 수 있어요.','enemy-guide-note'));
  }else if(tab==='forest'){
- dialog.append(el('p','숲속 20마리 · 파란색 표시 · 숨었을 때는 지도와 공격 대상에서 제외됩니다. 공격에 닿으면 체력 대신 보유금을 빼앗아요.'));
- table(['이름','레벨','현재/최대 HP','성향','추격 m/s','빼앗는 돈','하트','상태'],bandits.actors.map(a=>[identity(a.name,a.level),a.level,Math.ceil(a.hp)+' / '+a.maxHp,temper[a.temper],(3.4+a.level*.45).toFixed(2),Number(((.03+a.level*.025)*100).toFixed(1))+'%',a.heartHits+'발',a.hp<=0?'재등장 '+Math.ceil(a.respawn)+'초':a.landing?'숨는 중':a.mode==='chase'?'추격 중':'이동 중']));
- dialog.append(el('p','피격 후 8초 보호 · 처치 후 70~90초 뒤 재등장 · 밤에도 숲속 도둑의 갈취 비율은 같습니다.','enemy-guide-note'));
+ dialog.append(el('p','숲속 20마리 (일반 11 · 보스 9) · 파란색 표시 · 숨었을 때는 지도와 공격 대상에서 제외됩니다. 공격에 닿으면 체력 대신 보유금을 빼앗아요.'));
+ table(['이름','레벨','현재/최대 HP','성향','추격 m/s','빼앗는 돈','하트','상태'],bandits.actors.map(a=>[identity(a.name,a.level),a.level,Math.ceil(a.hp)+' / '+a.maxHp,temper[a.temper],(a.speed||(3.4+a.level*.45)).toFixed(2),Number(((.03+a.level*.025)*100).toFixed(1))+'%',a.heartHits+'발',a.hp<=0?'재등장 '+Math.ceil(a.respawn)+'초':a.landing?'숨는 중':a.mode==='chase'?'추격 중':'이동 중']));
+ dialog.append(el('p','피격 후 8초 보호 · 처치 후 일반 70~90초 · 보스 110초 뒤 재등장 · 밤에도 숲속 도둑의 갈취 비율은 같습니다.','enemy-guide-note'));
  }else{
- table(['종류','돈 (만원)','아이템 확률','희귀 무기'],[['해적·버스','50~100','15%','5%'],['숲 Lv.1','50~100','15%','5%'],['숲 Lv.2','100~200','18%','7%'],['숲 Lv.3','150~300','21%','9%']]);
+ table(['종류','돈 (만원)','아이템 확률','희귀 무기'],[['해적·버스','50~100','15%','5%'],['숲 Lv.1','50~100','15%','5%'],['숲 Lv.2','100~200','18%','7%'],['숲 Lv.3','150~300','21%','9%'],['보스 Lv.5','500~1,000','35%','15%']]);
  dialog.append(el('p','돈은 확정으로 떨어지고, 추가 보상은 아이템 또는 희귀 무기 중 하나예요. 가까이에서 열기·줍기(E)를 누르세요.'));
  dialog.append(el('p','희귀 무기: 공격력 +50% · 중복 획득 시 150만원. 가방이 가득 차면 아이템은 바닥에 남습니다.'));
  dialog.append(el('p','밤에는 해적·버스의 공격력이 2배이며, 모든 악당의 지도 표시가 숨겨집니다. 숲속 도둑은 자기 구역을 벗어나면 돌아가므로 유인해서 싸워보세요.'));

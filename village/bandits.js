@@ -1,3 +1,4 @@
+import {BOSSES,createBossCreature} from './boss-creatures.js?v=68';
 import {attachSculpt,animateSculptActor} from './sculpt-models.js?v=24';
 import {createCreature} from './creatures.js?v=33';
 import * as T from './three.module.js';
@@ -31,12 +32,12 @@ export function createBandits(scene,world,wallet,onHit,{state={},onDefeat=()=>{}
   if(mouse){const curve=new T.CatmullRomCurve3([new T.Vector3(0,.5,-.24),new T.Vector3(.42,.4,-.55),new T.Vector3(.58,.7,-.65)]);body.add(new T.Mesh(new T.TubeGeometry(curve,14,.035,6,false),mat('#d49a8e')))}
   // Each territory has a visible bush which conceals the crouching thief.
   const bush=new T.Group();bush.position.set(home.x,0,home.z);scene.add(bush);for(let n=0;n<5;n++)part(bush,n%2?'#739451':'#88a660',Math.sin(n*2.4)*.55,.43,Math.cos(n*2.4)*.45,.56,.52,.5);
-  const kind=i%8;if(kind<2)attachSculpt(body,'bandit-'+kind);else{body.clear();body.add(createCreature(kind-2,true))}const level=1+Math.floor(i/8)%3;root.scale.setScalar(.9+level*.12);
-  const bar=new T.Mesh(new T.PlaneGeometry(1,.1),new T.MeshBasicMaterial({color:level===3?'#c477f0':level===2?'#ef9563':'#e77972',side:T.DoubleSide}));bar.position.y=2.6;root.add(bar);const old=state.wildBandits?.find(a=>a.uid==='wild'+i),maxHp=level===3?180:level===2?110:65;
-  actors.push({uid:'wild'+i,root,mesh:root,body,home,arms,feet,bar,level,maxHp,hp:Number.isFinite(old?.hp)?Math.max(0,Math.min(maxHp,old.hp)):maxHp,heartHits:level===3?6:level===2?4:3,respawn:old?.hp===0?Math.max(1,Math.min(90,old.respawn||60)):0,mode:'hide',landing:1,timer:2+i*.7,angle:i*2.4,cool:0,temper:['ambush','retaliate','aggressive'][i%3],name:['찍이','두리','다람이','여우니','늑대장','사자왕','곰이','새새'][kind],get x(){return root.position.x},get z(){return root.position.z}});
+  const bossId=i>=11?i-11:null,boss=bossId===null?null:BOSSES[bossId];const kind=i%8;if(!boss){if(kind<2)attachSculpt(body,'bandit-'+kind);else{body.clear();body.add(createCreature(kind-2,true))}}if(boss){body.clear();body.add(createBossCreature(bossId))}const level=boss?5:1+Math.floor(i/8)%3;root.scale.setScalar(boss?boss.size:.9+level*.12);
+  const bar=new T.Mesh(new T.PlaneGeometry(1,.1),new T.MeshBasicMaterial({color:boss?'#b65ee8':level===3?'#c477f0':level===2?'#ef9563':'#e77972',side:T.DoubleSide}));bar.position.y=2.6;root.add(bar);const old=state.wildBandits?.find(a=>a.uid==='wild'+i),maxHp=boss?boss.hp:level===3?180:level===2?110:65;
+  actors.push({uid:'wild'+i,root,mesh:root,body,home,arms,feet,bar,bossId,boss:!!boss,speed:boss?.speed,level,maxHp,hp:Number.isFinite(old?.hp)&&(!boss||old.bossId===bossId)?Math.max(0,Math.min(maxHp,old.hp)):maxHp,heartHits:boss?boss.hits:level===3?6:level===2?4:3,respawn:old?.hp===0?Math.max(1,Math.min(boss?110:90,old.respawn||60)):0,mode:'hide',landing:1,timer:2+i*.7,angle:i*2.4,cool:0,temper:boss?.temper||['ambush','retaliate','aggressive'][i%3],name:boss?.name||['찍이','두리','다람이','여우니','늑대장','사자왕','곰이','새새'][kind],get x(){return root.position.x},get z(){return root.position.z}});
  }
  let protection=5,time=0;
- function snapshot(){state.wildBandits=actors.map(a=>({uid:a.uid,hp:a.hp,respawn:a.respawn}))}
+ function snapshot(){state.wildBandits=actors.map(a=>({uid:a.uid,bossId:a.bossId,hp:a.hp,respawn:a.respawn}))}
  function tick(dt,player,active,reduced=false){
   if(!active)return;dt=Math.max(0,Math.min(.06,dt));time+=dt;protection=Math.max(0,protection-dt);
   for(const a of actors){
@@ -50,14 +51,14 @@ export function createBandits(scene,world,wallet,onHit,{state={},onDefeat=()=>{}
    if(a.mode==='patrol'&&d<trigger&&a.cool<=0){a.mode='chase';a.timer=8}
    if(a.timer<=0&&a.mode!=='return'){a.mode='return';a.timer=15}
    let tx,tz,speed;
-   if(a.mode==='chase'&&homeDist<18){tx=player.x;tz=player.z;speed=3.4+a.level*.45}
+   if(a.mode==='chase'&&homeDist<18){tx=player.x;tz=player.z;speed=a.speed||(3.4+a.level*.45)}
    else if(a.mode==='return'||a.mode==='chase'){a.mode='return';tx=a.home.x;tz=a.home.z;speed=3}
    else{a.angle+=dt*.5;tx=a.home.x+Math.sin(a.angle)*3;tz=a.home.z+Math.cos(a.angle)*3;speed=1.5}
    const dx=tx-p.x,dz=tz-p.z,len=Math.hypot(dx,dz),step=Math.min(len,dt*speed);
    if(len>.1){const nx=p.x+dx/len*step,nz=p.z+dz/len*step;if(safe(nx,p.z))p.x=nx;if(safe(p.x,nz))p.z=nz;a.root.rotation.y=Math.atan2(dx,dz)}
    if(a.mode==='return'&&(Math.hypot(p.x-a.home.x,p.z-a.home.z)<.4||a.timer<=0)){p.set(a.home.x,0,a.home.z);a.mode='hide';a.landing=1;a.root.visible=false;a.timer=5+actors.indexOf(a)%12}
-   if(a.mode==='chase'&&d<1.3&&protection<=0&&a.cool<=0){const loss=Math.floor(wallet.money*(.03+a.level*.025));wallet.setMoney(wallet.money-loss);protection=8;a.cool=15;a.mode='return';a.timer=15;onHit({name:a.name+' Lv.'+a.level,loss,balance:wallet.money})}
-   animateSculptActor(a.body,dt,false,!reduced&&len>.1);
+   if(a.mode==='chase'&&d<(a.boss?1.9:1.3)&&protection<=0&&a.cool<=0){const loss=Math.floor(wallet.money*(.03+a.level*.025));wallet.setMoney(wallet.money-loss);protection=8;a.cool=15;a.mode='return';a.timer=15;onHit({name:a.name+' Lv.'+a.level,loss,balance:wallet.money})}
+   if(a.boss)a.body.children[0]?.userData.animate?.(time,!reduced&&len>.1,a.mode==='chase');else animateSculptActor(a.body,dt,false,!reduced&&len>.1);
   }snapshot();
  }
  snapshot();return {tick,actors,snapshot};

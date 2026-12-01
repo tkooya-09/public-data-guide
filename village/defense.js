@@ -1,4 +1,4 @@
-import {createEnemyLoot} from './enemy-loot.js?v=64';
+import {createEnemyLoot} from './enemy-loot.js?v=68';
 import {BASIC_HEART,createHeartShots} from './heart-shot.js?v=64';
 import {BAGS,itemSize,DEFENSE_ITEMS,createDefenseItems,itemPortraits} from './defense-items.js?v=61';
 import {chooseDefenseTarget,steerWithinHabitat,choosePirateVictim,routeDanger} from './battle-ai.js?v=47';
