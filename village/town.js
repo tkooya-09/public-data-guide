@@ -1,4 +1,4 @@
-import {createEnemyGuide} from './enemy-guide.js?v=66';
+import {createEnemyGuide} from './enemy-guide.js?v=67';
 import {createHiddenTreasures} from './hidden-treasures.js?v=61';
 import {createHeroGear} from './hero-gear.js?v=63';
 import {createGuardianPanel} from './guardian-panel.js?v=48';
