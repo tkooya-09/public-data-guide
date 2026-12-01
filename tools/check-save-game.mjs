@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {createGameStorage,PROGRESS_KEYS} from '../village/game-storage.js';
+import {writeCheckpoint,readCheckpoint,restoreCheckpoint,SAVE_KEYS,CHECKPOINT_KEY,POSITION_KEY} from '../village/save-game.js';
+const data=new Map(),backing={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)};
+const storage=createGameStorage(backing);storage.setItem(SAVE_KEYS[0],'1500|0|3|0|0|0');storage.setItem('hwaseong:defense:v1',JSON.stringify({hp:82,time:201,guardians:[{id:2,weaponLevel:3,x:61,z:30}]}));storage.setItem(POSITION_KEY,JSON.stringify({x:60,z:31,yaw:1}));data.set('unrelated','preserved');
+const saved=writeCheckpoint(storage,{money:1500,guards:1,hero:'알콩이'});assert.equal(readCheckpoint(storage).savedAt,saved.savedAt);
+storage.setItem(SAVE_KEYS[0],'800');storage.setItem('hwaseong:defense:v1','later');storage.setItem(SAVE_KEYS[1],'new mission');
+restoreCheckpoint(storage);for(const key of SAVE_KEYS)assert.equal(backing.getItem(key),saved.data[key]);assert.equal(data.get('unrelated'),'preserved');storage.setItem(SAVE_KEYS[0],'stale-pagehide');assert.equal(backing.getItem(SAVE_KEYS[0]),saved.data[SAVE_KEYS[0]]);
+const live=createGameStorage(backing);let failed=false;const rejecting=createGameStorage({...backing,setItem(k,v){if(k===POSITION_KEY&&!failed){failed=true;throw Error('quota')}backing.setItem(k,v)}});live.setItem(SAVE_KEYS[0],'999');assert.throws(()=>restoreCheckpoint(rejecting));assert.equal(data.get(SAVE_KEYS[0]),'999');rejecting.setItem('writable','yes');assert.equal(data.get('writable'),'yes');
+assert.throws(()=>writeCheckpoint(createGameStorage(),{money:0,guards:0}));data.set(CHECKPOINT_KEY,'bad json');assert.equal(readCheckpoint(live),null);assert.throws(()=>restoreCheckpoint(live));writeCheckpoint(live,{money:999,guards:1});live.reset();for(const key of PROGRESS_KEYS)assert.equal(backing.getItem(key),null);assert.equal(data.get('unrelated'),'preserved');
+console.log('PASS: full snapshot, manual rollback, auto-save isolation, stale pagehide protection, failed-restore rollback, unavailable storage, corrupt save and scoped reset.');
