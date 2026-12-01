@@ -1,5 +1,5 @@
 import {createHeroHealth} from './hero-health.js?v=70';
-import {createEnemyGuide} from './enemy-guide.js?v=71';
+import {createEnemyGuide} from './enemy-guide.js?v=72';
 import {createHiddenTreasures} from './hidden-treasures.js?v=61';
 import {createHeroGear} from './hero-gear.js?v=63';
 import {createGuardianPanel} from './guardian-panel.js?v=48';
@@ -7,8 +7,8 @@ import {DEFENSE_ITEMS,itemStats,itemPortraits} from './defense-items.js?v=61';
 import {POSITION_KEY,writeCheckpoint,restoreCheckpoint,createSavePanel} from './save-game.js?v=43';
 import {bindGuardDrag} from './guard-drag.js?v=42';
 import {bindRunControl} from './run-control.js?v=36';
-import {createDefense} from './defense.js?v=69';
-import {createBandits} from './bandits.js?v=71';
+import {createDefense} from './defense.js?v=72';
+import {createBandits} from './bandits.js?v=72';
 import * as T from './three.module.js';
 import {CHARACTERS,createCharacter,characterPortraits} from './characters.js?v=24';
 import {createLandscape} from './landscape.js?v=57';

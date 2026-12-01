@@ -1,3 +1,4 @@
+import {createEnemyModel} from './enemy-models.js?v=72';
 import {attachSculpt} from './sculpt-models.js?v=24';
 import * as T from './three.module.js';
 export const GUARDIAN_SIZE=[5,10,9,5.5,11,5,9.5,7,6,4.5,6.5,8];
@@ -5,6 +6,7 @@ const sphere=new T.SphereGeometry(1,24,16),mats=new Map();
 const colors=['#a99a92','#ad815f','#efa94a','#fff3eb','#80b28b','#98c17b','#a87956','#eee8dd','#ab7e58','#fff6df','#d5a361','#efa9b6'];
 const material=c=>{if(!mats.has(c))mats.set(c,new T.MeshStandardMaterial({color:c,roughness:.62}));return mats.get(c)};
 export function createCreature(id,pirate=false){
+ if(pirate)return createEnemyModel(['squirrel','fox','wolf','lion','bear','bird'][id%6]);
  const g=new T.Group(),c=pirate?['#ba8552','#de8b49','#869db7','#e7b65b','#987460','#70b9ce'][id%6]:colors[id],cream='#f8e9d5';g.name=(pirate?'pirate-':'guardian-')+id;
  function p(color,x,y,z,a,b,d,name){const m=new T.Mesh(sphere,material(color));m.position.set(x,y,z);m.scale.set(a,b,d);m.name=name||'';g.add(m);return m}
  function line(points,color,r=.025){const mesh=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(points.map(v=>new T.Vector3(...v))),30,r,8,false),material(color));g.add(mesh);return mesh}

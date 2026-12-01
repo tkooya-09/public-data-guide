@@ -1,4 +1,4 @@
-import {enemySize,enemyRegalia} from './enemy-style.js?v=69';
+import {enemySize,enemyRegalia} from './enemy-style.js?v=72';
 import {createEnemyLoot} from './enemy-loot.js?v=69';
 import {BASIC_HEART,createHeartShots} from './heart-shot.js?v=64';
 import {BAGS,itemSize,DEFENSE_ITEMS,createDefenseItems,itemPortraits} from './defense-items.js?v=61';
@@ -9,7 +9,7 @@ import {createBusRaids} from './bus-raids.js?v=37';
 import {weaponLevel,upgradeCost,combatStats,activeSynergies,SYNERGIES,MAX_WEAPON_LEVEL} from './guardian-growth.js?v=47';
 import {animateSculptActor} from './sculpt-models.js?v=24';
 import {createTactics,HABITATS,HEALTH,TERRAIN_NAMES} from './guardian-tactics.js?v=40';
-import {createCreature,GUARDIAN_SIZE} from './creatures.js?v=33';
+import {createCreature,GUARDIAN_SIZE} from './creatures.js?v=72';
 import * as T from './three.module.js';
 export const GUARDIANS=[['자이','쥐','치즈 새총',500,8,1],['축이','소','머리 박치기',700,18,1.3],['인이','호랑이','호랑이 장갑',900,18,1.5],['묘이','토끼','당근 활',700,10,.9],['진이','용','구름 지팡이',1500,25,2],['사이','뱀','덩굴 채찍',800,8,1],['오이','말','바람 창',900,15,1],['미이','양','솜구름 방울',1000,5,2],['신이','원숭이','바나나 부메랑',900,12,1],['유이','닭','햇살 나팔',800,7,1],['술이','개','별 방패',800,10,1],['해이','돼지','코 박치기',1200,28,1.6]];
 const colors=['#a69591','#a87955','#efa642','#fff1e5','#7fb788','#91bb66','#9a6849','#eee4d4','#a67850','#fff4dd','#d8ab64','#efa6ae'];

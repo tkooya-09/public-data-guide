@@ -1,7 +1,6 @@
-import {enemySize,enemyRegalia,RANKS} from './enemy-style.js?v=69';
-import {BOSSES,createBossCreature} from './boss-creatures.js?v=69';
-import {attachSculpt,animateSculptActor} from './sculpt-models.js?v=24';
-import {createCreature} from './creatures.js?v=33';
+import {createEnemyModel} from './enemy-models.js?v=72';
+import {enemySize,enemyRegalia,RANKS} from './enemy-style.js?v=72';
+import {BOSSES,createBossCreature} from './boss-creatures.js?v=72';
 import * as T from './three.module.js';
 import {toWorld} from './layout.js';
 // Shared geometries and materials keep twenty roaming neighbours inexpensive.
@@ -33,7 +32,7 @@ export function createBandits(scene,world,wallet,onHit,{state={},onDefeat=()=>{}
   if(mouse){const curve=new T.CatmullRomCurve3([new T.Vector3(0,.5,-.24),new T.Vector3(.42,.4,-.55),new T.Vector3(.58,.7,-.65)]);body.add(new T.Mesh(new T.TubeGeometry(curve,14,.035,6,false),mat('#d49a8e')))}
   // Each territory has a visible bush which conceals the crouching thief.
   const bush=new T.Group();bush.position.set(home.x,0,home.z);scene.add(bush);for(let n=0;n<5;n++)part(bush,n%2?'#739451':'#88a660',Math.sin(n*2.4)*.55,.43,Math.cos(n*2.4)*.45,.56,.52,.5);
-  const bossId=i>=11?i-11:null,boss=bossId===null?null:BOSSES[bossId];const kind=i%8;if(!boss){if(kind<2)attachSculpt(body,'bandit-'+kind);else{body.clear();body.add(createCreature(kind-2,true))}}if(boss){body.clear();body.add(createBossCreature(bossId))}const level=boss?boss.level:i>=8?3:1+Math.floor(i/4),rank=boss?.rank||(level>=3?'elite':'normal');const baseHp=level===3?180:level===2?110:65;root.scale.setScalar(!boss&&kind<2?1.02:enemySize(boss?.hp||baseHp,level));if(!boss)enemyRegalia(root,rank,kind);
+  const bossId=i>=11?i-11:null,boss=bossId===null?null:BOSSES[bossId];const kind=i%8;if(!boss){body.clear();body.add(createEnemyModel(['mouse','mole','squirrel','fox','wolf','lion','bear','bird'][kind]))}if(boss){body.clear();body.add(createBossCreature(bossId))}const level=boss?boss.level:i>=8?3:1+Math.floor(i/4),rank=boss?.rank||(level>=3?'elite':'normal');const baseHp=level===3?180:level===2?110:65;root.scale.setScalar(!boss&&kind<2?1.02:enemySize(boss?.hp||baseHp,level));if(!boss)enemyRegalia(root,rank,kind);
   const bar=new T.Mesh(new T.PlaneGeometry(1,.1),new T.MeshBasicMaterial({color:RANKS[rank].color,side:T.DoubleSide}));bar.position.y=boss?3.15:2.65;root.add(bar);const old=state.wildBandits?.find(a=>a.uid==='wild'+i),maxHp=boss?boss.hp:level===3?180:level===2?110:65;
   actors.push({uid:'wild'+i,root,mesh:root,body,home,arms,feet,bar,bossId,boss:!!boss,rank,lossRate:boss?.loss||(.03+level*.025),speed:boss?.speed,level,maxHp,hp:Number.isFinite(old?.hp)&&(!boss||old.bossId===bossId)?Math.max(0,Math.min(maxHp,old.hp/(old.maxHp||(boss?[650,480,320,370,750,620,700,530,400][bossId]:i>=8?110:65))*maxHp)):maxHp,heartHits:boss?boss.hits:level===3?6:level===2?4:3,respawn:old?.hp===0?Math.max(1,Math.min(60+level*10,old.respawn||60)):0,mode:'hide',landing:1,timer:2+i*.7,angle:i*2.4,cool:0,temper:boss?.temper||['ambush','retaliate','aggressive'][i%3],name:boss?.name||['찍이','두리','다람이','여우니','늑대장','사자왕','곰이','새새'][kind],get x(){return root.position.x},get z(){return root.position.z}});
  }
@@ -59,7 +58,7 @@ export function createBandits(scene,world,wallet,onHit,{state={},onDefeat=()=>{}
    if(len>.1){const nx=p.x+dx/len*step,nz=p.z+dz/len*step;if(safe(nx,p.z))p.x=nx;if(safe(p.x,nz))p.z=nz;a.root.rotation.y=Math.atan2(dx,dz)}
    if(a.mode==='return'&&(Math.hypot(p.x-a.home.x,p.z-a.home.z)<.4||a.timer<=0)){p.set(a.home.x,0,a.home.z);a.mode='hide';a.landing=1;a.root.visible=false;a.timer=5+actors.indexOf(a)%12}
    if(a.mode==='chase'&&d<(Math.max(1.3,a.root.scale.x*.85))&&protection<=0&&a.cool<=0){const loss=Math.floor(wallet.money*a.lossRate);wallet.setMoney(wallet.money-loss);protection=8;a.cool=15;a.mode='return';a.timer=15;onHit({damage:a.rank==='final'?38:a.rank==='boss'?26:a.rank==='mini'?16:8+a.level*2,name:a.name+' Lv.'+a.level,loss,balance:wallet.money})}
-   if(a.boss)a.body.children[0]?.userData.animate?.(time,!reduced&&len>.1,a.mode==='chase');else animateSculptActor(a.body,dt,false,!reduced&&len>.1);
+   a.body.children[0]?.userData.animate?.(time,!reduced&&len>.1,a.mode==='chase');
   }snapshot();
  }
  snapshot();return {tick,actors,snapshot};
