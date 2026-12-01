@@ -8,11 +8,11 @@
  #touch-actions button:active,#touch-actions button.firing{transform:translateY(2px);box-shadow:none;background:#d8ebc6}
  #touch-actions button:focus-visible{outline:3px solid #2d7b66;outline-offset:2px}
  #runbtn{right:max(12px,env(safe-area-inset-right));width:128px;min-width:128px;max-width:128px;bottom:calc(var(--safe-bottom) + 10px);height:36px;min-height:36px;font-size:12px;border-radius:12px}
- #minimap-card{right:max(12px,env(safe-area-inset-right));bottom:calc(var(--safe-bottom) + 148px);width:60px;max-width:60px;padding:4px}
+ #minimap-card{right:max(12px,env(safe-area-inset-right));bottom:calc(var(--safe-bottom) + 148px);width:86px;max-width:86px;padding:4px}
  #action{left:16px;right:auto;bottom:calc(var(--safe-bottom) + 160px);width:calc(100vw - 204px);max-width:220px;transform:none;font-size:12px;padding:8px;min-height:44px}
 }
 @media(max-height:550px) and (max-width:950px){
  #touch-actions{width:128px;bottom:calc(var(--safe-bottom) + 50px);gap:4px}#touch-actions button{min-height:44px;padding:3px;font-size:14px}#touch-actions button span{font-size:9px}
  #runbtn{width:128px;min-width:128px;max-width:128px;bottom:calc(var(--safe-bottom) + 8px);height:36px;min-height:36px}
- #minimap-card{bottom:calc(var(--safe-bottom) + 146px);width:56px;max-width:56px}#action{bottom:calc(var(--safe-bottom) + 122px)}
+ #minimap-card{bottom:calc(var(--safe-bottom) + 146px);width:70px;max-width:70px}#action{bottom:calc(var(--safe-bottom) + 122px)}
 }
