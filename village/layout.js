@@ -7,8 +7,15 @@ export const LABELS=['행정복지센터','학교','청년센터','웨딩홀','�
 export function toWorld(x,y){return {x:(x-MAP.width/2)*MAP.scale,z:(y-MAP.height/2)*MAP.scale}}
 export function toMap(x,z){return {x:x/MAP.scale+MAP.width/2,y:z/MAP.scale+MAP.height/2}}
 export function readLayout(storage){
- try{const data=JSON.parse(storage.getItem(LAYOUT_KEY));if(Array.isArray(data)&&data.length<=1500&&ROAD_BRANCHES.every((_,i)=>data.some(o=>o?.type==='bldg'&&o.stage===i))&&data.some(o=>o?.type==='goal')&&data.every(o=>o&&typeof o.type==='string'&&Number.isFinite(o.x)&&Number.isFinite(o.y)&&o.x>=0&&o.x<=MAP.width&&o.y>=0&&o.y<=MAP.height))return data.map(o=>({...o}));}catch{}
- return BAKED_LAYOUT.map(o=>({...o}));
+ try{const data=JSON.parse(storage.getItem(LAYOUT_KEY));if(Array.isArray(data)&&data.length<=1500&&ROAD_BRANCHES.every((_,i)=>data.some(o=>o?.type==='bldg'&&o.stage===i))&&data.some(o=>o?.type==='goal')&&data.every(o=>o&&typeof o.type==='string'&&Number.isFinite(o.x)&&Number.isFinite(o.y)&&o.x>=0&&o.x<=MAP.width&&o.y>=0&&o.y<=MAP.height))return defenseLayout(data);}catch{}
+ return defenseLayout(BAKED_LAYOUT);
 }
 export function traceSpine(c){const w=MAP.width,h=MAP.height;c.beginPath();c.moveTo(w/2,h-120);c.bezierCurveTo(w*.28,h*.82,w*.72,h*.64,w/2,h*.52);c.bezierCurveTo(w*.30,h*.40,w*.74,h*.30,w/2,h*.15)}
 export function spinePoints(){const w=MAP.width,h=MAP.height,segments=[[[w/2,h-120],[w*.28,h*.82],[w*.72,h*.64],[w/2,h*.52]],[[w/2,h*.52],[w*.30,h*.40],[w*.74,h*.30],[w/2,h*.15]]];return segments.flatMap(ps=>Array.from({length:101},(_,i)=>{const t=i/100,u=1-t;return {x:u*u*u*ps[0][0]+3*u*u*t*ps[1][0]+3*u*t*t*ps[2][0]+t*t*t*ps[3][0],y:u*u*u*ps[0][1]+3*u*u*t*ps[1][1]+3*u*t*t*ps[2][1]+t*t*t*ps[3][1]}}))}
+
+// Apply to both new games and previously saved map layouts without resetting progress.
+export function defenseLayout(source){
+ const bank={type:'bank',x:820,y:840.3355255126953};
+ const shop={type:'shop',x:588.8086395263672,y:840.3355255126953};
+ return source.filter(o=>o.type!=='bank'&&o.type!=='shop'&&!(o.type==='infosign'&&o.kind==='bank')&&!(o.type==='tree'&&Math.hypot(o.x-bank.x,o.y-bank.y)<70)).map(o=>o.type==='signpost'&&o.label==='은행'?{...o,dir:'→',label:'은행 · 동쪽 끝',desc:'동쪽 끝 행복은행을 지켜요. 옛 은행 자리에는 수호대 상점이 있어요.'}:{...o}).concat(shop,bank);
+}

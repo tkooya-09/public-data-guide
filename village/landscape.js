@@ -1,7 +1,7 @@
 import * as T from './three.module.js';
 import {roundedBoxGeometry,softRoofGeometry} from './soft-shapes.js?v=3';
-import {MAP,ROAD_BRANCHES,LABELS,readLayout,toWorld,toMap,traceSpine,spinePoints} from './layout.js?v=2';
-import {createMapLabels,drawBankGoal as paintBankGoal} from './map-labels.js?v=35';
+import {MAP,ROAD_BRANCHES,LABELS,readLayout,toWorld,toMap,traceSpine,spinePoints} from './layout.js?v=40';
+import {createMapLabels,drawBankGoal as paintBankGoal} from './map-labels.js?v=40';
 
 export function createLandscape(scene,storage){
  const layout=readLayout(storage),town=new T.Group();town.name='landscape';scene.add(town);
@@ -25,7 +25,7 @@ export function createLandscape(scene,storage){
  function flowers(x,y,color='#f5bc89'){const p=group(x,y);for(let i=0;i<9;i++){const a=i*2.4,r=.25+rand()*.8;orb(p,'#73945d',Math.cos(a)*r,.18,Math.sin(a)*r,.35,.25,.3);orb(p,i%3?color:'#fff5c5',Math.cos(a)*r,.4,Math.sin(a)*r,.14,.12,.13)}}
  function fence(o){const p=group(o.x,o.y);p.rotation.y=o.rot?Math.PI/2:0;for(let i=-2;i<=2;i++)box(p,'#fff5dd',i*.7,.65,0,.13,1.3,.15);for(let i=-2;i<=2;i++)orb(p,'#fff5dd',i*.7,1.3,0,.11,.12,.11);box(p,'#e9d8b4',0,.45,0,3.5,.12,.12);box(p,'#e9d8b4',0,1.05,0,3.5,.12,.12)}
  const missionObjects=ROAD_BRANCHES.map((s,i)=>({...layout.find(o=>o.type==='bldg'&&o.stage===i),key:s.key,label:LABELS[i],index:i}));
- const bigObjects=layout.filter(o=>['bldg','goal','gtx','tomb','bank','house','tower','lake'].includes(o.type));
+ const bigObjects=layout.filter(o=>['bldg','goal','gtx','tomb','shop','bank','house','tower','lake'].includes(o.type));
  const connections=bigObjects.filter(o=>o.type!=='lake').map(o=>{const y=o.y+34,x=o.x;const end=spine.reduce((a,b)=>Math.hypot(a.x-x,a.y-y)<Math.hypot(b.x-x,b.y-y)?a:b);return {x,y,end}});
  // The ground uses the exact two Bézier segments and branches of the 2D map.
  const groundCanvas=document.createElement('canvas');groundCanvas.width=1770;groundCanvas.height=2706;const g=groundCanvas.getContext('2d');g.scale(2,2);
@@ -66,7 +66,7 @@ export function createLandscape(scene,storage){
   lamp(o.x-w/MAP.scale/2-7,o.y+20);flowers(o.x+w/MAP.scale/2+9,o.y+20,i%2?'#e9a1bd':'#fff1a8');
  }
  missionObjects.forEach(civic);
- const descriptions={goal:'여행의 끝에 만나는 꿈의 아파트. 북쪽 마을의 가장 높은 집이에요.',gtx:'역 앞에서 잠깐 쉬어가요. 철길 너머로 새로운 여행을 상상해 보세요.',tomb:'십이지신 친구를 영입해 화성 행복은행을 지켜요.',bank:'초록색 문 앞으로 오세요. 모은 지원금으로 주식과 적금을 체험할 수 있어요.',tower:'서쪽 해안과 마을을 바라보는 전망대예요.'};
+ const descriptions={goal:'여행의 끝에 만나는 꿈의 아파트. 북쪽 마을의 가장 높은 집이에요.',gtx:'역 앞에서 잠깐 쉬어가요. 철길 너머로 새로운 여행을 상상해 보세요.',tomb:'융건릉의 산책길과 역사를 둘러보세요.',shop:'십이지신 친구와 회복·은행 수리 아이템을 구매해요.',bank:'초록색 문 앞으로 오세요. 모은 지원금으로 주식과 적금을 체험할 수 있어요.',tower:'서쪽 해안과 마을을 바라보는 전망대예요.'};
  let towerNumber=0;
  for(const o of layout){const p=group(o.x,o.y),v=toWorld(o.x,o.y);
   if(o.type==='goal'){
@@ -77,6 +77,11 @@ export function createLandscape(scene,storage){
    box(p,'#f1f4ef',2,1.3,-7.4,12,2.5,1.8);box(p,'#65aaad',2,.75,-6.46,12,.38,.08);for(let i=0;i<7;i++)box(p,'#628a9d',-3+i*1.6,1.65,-6.45,1.1,.8,.09);block(o.x,o.y-41,13,3,3);
   }else if(o.type==='tomb'){
    orb(p,'#7baf62',0,.5,-2,5,2.8,4);orb(p,'#8bb76e',5,.4,-4,3.8,2.2,3.2);for(const s of [-1,1]){box(p,'#a45342',s*3.4,2.3,4,.3,4.6,.3);box(p,'#874539',s*3.4,.2,4,.65,.4,.65)}box(p,'#a7503f',0,4.3,4,7.5,.35,.4);box(p,'#555b62',0,4.6,4,8,.35,1.3);label(p,'융건릉',0,3.7,4.25,3.5,'#854a3c');block(o.x,o.y-12,11,8,3);for(const s of [-1,1])mesh(p,tube,'#d7d3bd',s*2.7,.6,2,.4,1.2,.4);
+  }else if(o.type==='shop'){
+   p.name='guardian-shop';box(p,'#fff0ce',0,2.4,0,9,4.8,6.5);box(p,'#5b8b72',0,4.9,0,10,.6,7.5);
+   for(let i=0;i<7;i++)box(p,i%2?'#fff5de':'#eeac68',-3.6+i*1.2,3.25,4.0,1.2,.3,2);
+   box(p,'#497e6d',0,1.5,3.35,2,3,.15);for(const x of [-2.8,2.8])box(p,'#99cbd0',x,1.9,3.35,2,1.9,.15);
+   box(p,'#e3cf9c',0,.1,4.6,5,.2,2.8);label(p,'동물 · 아이템 상점',0,4.2,3.6,8,'#96652f');block(o.x,o.y,10,7,5.5);
   }else if(o.type==='bank'){
    p.name='bank-building';box(p,'#eee3d1',0,2.9,0,9,5.8,6.5);box(p,'#53777c',0,5.9,0,10,.6,7.5);
    for(const x of [-3.6,3.6]){mesh(p,tube,'#fff2d9',x,2.6,3.6,.3,5.2,.3);box(p,'#d4cbb7',x,.2,3.6,.9,.4,.9)}
@@ -106,7 +111,7 @@ export function createLandscape(scene,storage){
   else if(o.type==='signpost'){box(p,'#927957',0,1,0,.12,2,.12);label(p,String(o.label||'산책길').slice(0,24),0,1.9,.1,3.4,'#547b68')}
   else if(o.type==='house'){box(p,'#efe0c1',0,2,0,5,4,4);mesh(p,roof,'#d8977e',0,5,0,4.1,2.5,3.4);box(p,'#6c9ca5',-1.2,2,2.05,1,1.3,.1);box(p,'#92765b',.8,1.1,2.05,1,2.2,.1);block(o.x,o.y,5.5,4.5,6)}
   else if(o.type==='worker'&&o.kind==='farm'){for(let row=0;row<5;row++){box(p,'#947351',0,.06,-2+row*.8,4,.12,.45);for(let j=0;j<6;j++)orb(p,'#90b867',-1.7+j*.65,.27,-2+row*.8,.23,.22,.23)}}
-  if(['goal','gtx','tomb','bank','tower'].includes(o.type)){const names={goal:'꿈의 아파트',gtx:'GTX 동탄역',tomb:'융건릉 수호대 상점',bank:'화성 행복은행',tower:'해안 전망대 '+(o.type==='tower'?++towerNumber:'')};landmarks.push({key:o.type+'-'+landmarks.length,label:names[o.type],kind:o.type==='bank'?'bank':'landmark',x:v.x,z:v.z+(o.type==='tower'?3.5:o.type==='bank'?5.6:6.5),mapX:o.x,mapY:o.y,description:descriptions[o.type]})}
+  if(['goal','gtx','tomb','shop','bank','tower'].includes(o.type)){const names={goal:'꿈의 아파트',gtx:'GTX 동탄역',tomb:'융건릉',shop:'수호대 상점',bank:'화성 행복은행',tower:'해안 전망대 '+(o.type==='tower'?++towerNumber:'')};landmarks.push({key:o.type+'-'+landmarks.length,label:names[o.type],kind:o.type==='bank'?'bank':o.type==='shop'?'shop':'landmark',x:v.x,z:v.z+(o.type==='tower'?3.5:o.type==='bank'?5.6:6.5),mapX:o.x,mapY:o.y,description:descriptions[o.type]})}
  }
  // Additional planting follows the original roads and keeps all entrances clear.
  function reserved(x,y,pad=0){if(bigObjects.some(o=>Math.hypot(x-o.x,y-o.y)<(o.type==='lake'?(o.r||52)+25:60)+pad))return true;if(spine.some(s=>Math.hypot(x-s.x,y-s.y)<40+pad))return true;return false}

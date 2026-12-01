@@ -2,13 +2,13 @@
 const SHORT=['행정복지','학교','청년센터','웨딩홀','주거상담','노인복지','행복복지','자원순환','여울공원','제부도','호수공원'];
 export function createMapLabels(destinations){
  let cachedKey='',cached=[];
- const title=(d,large)=>large?(d.kind==='bank'?'은행 · 방어 목표':d.label):d.kind==='mission'?SHORT[d.index]:d.kind==='bank'?'은행':d.key.startsWith('gtx-')?'GTX역':d.key.startsWith('goal-')?'아파트':d.key.startsWith('tomb-')?'융건릉':d.label.replace('해안 ','');
+ const title=(d,large)=>large?(d.kind==='bank'?'은행 · 방어 목표':d.label):d.kind==='mission'?SHORT[d.index]:d.kind==='bank'?'은행':d.kind==='shop'?'상점':d.key.startsWith('gtx-')?'GTX역':d.key.startsWith('goal-')?'아파트':d.key.startsWith('tomb-')?'융건릉':d.label.replace('해안 ','');
  function layout(c,width,height,large,project,selected){
   const compact=width<175,key=[width,height,large,compact?selected?.key:''].join(':');
   if(key===cachedKey)return cached;
   const font=large?Math.max(10,Math.min(18,width/27,height/30)):14,row=font+(large?6:8),gap=large?2:3;
   c.font='700 '+font+'px "Malgun Gothic","Noto Sans CJK KR",sans-serif';
-  const visible=compact?destinations.filter(d=>d===selected||d.kind==='bank'||d.key.startsWith('tomb-')||d.key.startsWith('gtx-')):destinations;
+  const visible=compact?destinations.filter(d=>d===selected||d.kind==='bank'||d.kind==='shop'||d.key.startsWith('tomb-')||d.key.startsWith('gtx-')):destinations;
   const boxes=[];
   for(const left of [true,false]){
    const lane=visible.filter(d=>(d.mapX<480)===left).map(d=>{
