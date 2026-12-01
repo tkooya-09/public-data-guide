@@ -1,0 +1,14 @@
+dialog.hero-gear.weapon-picker{box-sizing:border-box;width:min(540px,calc(100vw - 20px));max-width:calc(100vw - 20px);max-height:calc(100dvh - 24px);margin:auto;padding:16px;border-radius:20px;overflow:auto;}
+.weapon-picker h2{font-size:20px;margin:0 68px 12px 0;}
+dialog.weapon-picker>button{position:absolute;top:12px;right:12px;width:auto;min-height:36px;margin:0;padding:6px 12px;font-size:12px;}
+.weapon-picker .weapon-hint{font-size:12px;line-height:1.5;margin:0 0 12px;}
+.hero-weapon-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;}
+dialog .hero-weapon-grid .hero-weapon-card{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;width:100%;aspect-ratio:1;margin:0;padding:7px 3px;border:1px solid #cdddc9;border-radius:12px;background:#f1f5e9;color:#285b50;box-shadow:none;overflow:hidden;}
+.hero-weapon-card .weapon-icon{font-size:26px;line-height:1.1;}
+.hero-weapon-card strong{font-size:13px;line-height:1.3;overflow-wrap:anywhere;}
+.hero-weapon-card small{font-size:10px;line-height:1.2;}
+.hero-weapon-card .weapon-status{font-size:10px;line-height:1.2;font-weight:700;}
+dialog .hero-weapon-grid .hero-weapon-card[aria-pressed=true]{background:#fff0ba;border:2px solid #dfa83d;color:#604818;}
+dialog .hero-weapon-grid .hero-weapon-card:disabled{background:#edf0e8;color:#738277;opacity:1;}
+.hero-weapon-card:focus-visible{outline:3px solid #328776;outline-offset:2px;}
+@media(max-width:380px){dialog.hero-gear.weapon-picker{padding:12px;}.hero-weapon-grid{gap:6px;}.hero-weapon-card .weapon-icon{font-size:22px;}.hero-weapon-card strong{font-size:11px;}.hero-weapon-card small,.hero-weapon-card .weapon-status{font-size:9px;}}

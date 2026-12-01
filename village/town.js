@@ -1,5 +1,5 @@
 import {createHiddenTreasures} from './hidden-treasures.js?v=57';
-import {createHeroGear} from './hero-gear.js?v=58';
+import {createHeroGear} from './hero-gear.js?v=60';
 import {createGuardianPanel} from './guardian-panel.js?v=48';
 import {DEFENSE_ITEMS,itemStats,itemPortraits} from './defense-items.js?v=57';
 import {POSITION_KEY,writeCheckpoint,restoreCheckpoint,createSavePanel} from './save-game.js?v=43';
