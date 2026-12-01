@@ -11,7 +11,7 @@ import * as T from './three.module.js';
 import {CHARACTERS,createCharacter,characterPortraits} from './characters.js?v=24';
 import {createLandscape} from './landscape.js?v=57';
 import {createMinimap} from './minimap.js?v=52';
-import {createMissionPanel} from './mission-panel.js?v=19';
+import {createMissionPanel} from './mission-panel.js?v=62';
 import {createWallet} from './wallet.js?v=26';
 import {createGameStorage} from './game-storage.js?v=43';
 import {createBankPanel} from './bank-panel.js?v=8';

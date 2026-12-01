@@ -1,4 +1,4 @@
-import {createMission,MISSION_INFO} from './games/missions.js?v=5';
+import {createMission,MISSION_INFO} from './games/missions.js?v=62';
 import {createWallet} from './wallet.js?v=19';
 
 export function createMissionPanel({storage,wallet=createWallet(storage),getProgress,onComplete,onOpen,onClose}){

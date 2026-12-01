@@ -327,16 +327,16 @@ function makeSchool(){
   const p={x:V[0].x,y:V[0].y,face:1};
   let next=1, offT=0;
   const items=[{i:3,em:'🎒',t:'책가방',got:false},{i:7,em:'💳',t:'돌봄카드',got:false}];
-  const HALF=Math.max(11,16-partyN*1.2);
+  const HALF=18, CHECKPOINT=HALF+6;
   function onRoad(x,y){ let m=1e9; for(let i=0;i<V.length;i++){const a=V[i],b=V[(i+1)%V.length]; m=Math.min(m,pSeg(x,y,a.x,a.y,b.x,b.y));} return m<=HALF; }
   return {done:false,
     update(dt,t){
-      const r=moveTD(p,dt,66); p.walk=r.mv;
-      if(!onRoad(p.x,p.y)){ offT+=dt; if(offT>0.18){ p.x=V[0].x;p.y=V[0].y;next=1;offT=0; setFlash('선을 밟았어요! 처음부터','#c0392b'); } }
+      const before={x:p.x,y:p.y};const r=moveTD(p,dt,66); p.walk=r.mv;
+      if(!onRoad(p.x,p.y)){ offT+=dt; if(offT>0.3){ const back=V[(next-1)%V.length];p.x=back.x;p.y=back.y;offT=0;setFlash('길 밖이에요! 마지막 지점에서 다시','#c0392b');return; } }
       else offT=0;
-      if(next<V.length && dist(p.x,p.y,V[next].x,V[next].y)<13){ next++; }
-      items.forEach(it=>{ if(!it.got && dist(p.x,p.y,V[it.i].x,V[it.i].y)<16){it.got=true; setFlash('획득: '+it.t,'#2b8a3e');} });
-      if(next>=V.length && items.every(it=>it.got)) this.done=true;
+      if(onRoad(p.x,p.y)&&next<=V.length){const target=V[next%V.length];if(pSeg(target.x,target.y,before.x,before.y,p.x,p.y)<=CHECKPOINT)next++;}
+      items.forEach(it=>{ if(!it.got && onRoad(p.x,p.y)&&pSeg(V[it.i].x,V[it.i].y,before.x,before.y,p.x,p.y)<=CHECKPOINT){it.got=true; setFlash('획득: '+it.t,'#2b8a3e');} });
+      if(next>V.length && items.every(it=>it.got)) this.done=true;
     },
     draw(t){
       fieldBg('#e9ddc0','#d8c79c');
@@ -346,14 +346,14 @@ function makeSchool(){
       ctx.strokeStyle='#caa15a'; ctx.lineWidth=HALF*2+4; ctx.stroke();
       ctx.strokeStyle='#f0d89a'; ctx.lineWidth=HALF*2-2; ctx.stroke();
       // 다음 목표점 표시
-      if(next<V.length){ctx.fillStyle='rgba(43,138,62,.5)';ctx.beginPath();ctx.arc(V[next].x,V[next].y,7,0,7);ctx.fill();}
+      if(next<=V.length){const goal=V[next%V.length];ctx.fillStyle='rgba(43,138,62,.7)';ctx.beginPath();ctx.arc(goal.x,goal.y,8,0,7);ctx.fill();}
       // 시작/끝
       icon('🚩',V[0].x,V[0].y-14,16);
       items.forEach(it=>{ if(!it.got) icon(it.em,V[it.i].x,V[it.i].y,18); });
       drawParty(p.x,p.y,t); drawHero(p.x,p.y,40,p.face,p.walk,t);
       const c=items.filter(it=>it.got).length;
-      topBar('2단계 · 학교  (달고나 별 따라가기)','별 길을 벗어나지 말고 한 바퀴! 아이템 수집','수집 '+c+'/2');
-      bottomHint('별 선을 따라 한 바퀴! 선 밟으면 처음부터 · [Esc] 마을');
+      topBar('2단계 · 학교  (달고나 별 따라가기)','초록 점을 따라 출발 깃발까지 돌아오세요','길 '+Math.min(10,next-1)+'/10 · '+c+'/2');
+      bottomHint('초록 점 순서대로! 길 밖이면 마지막 지점부터');
     }};
 }
 
