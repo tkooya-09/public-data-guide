@@ -206,6 +206,10 @@ defense=createDefense({scene,world,wallet,storage,camera,notify:bubble,onDeploy:
 // Full combat statistics are available in Menu instead of covering the world.
 const defenseHud=$('defense-hud');$('game-toolbar').append(defenseHud.querySelector('.defense-details'),defenseHud.querySelector('button'));
 heroGear=createHeroGear({defense,position:()=>avatar.position,facing:()=>angle,notify:bubble,onChange:refreshGuardList});
+$('touch-attack').onclick=()=>{if(!started||modalOpen())return;if(!defense.attackHero(avatar.position))bubble('도둑 가까이에서 공격해주세요','무기마다 사거리가 달라요. 연속 공격은 잠시 기다려주세요.');else{const b=$('touch-attack');b.classList.add('firing');setTimeout(()=>b.classList.remove('firing'),180)}};
+$('touch-bag').onclick=()=>{if(!started||modalOpen())return;clearInput();viewControls.release();heroGear.bag()};
+$('touch-weapon').onclick=()=>{if(!started||modalOpen())return;clearInput();viewControls.release();heroGear.weapons()};
+$('touch-item').onclick=()=>{if(!started||modalOpen())return;heroGear.use()};
 $('bagbtn').onclick=()=>{mobile?.closeMenu();clearInput();heroGear.bag()};$('weaponbtn').onclick=()=>{mobile?.closeMenu();clearInput();heroGear.weapons()};$('useitembtn').onclick=()=>{mobile?.closeMenu();heroGear.use()};
 guardianPanel=createGuardianPanel({defense,onChange:refreshGuardList,onPlace:uid=>{selectedItem=null;rosterMode='guards';defense.selectGuard(uid);$('mapbtn').onclick();$('atlas-map-tab').onclick()},onItem:()=>{$('mapbtn').onclick();$('atlas-map-tab').onclick();$('roster-items').onclick()}});
 const guardRay=new T.Raycaster();let guardTap=null;
@@ -253,6 +257,7 @@ function frame(now){const dt=Math.min(.055,(now-then)/1000);then=now;
  bandits.tick(dt,pos,started&&!modalOpen()&&!document.hidden,reduced);
  $('region').textContent=world.region(pos.x,pos.z);$('compass-needle').style.transform='rotate('+(-yaw)+'rad)';
 
+ $('touch-actions').hidden=!started||modalOpen()||defense.state.hp<=0;
  renderer.render(scene,camera);requestAnimationFrame(frame)}
 mobile=createMobileUI({onMap:()=>$('mapbtn').onclick(),onMenuOpen:()=>{clearInput();viewControls.release()}});
 frame(performance.now());heroesReady.finally(()=>{$('loading').hidden=true});
