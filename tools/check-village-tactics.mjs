@@ -47,15 +47,15 @@ const bank=world.landmarks.find(d=>d.kind==='bank');
 const tigerDefense=make({guardians:[{uid:'tiger',id:2,hp:150,weaponLevel:2,x:0,z:0}]});
 tigerDefense.selectGuard('tiger');
 assert(tigerDefense.placeGuard({x:bank.x,z:bank.z}));
-const tiger=tigerDefense.guards[0];assert.equal(tiger.weaponLevel,2);assert.equal(tiger.radius,4);
+const tiger=tigerDefense.guards[0];assert.equal(tiger.weaponLevel,2);assert.equal(tiger.radius,18);
 assert(Math.hypot(tiger.mesh.position.x-bank.x,tiger.mesh.position.z-bank.z)<.01);
 const bankBuilding=world.layout.find(o=>o.type==='bank');
 const center={x:(bankBuilding.x-885/2)*.18,z:(bankBuilding.y-1353/2)*.18};
 assert(tigerDefense.placeGuard(center));assert(world.allowed(tiger.mesh.position.x,tiger.mesh.position.z));
 assert(!tigerDefense.placeGuard({x:-60,z:0}));
-for(let i=0;i<1200;i++){tigerDefense.tick(.05,true);assert(world.allowed(tiger.mesh.position.x,tiger.mesh.position.z));assert(Math.hypot(tiger.mesh.position.x-bank.x,tiger.mesh.position.z-bank.z)<=4.001)}
-const savedTiger=JSON.parse(store.get('hwaseong:defense:v1')).guardians.find(g=>g.uid==='tiger');assert.equal(savedTiger.radius,4);assert.equal(savedTiger.weaponLevel,2);
-console.log('PASS: tiger at bank entrance, building click snaps safely, water rejected, tight patrol and upgrade retained.');
+for(let i=0;i<1200;i++){tigerDefense.tick(.05,true);assert(world.allowed(tiger.mesh.position.x,tiger.mesh.position.z));assert(Math.hypot(tiger.mesh.position.x-bank.x,tiger.mesh.position.z-bank.z)<=18.001)}
+const savedTiger=JSON.parse(store.get('hwaseong:defense:v1')).guardians.find(g=>g.uid==='tiger');assert.equal(savedTiger.radius,18);assert.equal(savedTiger.weaponLevel,2);
+console.log('PASS: tiger at bank entrance, building click snaps safely, water rejected, bank perimeter patrol and upgrade retained.');
 
 // Minute-based ships, increasing crew and persisted mid-unload progress.
 for(let wave=1;wave<=5;wave++){
