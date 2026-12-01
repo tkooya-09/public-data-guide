@@ -7,10 +7,10 @@ import {DEFENSE_ITEMS,itemStats,itemPortraits} from './defense-items.js?v=61';
 import {POSITION_KEY,writeCheckpoint,restoreCheckpoint,createSavePanel} from './save-game.js?v=43';
 import {bindGuardDrag} from './guard-drag.js?v=42';
 import {bindRunControl} from './run-control.js?v=36';
-import {createDefense} from './defense.js?v=73';
+import {createDefense} from './defense.js?v=74';
 import {createBandits} from './bandits.js?v=72';
 import * as T from './three.module.js';
-import {CHARACTERS,createCharacter,characterPortraits} from './characters.js?v=24';
+import {CHARACTERS,createCharacter,characterPortraits} from './characters.js?v=74';
 import {createLandscape} from './landscape.js?v=57';
 import {createMinimap} from './minimap.js?v=52';
 import {createMissionPanel} from './mission-panel.js?v=62';
@@ -64,7 +64,8 @@ let progress=[];try{const saved=JSON.parse(storage.getItem('bigdata:welfare-ques
 function updateProgress(){const completed=places.reduce((n,_,i)=>n+Number(!!progress[i]),0),label='복지 미션 '+completed+' / 11 완료';$('progressbar').style.width=(completed/11*100)+'%';$('progress-label').textContent=label;$('mobile-progress').textContent=completed+' / 11';$('mobile-progress').setAttribute('aria-label',label);progressNodes.forEach((node,i)=>node.textContent=progress[i]?'✓ 미션 완료':'복지 미션 · 목적지 선택')}
 updateProgress();
 const keys=new Set();const stick={x:0,y:0};
-function clearInput(){keys.clear();stick.x=stick.y=0;$('nub').style.transform='';game?.release()}
+let attackHeld=false,attackPointer=null,heroFireUntil=0;
+function clearInput(){attackHeld=false;attackPointer=null;keys.clear();stick.x=stick.y=0;$('nub').style.transform='';game?.release()}
 function modalOpen(){return !!enemyGuide?.isOpen||!!heroGear?.isOpen||!!guardianPanel?.isOpen||!!savePanel?.isOpen||!!defense?.isOpen()||!!mobile?.isMenuOpen()||!$('character-menu').hidden||!$('help').hidden||!$('mapmenu').hidden||!$('landmark-menu').hidden||!$('mission-menu').hidden||!$('bank-menu').hidden}
 function enter(){if(!started||modalOpen()||!near)return;if(near.kind==='mission')game.open(near.key,portraits.front[CHARACTERS.indexOf(activeCharacter)]);else if(near.kind==='bank')bank.open();else if(near.kind==='shop'){clearInput();defense.shop()}else{$('landmark-title').textContent=near.label;$('landmark-description').textContent=near.description;$('landmark-menu').hidden=false;clearInput();$('landmark-close').focus()}}
 let lastNotice='',lastNoticeAt=-Infinity;
@@ -140,16 +141,16 @@ addEventListener('keydown',e=>{
  if(modalOpen()){
   if(e.key==='Tab'){const modal=!$('help').hidden?$('help'):$('mapmenu'),els=[...modal.querySelectorAll('button,a,select')].filter(el=>el.getClientRects?el.getClientRects().length>0:!el.hidden);if(e.shiftKey&&document.activeElement===els[0]){e.preventDefault();els.at(-1)?.focus()}else if(!e.shiftKey&&document.activeElement===els.at(-1)){e.preventDefault();els[0]?.focus()}}return
  }
- if(['BUTTON','A'].includes(document.activeElement?.tagName)&&[' ','Enter'].includes(e.key))return;
- const k=e.key.toLowerCase();if(started&&['r','w','b',' '].includes(k)){e.preventDefault();if(!e.repeat){clearInput();viewControls.release();if(k==='r')heroGear.use();else if(k==='w')heroGear.weapons();else if(k==='b')heroGear.bag();else if(!defense.attackHero(avatar.position,body.rotation.y))bubble('공격할 도둑이 가까이 없거나 준비 중이에요','W로 무기를 선택할 수 있어요.')}return}if(['arrowup','arrowdown','arrowleft','arrowright','a','s','d','e','shift'].includes(k)){e.preventDefault();keys.add(k);if(k==='e'&&!e.repeat){if(!defense.loot.collect(avatar.position))enter()}}
+ if(['BUTTON','A'].includes(document.activeElement?.tagName)&&[' ','Enter'].includes(e.key)&&e.key!==' ')return;
+ const k=e.key.toLowerCase();if(started&&['r','w','b',' '].includes(k)){e.preventDefault();if(k===' '){attackHeld=true;if(!e.repeat)fireHero();return}if(!e.repeat){clearInput();viewControls.release();if(k==='r')heroGear.use();else if(k==='w')heroGear.weapons();else if(k==='b')heroGear.bag();else if(!defense.attackHero(avatar.position,body.rotation.y))bubble('공격할 도둑이 가까이 없거나 준비 중이에요','W로 무기를 선택할 수 있어요.')}return}if(['arrowup','arrowdown','arrowleft','arrowright','a','s','d','e','shift'].includes(k)){e.preventDefault();keys.add(k);if(k==='e'&&!e.repeat){if(!defense.loot.collect(avatar.position))enter()}}
 });
-addEventListener('keyup',e=>{keys.delete(e.key.toLowerCase());game?.keyUp(e)});
+addEventListener('keyup',e=>{keys.delete(e.key.toLowerCase());if(e.key===' ')attackHeld=false;game?.keyUp(e)});
 addEventListener('blur',()=>{clearInput();viewControls?.release();mobile?.closeMenu()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){clearInput();viewControls?.release();mobile?.closeMenu()}});
 viewControls=createViewControls({canvas:$('world'),isBlocked:modalOpen,onRotate:(dx,dy)=>{yaw-=dx*.007;pitch=T.MathUtils.clamp(pitch+dy*.004,.13,.99)},getDistance:()=>distance,setDistance:value=>distance=value});
 const pad=$('pad');let finger=null;
 function moveStick(e){const b=pad.getBoundingClientRect(),x=(e.clientX-b.left-b.width/2)/34,y=(e.clientY-b.top-b.height/2)/34,r=Math.max(1,Math.hypot(x,y));stick.x=x/r;stick.y=y/r;$('nub').style.transform='translate('+stick.x*29+'px,'+stick.y*29+'px)'}
-pad.onpointerdown=e=>{if(finger!==null||modalOpen())return;finger=e.pointerId;pad.setPointerCapture(finger);moveStick(e)};pad.onpointermove=e=>{if(e.pointerId===finger)moveStick(e)};pad.onlostpointercapture=()=>{finger=null;clearInput()};
+pad.onpointerdown=e=>{if(finger!==null||modalOpen())return;finger=e.pointerId;pad.setPointerCapture(finger);moveStick(e)};pad.onpointermove=e=>{if(e.pointerId===finger)moveStick(e)};pad.onlostpointercapture=()=>{finger=null;stick.x=stick.y=0;$('nub').style.transform=''};
 const allowed=world.allowed;
 const mini=createMinimap({card:$('minimap-card'),canvas:$('minimap'),smaller:$('minimap-smaller'),larger:$('minimap-larger'),storage});
 function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();mini.resize();if(game?.isOpen())renderer.render(scene,camera)}addEventListener('resize',resize);resize();
@@ -214,7 +215,13 @@ enemyGuide=createEnemyGuide({defense,bandits,onOpen:()=>{mobile?.closeMenu();cle
 // Full combat statistics are available in Menu instead of covering the world.
 const defenseHud=$('defense-hud');$('game-toolbar').append(defenseHud.querySelector('.defense-details'),defenseHud.querySelector('button'));
 heroGear=createHeroGear({defense,position:()=>avatar.position,facing:()=>angle,notify:bubble,onChange:refreshGuardList});
-$('touch-attack').onclick=()=>{if(!started||modalOpen())return;if(!defense.attackHero(avatar.position,body.rotation.y))bubble('무기 사거리 안으로 다가가세요','공격 준비 중이면 잠시 뒤 다시 눌러주세요.');else{const b=$('touch-attack');b.classList.add('firing');setTimeout(()=>b.classList.remove('firing'),180)}};
+function fireHero(){if(!started||modalOpen()||defense.state.hp<=0)return false;const fired=defense.attackHero(avatar.position,body.rotation.y);if(fired){heroFireUntil=performance.now()+220;waveUntil=0}return fired}
+const attackButton=$('touch-attack');attackButton.style.touchAction='none';attackButton.setAttribute('aria-label','공격 · 누르고 있으면 연속 발사');
+attackButton.onpointerdown=e=>{if(e.button>0||attackPointer!==null||!started||modalOpen())return;e.preventDefault();attackPointer=e.pointerId;attackButton.setPointerCapture(e.pointerId);attackHeld=true;fireHero()};
+function releaseAttack(e){if(e.pointerId!==attackPointer)return;attackPointer=null;attackHeld=false}
+attackButton.onpointerup=releaseAttack;attackButton.onpointercancel=releaseAttack;attackButton.onlostpointercapture=releaseAttack;
+attackButton.onclick=e=>{if(e.detail===0)fireHero()};
+
 const treasures=createHiddenTreasures({scene,world,state:defense.state,wallet,equipment:defense.equipment,save:()=>defense.save(),notify:bubble});
 $('touch-open').onclick=()=>{if(!started||modalOpen())return;if(defense.loot.collect(avatar.position)){refreshGuardList();return;}if(near){clearInput();enter();return}const p=avatar.position,item=defense.equipment.items.filter(i=>i.placed&&Math.hypot(i.x-p.x,i.z-p.z)<=4).sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z))[0];if(!item){if(treasures.collect(p)){refreshGuardList();return}bubble('주변을 더 찾아보세요','나무와 덤불 가까이에서 열기·줍기를 누르면 숨은 상자를 찾을 수 있어요.');return}if(defense.equipment.pack(item.uid)){refreshGuardList();bubble(DEFENSE_ITEMS[item.id].name+' 줍기 완료','가방에 보관했어요.')}else bubble('지금은 주울 수 없어요','가방 공간을 확보하고 주변 도둑을 먼저 물리쳐주세요.')};
 $('touch-bag').onclick=()=>{if(!started||modalOpen())return;clearInput();viewControls.release();heroGear.bag()};
@@ -250,7 +257,9 @@ function frame(now){const dt=Math.min(.055,(now-then)/1000);then=now;
  if(dx||dz){angle=Math.atan2(dx,dz);phase+=dt*speed*1.7}
  if(now<waveUntil)angle=yaw;
  body.rotation.y+=Math.atan2(Math.sin(angle-body.rotation.y),Math.cos(angle-body.rotation.y))*Math.min(1,dt*12);
- koriyo.animate(reduced?0:now/1000,!!(dx||dz),phase,now<waveUntil);
+ if(attackHeld)fireHero();
+ attackButton.classList.toggle('firing',now<heroFireUntil);
+ koriyo.animate(reduced?0:now/1000,!!(dx||dz),phase,now<waveUntil,now<heroFireUntil);
  if(now>bubbleUntil)$('bubble').classList.add('dismissed');
  const sy=Math.sin(yaw),cy=Math.cos(yaw);let range=distance*Math.cos(pitch);
  // Pull the camera forward when a facade would obscure the explorer.

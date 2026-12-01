@@ -27,7 +27,7 @@ export function createSculptRig(scene){
  }};
 }
 export async function upgradeSculptHero(key,model){
- try{const template=await loadSculpt(key),visual=template.clone(true),rig=createSculptRig(visual);model.body.clear();model.body.position.y=0;model.body.rotation.z=0;model.body.add(visual);model.animate=(t,moving,phase,waving)=>rig.animate(t,moving,phase,waving);model.source='Blender sculpt';model.rig=rig;return true}
+ try{const template=await loadSculpt(key),visual=template.clone(true),rig=createSculptRig(visual);model.body.clear();model.body.position.y=0;model.body.rotation.z=0;model.body.add(visual);model.animate=(t,moving,phase,waving,attacking)=>rig.animate(t,moving,phase,waving,attacking);model.source='Blender sculpt';model.rig=rig;return true}
  catch(error){if(typeof window!=='undefined')console.warn('Using lightweight character:',key,error.message);return false}
 }
 export function attachSculpt(group,key){

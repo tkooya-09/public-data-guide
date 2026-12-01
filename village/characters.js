@@ -1,7 +1,7 @@
 import * as T from './three.module.js';
 
 
-import {upgradeSculptHero} from './sculpt-models.js?v=24';
+import {upgradeSculptHero} from './sculpt-models.js?v=74';
 import {createHero} from './hero-friends.js?v=14';
 export const CHARACTERS=[
  {id:'koriyo',name:'코리요',description:'노란 별 머리의 다정한 탐험대장',color:'#ffd24d'},
