@@ -1,9 +1,9 @@
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 export function chooseDefenseTarget(guard,enemies,bank,range){
  const p=guard.mesh.position;
- return enemies.filter(e=>e.hp>0&&!e.landing&&distance(e,p)<range+5&&distance(e,guard.anchor)<=guard.radius+range).sort((a,b)=>{
+ return enemies.filter(e=>e.hp>0&&!e.landing&&distance(e,p)<range+10&&distance(e,guard.anchor)<=guard.radius+range).sort((a,b)=>{
   // Protect the objective first, then finish wounded intruders nearby.
-  const score=e=>(distance(e,bank)<12?-40:0)+distance(e,bank)*.25+distance(e,p)+e.hp/e.maxHp*4;
+  const score=e=>(distance(e,p)<=range?-45:0)+(distance(e,bank)<12?-40:0)+distance(e,bank)*.25+distance(e,p)+e.hp/e.maxHp*4;
   return score(a)-score(b);
  })[0];
 }

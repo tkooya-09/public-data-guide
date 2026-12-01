@@ -1,3 +1,4 @@
+export const GUARD_SPEED=[3.8,3.2,4.6,4.8,3.5,3.2,5.6,3.2,4.4,3.8,4.4,3.3];
 export const WEAPONS=[
  {text:'치즈 탄환 · 주변 1명 추가 타격',color:'#ffd66b',radius:3,extra:1,splash:.45},
  {text:'머리 박치기 · 충격파',color:'#edb16e',radius:3,extra:3,splash:.5,stun:.45},
