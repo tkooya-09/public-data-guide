@@ -1,4 +1,4 @@
-import {createEnemyGuide} from './enemy-guide.js?v=68';
+import {createEnemyGuide} from './enemy-guide.js?v=69';
 import {createHiddenTreasures} from './hidden-treasures.js?v=61';
 import {createHeroGear} from './hero-gear.js?v=63';
 import {createGuardianPanel} from './guardian-panel.js?v=48';
@@ -6,8 +6,8 @@ import {DEFENSE_ITEMS,itemStats,itemPortraits} from './defense-items.js?v=61';
 import {POSITION_KEY,writeCheckpoint,restoreCheckpoint,createSavePanel} from './save-game.js?v=43';
 import {bindGuardDrag} from './guard-drag.js?v=42';
 import {bindRunControl} from './run-control.js?v=36';
-import {createDefense} from './defense.js?v=68';
-import {createBandits} from './bandits.js?v=68';
+import {createDefense} from './defense.js?v=69';
+import {createBandits} from './bandits.js?v=69';
 import * as T from './three.module.js';
 import {CHARACTERS,createCharacter,characterPortraits} from './characters.js?v=24';
 import {createLandscape} from './landscape.js?v=57';
@@ -224,7 +224,7 @@ const guardRay=new T.Raycaster();let guardTap=null;
 $('world').addEventListener('pointerdown',e=>{if(e.button>0||modalOpen())return;guardTap={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false}});
 $('world').addEventListener('pointermove',e=>{if(guardTap&&Math.hypot(e.clientX-guardTap.x,e.clientY-guardTap.y)>6)guardTap.moved=true});
 $('world').addEventListener('pointercancel',()=>{guardTap=null});
-$('world').addEventListener('pointerup',e=>{const tap=guardTap;guardTap=null;if(!tap||tap.id!==e.pointerId||tap.moved||modalOpen()||!started)return;const b=$('world').getBoundingClientRect();guardRay.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1),camera);const units=[...defense.guards,...[...defense.enemies,...bandits.actors].filter(e=>e.hp>0&&!e.landing)];const hit=guardRay.intersectObjects(units.map(g=>g.mesh),true)[0];if(!hit){defense.selectEnemy(null);return}const enemy=[...defense.enemies,...bandits.actors].find(g=>{let o=hit.object;while(o){if(o===g.mesh)return true;o=o.parent}return false});if(enemy){defense.selectEnemy(enemy);bubble(enemy.uid?.startsWith('wild')?enemy.name+' · Lv.'+enemy.level:'💕 공격 대상 선택',enemy.uid?.startsWith('wild')?({aggressive:'선제공격형',ambush:'근접 매복형',retaliate:'공격받으면 반격'}[enemy.temper])+' · 하트 '+enemy.heartHits+'발 · 처치 후 보상 줍기':'공격·던지기로 선택한 무기를 사용해요. 기본 하트는 20m · 3발!');return}defense.selectEnemy(null);const g=defense.guards.find(g=>{let o=hit.object;while(o){if(o===g.mesh)return true;o=o.parent}return false});if(g){clearInput();viewControls.release();guardianPanel.open(g.uid)}});
+$('world').addEventListener('pointerup',e=>{const tap=guardTap;guardTap=null;if(!tap||tap.id!==e.pointerId||tap.moved||modalOpen()||!started)return;const b=$('world').getBoundingClientRect();guardRay.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1),camera);const units=[...defense.guards,...[...defense.enemies,...bandits.actors].filter(e=>e.hp>0&&!e.landing)];const hit=guardRay.intersectObjects(units.map(g=>g.mesh),true)[0];if(!hit){defense.selectEnemy(null);return}const enemy=[...defense.enemies,...bandits.actors].find(g=>{let o=hit.object;while(o){if(o===g.mesh)return true;o=o.parent}return false});if(enemy){defense.selectEnemy(enemy);bubble(enemy.uid?.startsWith('wild')?(enemy.boss?(enemy.rank==='final'?'👑 최종보스 ':enemy.rank==='mini'?'◆ 중간보스 ':'◆ 보스 '):'')+enemy.name+' · Lv.'+enemy.level:'💕 공격 대상 선택',enemy.uid?.startsWith('wild')?({aggressive:'선제공격형',ambush:'근접 매복형',retaliate:'공격받으면 반격'}[enemy.temper])+' · 하트 '+enemy.heartHits+'발 · 처치 후 보상 줍기':'공격·던지기로 선택한 무기를 사용해요. 기본 하트는 20m · 3발!');return}defense.selectEnemy(null);const g=defense.guards.find(g=>{let o=hit.object;while(o){if(o===g.mesh)return true;o=o.parent}return false});if(g){clearInput();viewControls.release();guardianPanel.open(g.uid)}});
 $('quick-map').onclick=()=>$('mapbtn').onclick();$('quick-save').onclick=()=>$('savebtn').onclick();
 function savePosition(){if(!started)return;storage.setItem(POSITION_KEY,JSON.stringify({x:avatar.position.x,z:avatar.position.z,yaw,savedAt:Date.now()}))}
 function saveNow(){if(!started)throw Error('Start game first');wallet.setMoney(wallet.money);if(Number((storage.getItem('bigdata:welfare-extra:v3b1')||'').split('|')[0])!==wallet.money)throw Error('Wallet save failed');if(!defense.save())throw Error('Defense save failed');savePosition();storage.setItem('hwaseong:village:character',activeCharacter.id);return writeCheckpoint(storage,{money:wallet.money,guards:defense.roster().length,hero:activeCharacter.name})}
