@@ -1,4 +1,4 @@
-#touch-actions{display:contents}#touch-actions>button:not(#runbtn){display:none}
+#touch-actions{display:contents}#touch-actions>button{display:none}#touch-actions>#runbtn{display:block}
 @media(max-width:700px),(max-width:1024px) and (pointer:coarse),(max-width:950px) and (max-height:550px){
  #touch-actions{position:fixed;z-index:4;right:max(12px,env(safe-area-inset-right));bottom:calc(var(--safe-bottom) + 12px);width:clamp(168px,50vw,192px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;touch-action:manipulation}
  #touch-actions[hidden],body.welcome #touch-actions,body.menu-open #touch-actions{display:none}
