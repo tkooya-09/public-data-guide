@@ -96,7 +96,9 @@ $('character-start').onclick=()=>{
  closeCharacters();bubble(activeCharacter.name+'와 함께 출발!','마을을 걸으며 화성의 이야기를 찾아봐요.');
 };
 let remembered=null;try{remembered=storage.getItem('hwaseong:village:character')}catch{}
-if(previous){chooseCharacter(CHARACTERS.some(c=>c.id===remembered)?remembered:'koriyo');$('character-start').onclick()}else $('walk-start').focus();
+const requestedHero=new URLSearchParams(location.search).get('hero');
+const landingHero=CHARACTERS.find(c=>c.id===requestedHero);
+if(previous||landingHero){chooseCharacter(landingHero?.id||(CHARACTERS.some(c=>c.id===remembered)?remembered:'koriyo'));$('character-start').onclick()}else $('walk-start').focus();
 game=createMissionPanel({storage,wallet,getProgress:()=>progress,onComplete:(next,mission)=>{progress=next;updateProgress();defense?.reward(mission)},onOpen:()=>{clearInput();viewControls?.release();mobile?.closeMenu()},onClose:(mission,completed)=>{clearInput();$('action').focus();bubble(completed?'미션을 완료했어요!':'산책을 이어가요',completed?'지원금과 십이지신 친구를 받았어요. 친구는 은행을 지켜요.':'같은 자리에서 다음 이야기를 찾아보세요.')}});
 bank=createBankPanel({wallet,onOpen:()=>{clearInput();viewControls?.release();mobile?.openBank()},onClose:()=>{clearInput();$('action').focus();bubble('은행에서 나왔어요','모은 지원금 '+wallet.money.toLocaleString('ko-KR')+'만원 · 산책을 이어가요.')}});
 
