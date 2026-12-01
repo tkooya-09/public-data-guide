@@ -8,5 +8,6 @@ export function createHeroHealth({state,onChange=()=>{},onHit=()=>{},onFaint=()=
  if(threat){data.quiet=0;if(hurt(Math.min(35,8+(threat.level||1)*2)*(night?2:1),'해적·버스 악당')&&threat.mesh)threat.mesh.userData.attackMotion=.3}
  else if(data.quiet>=8&&data.hp<max){data.hp=Math.min(max,data.hp+dt*3);update()}
  }
- update();return {hurt,tick,get hp(){return data.hp},get shield(){return data.shield},max};
+ function heal(amount){if(!Number.isFinite(amount)||amount<=0||data.hp>=max)return false;data.hp=Math.min(max,data.hp+amount);update();save();return true}
+ update();return {hurt,tick,heal,get hp(){return data.hp},get shield(){return data.shield},max};
 }
