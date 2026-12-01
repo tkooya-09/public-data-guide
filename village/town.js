@@ -5,8 +5,8 @@ import {DEFENSE_ITEMS,itemStats,itemPortraits} from './defense-items.js?v=61';
 import {POSITION_KEY,writeCheckpoint,restoreCheckpoint,createSavePanel} from './save-game.js?v=43';
 import {bindGuardDrag} from './guard-drag.js?v=42';
 import {bindRunControl} from './run-control.js?v=36';
-import {createDefense} from './defense.js?v=63';
-import {createBandits} from './bandits.js?v=24';
+import {createDefense} from './defense.js?v=64';
+import {createBandits} from './bandits.js?v=64';
 import * as T from './three.module.js';
 import {CHARACTERS,createCharacter,characterPortraits} from './characters.js?v=24';
 import {createLandscape} from './landscape.js?v=57';
@@ -203,8 +203,10 @@ bindGuardDrag({root:$('mapmenu'),canvas:fullCanvas,
 for(const kind of ['shop','bank'])$('find-'+kind).onclick=()=>{const d=world.landmarks.find(d=>d.kind===kind);if(d){defense.selectGuard(null);placeButtons.get(d.key)?.onclick()}};
 const doorMarker=new T.Mesh(new T.RingGeometry(.8,1,40),new T.MeshBasicMaterial({color:'#ffe59b',side:T.DoubleSide,transparent:true,opacity:.8}));doorMarker.rotation.x=-Math.PI/2;doorMarker.position.y=.13;scene.add(doorMarker);
 
-const bandits=createBandits(scene,world,wallet,({name,loss,balance})=>bubble(loss?name+'에게 '+loss.toLocaleString('ko-KR')+'만원을 빼앗겼어요!':name+'가 빈 주머니를 보고 돌아갔어요', '보유 '+balance.toLocaleString('ko-KR')+'만원 · 8초 동안 보호돼요. 달리기로 피해보세요!'));
+
 defense=createDefense({scene,world,wallet,storage,camera,notify:bubble,onDeploy:uid=>{if(uid.startsWith('i'))chooseItem(uid);else{selectedItem=null;rosterMode='guards';defense.selectGuard(uid)};$('mapbtn').onclick();$('guard-placement-hint').textContent='새 친구 사진을 지도 위 원하는 초록색 자리로 끌어 놓으세요.';},onLocate:shore=>{selected=shore;bubble('제부도 침입 위치를 표시했어요','금색 목적지로 이동하면 해적선과 상륙 지점을 볼 수 있어요.')},onNight:night=>{sun.intensity=night?.45:2.15;ambient.intensity=night?.65:2;scene.background.set(night?'#253552':'#c5e7ee');scene.fog.color.set(night?'#253552':'#d3e5d9')}});
+const bandits=createBandits(scene,world,wallet,({name,loss,balance})=>bubble(loss?name+'에게 '+loss.toLocaleString('ko-KR')+'만원을 빼앗겼어요!':name+'가 빈 주머니를 보고 돌아갔어요', '보유 '+balance.toLocaleString('ko-KR')+'만원 · 8초 동안 보호돼요. 달리기로 피해보세요!'),{state:defense.state,onDefeat:e=>defense.loot.spawn(e),save:()=>defense.save()});
+defense.setWildTargets(bandits.actors);
 // Full combat statistics are available in Menu instead of covering the world.
 const defenseHud=$('defense-hud');$('game-toolbar').append(defenseHud.querySelector('.defense-details'),defenseHud.querySelector('button'));
 heroGear=createHeroGear({defense,position:()=>avatar.position,facing:()=>angle,notify:bubble,onChange:refreshGuardList});
@@ -220,7 +222,7 @@ const guardRay=new T.Raycaster();let guardTap=null;
 $('world').addEventListener('pointerdown',e=>{if(e.button>0||modalOpen())return;guardTap={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false}});
 $('world').addEventListener('pointermove',e=>{if(guardTap&&Math.hypot(e.clientX-guardTap.x,e.clientY-guardTap.y)>6)guardTap.moved=true});
 $('world').addEventListener('pointercancel',()=>{guardTap=null});
-$('world').addEventListener('pointerup',e=>{const tap=guardTap;guardTap=null;if(!tap||tap.id!==e.pointerId||tap.moved||modalOpen()||!started)return;const b=$('world').getBoundingClientRect();guardRay.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1),camera);const units=[...defense.guards,...defense.enemies.filter(e=>e.hp>0&&!e.landing)];const hit=guardRay.intersectObjects(units.map(g=>g.mesh),true)[0];if(!hit){defense.selectEnemy(null);return}const enemy=defense.enemies.find(g=>{let o=hit.object;while(o){if(o===g.mesh)return true;o=o.parent}return false});if(enemy){defense.selectEnemy(enemy);bubble('💕 공격 대상 선택','공격·던지기로 선택한 무기를 사용해요. 기본 하트는 20m · 3발!');return}defense.selectEnemy(null);const g=defense.guards.find(g=>{let o=hit.object;while(o){if(o===g.mesh)return true;o=o.parent}return false});if(g){clearInput();viewControls.release();guardianPanel.open(g.uid)}});
+$('world').addEventListener('pointerup',e=>{const tap=guardTap;guardTap=null;if(!tap||tap.id!==e.pointerId||tap.moved||modalOpen()||!started)return;const b=$('world').getBoundingClientRect();guardRay.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1),camera);const units=[...defense.guards,...[...defense.enemies,...bandits.actors].filter(e=>e.hp>0&&!e.landing)];const hit=guardRay.intersectObjects(units.map(g=>g.mesh),true)[0];if(!hit){defense.selectEnemy(null);return}const enemy=[...defense.enemies,...bandits.actors].find(g=>{let o=hit.object;while(o){if(o===g.mesh)return true;o=o.parent}return false});if(enemy){defense.selectEnemy(enemy);bubble(enemy.uid?.startsWith('wild')?enemy.name+' · Lv.'+enemy.level:'💕 공격 대상 선택',enemy.uid?.startsWith('wild')?({aggressive:'선제공격형',ambush:'근접 매복형',retaliate:'공격받으면 반격'}[enemy.temper])+' · 하트 '+enemy.heartHits+'발 · 처치 후 보상 줍기':'공격·던지기로 선택한 무기를 사용해요. 기본 하트는 20m · 3발!');return}defense.selectEnemy(null);const g=defense.guards.find(g=>{let o=hit.object;while(o){if(o===g.mesh)return true;o=o.parent}return false});if(g){clearInput();viewControls.release();guardianPanel.open(g.uid)}});
 $('quick-map').onclick=()=>$('mapbtn').onclick();$('quick-save').onclick=()=>$('savebtn').onclick();
 function savePosition(){if(!started)return;storage.setItem(POSITION_KEY,JSON.stringify({x:avatar.position.x,z:avatar.position.z,yaw,savedAt:Date.now()}))}
 function saveNow(){if(!started)throw Error('Start game first');wallet.setMoney(wallet.money);if(Number((storage.getItem('bigdata:welfare-extra:v3b1')||'').split('|')[0])!==wallet.money)throw Error('Wallet save failed');if(!defense.save())throw Error('Defense save failed');savePosition();storage.setItem('hwaseong:village:character',activeCharacter.id);return writeCheckpoint(storage,{money:wallet.money,guards:defense.roster().length,hero:activeCharacter.name})}
