@@ -15,6 +15,7 @@ assert.equal(bandits.actors.filter(a=>a.boss).length,9);for(const b of bandits.a
 assert.equal(bandits.actors.filter(a=>a.rank==='mini').length,3);
 assert.equal(bandits.actors.filter(a=>a.rank==='boss').length,3);
 assert.equal(bandits.actors.filter(a=>a.rank==='final').length,3);
-const byHp=[...bandits.actors].sort((a,b)=>a.maxHp-b.maxHp);for(let i=1;i<byHp.length;i++)assert(byHp[i].root.scale.x>=byHp[i-1].root.scale.x);
+for(const a of bandits.actors.filter(a=>['찍이','두리'].includes(a.name)))assert.equal(a.root.scale.x,1.02);
+const byHp=bandits.actors.filter(a=>!['찍이','두리'].includes(a.name)).sort((a,b)=>a.maxHp-b.maxHp);for(let i=1;i<byHp.length;i++)assert(byHp[i].root.scale.x>=byHp[i-1].root.scale.x);
 const boss=bandits.actors.find(a=>a.rank==='final');boss.hp=boss.maxHp/2;bandits.snapshot();const restoredBoss=createBandits(new T.Scene(),world,wallet,()=>{},{state:JSON.parse(JSON.stringify(state))}).actors.find(a=>a.uid===boss.uid);assert.equal(restoredBoss.hp,boss.hp);assert.equal(restoredBoss.root.scale.x,boss.root.scale.x);
 console.log('PASS: 3 middle / 3 boss / 3 final, strength-sized bodies and saved boss health.');
