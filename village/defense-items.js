@@ -1,7 +1,7 @@
 import * as T from './three.module.js';
 import {roundedBoxGeometry} from './soft-shapes.js?v=3';
 export const BAGS=[{name:'작은 소풍 가방',capacity:4,cost:100},{name:'튼튼한 여행 가방',capacity:8,cost:250},{name:'대형 탐험 가방',capacity:16,cost:600},{name:'특대 수호 가방',capacity:24,cost:1000}];
-export const itemSize=id=>id<5?3:id<10?2:1;
+export const itemSize=id=>1;
 export const DEFENSE_ITEMS=[
  ['통나무 방책',250,'방벽','도둑을 막고 공격을 대신 받아요',320,0,'#ad8054'],
  ['가시 덤불벽',350,'방벽','접근한 도둑에게 지속 피해와 둔화',180,8,'#81ad65'],
@@ -37,8 +37,8 @@ export function createDefenseItems({scene,world,wallet,enemies,state,notify,chan
  for(const raw of (Array.isArray(state.items)?state.items:[]).slice(0,60))if(DEFENSE_ITEMS[raw.id]){const stats=itemStats(raw.id,raw.level),item={uid:'i'+(++serial),id:raw.id,level:stats.level,hp:Math.max(0,Math.min(stats.maxHp,raw.hp??stats.maxHp)),uses:Math.max(0,Math.min(stats.uses,raw.uses??stats.uses)),assignedTo:typeof raw.assignedTo==='string'?raw.assignedTo:null,placed:!!raw.placed,x:Number(raw.x)||0,z:Number(raw.z)||0,cool:Math.max(0,Math.min(10,raw.cool||0))};if(item.placed&&!canPlace(item,item))item.placed=false;item.mesh=createItemModel(item.id,item.level);item.mesh.position.set(item.x,0,item.z);item.mesh.visible=item.placed;scene.add(item.mesh);items.push(item)}
  // Preserve existing inventories when introducing capacity limits.
  if(!Number.isInteger(state.bagLevel)||state.bagLevel< -1||state.bagLevel>=BAGS.length){const used=items.filter(i=>!i.placed).reduce((n,i)=>n+itemSize(i.id),0);state.bagLevel=used?(BAGS.findIndex(b=>b.capacity>=used)===-1?3:BAGS.findIndex(b=>b.capacity>=used)):-1}
- function bagInfo(){const cfg=BAGS[state.bagLevel];return {level:state.bagLevel,name:cfg?.name||'가방 없음',capacity:cfg?.capacity||0,used:items.filter(i=>!i.placed).reduce((n,i)=>n+itemSize(i.id),0)}}
- function canBuy(id){const b=bagInfo();return !!DEFENSE_ITEMS[id]&&b.level>=0&&b.used+itemSize(id)<=b.capacity&&items.length<60}
+ function bagInfo(){const cfg=BAGS[state.bagLevel];return {level:state.bagLevel,name:cfg?.name||'기본 가방',capacity:cfg?.capacity||3,used:items.filter(i=>!i.placed).reduce((n,i)=>n+itemSize(i.id),0)}}
+ function canBuy(id){const b=bagInfo();return !!DEFENSE_ITEMS[id]&&b.used+itemSize(id)<=b.capacity&&items.length<60}
  function buyBag(level){const cfg=BAGS[level];if(!cfg||level<=state.bagLevel||wallet.money<cfg.cost)return false;wallet.setMoney(wallet.money-cfg.cost);state.bagLevel=level;changed();return true}
  function pack(uid){const item=items.find(i=>i.uid===uid),b=bagInfo();if(!item||!item.placed||hasFight(item)||b.used+itemSize(item.id)>b.capacity)return false;item.placed=false;item.mesh.visible=false;changed();return true}
  function snapshot(){return items.map(({uid,id,level,hp,uses,assignedTo,placed,x,z,cool})=>({uid,id,level,hp,uses,assignedTo,placed,x,z,cool}))}

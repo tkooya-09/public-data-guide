@@ -12,3 +12,5 @@ dialog .hero-weapon-grid .hero-weapon-card[aria-pressed=true]{background:#fff0ba
 dialog .hero-weapon-grid .hero-weapon-card:disabled{background:#edf0e8;color:#738277;opacity:1;}
 .hero-weapon-card:focus-visible{outline:3px solid #328776;outline-offset:2px;}
 @media(max-width:380px){dialog.hero-gear.weapon-picker{padding:12px;}.hero-weapon-grid{gap:6px;}.hero-weapon-card .weapon-icon{font-size:22px;}.hero-weapon-card strong{font-size:11px;}.hero-weapon-card small,.hero-weapon-card .weapon-status{font-size:9px;}}
+
+dialog.weapon-picker>button.bag-upgrade-link{position:static;width:100%;margin:12px 0 0;font-size:12px;min-height:38px;}

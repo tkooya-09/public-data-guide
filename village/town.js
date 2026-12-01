@@ -1,11 +1,11 @@
-import {createHiddenTreasures} from './hidden-treasures.js?v=57';
-import {createHeroGear} from './hero-gear.js?v=60';
+import {createHiddenTreasures} from './hidden-treasures.js?v=61';
+import {createHeroGear} from './hero-gear.js?v=61';
 import {createGuardianPanel} from './guardian-panel.js?v=48';
-import {DEFENSE_ITEMS,itemStats,itemPortraits} from './defense-items.js?v=57';
+import {DEFENSE_ITEMS,itemStats,itemPortraits} from './defense-items.js?v=61';
 import {POSITION_KEY,writeCheckpoint,restoreCheckpoint,createSavePanel} from './save-game.js?v=43';
 import {bindGuardDrag} from './guard-drag.js?v=42';
 import {bindRunControl} from './run-control.js?v=36';
-import {createDefense} from './defense.js?v=58';
+import {createDefense} from './defense.js?v=61';
 import {createBandits} from './bandits.js?v=24';
 import * as T from './three.module.js';
 import {CHARACTERS,createCharacter,characterPortraits} from './characters.js?v=24';
@@ -170,7 +170,7 @@ function refreshGuardList(){
  $('guard-cancel').hidden=!defense?.selectedGuard&&!selectedItem;$('roster-guards').setAttribute('aria-pressed',String(rosterMode==='guards'));$('roster-items').setAttribute('aria-pressed',String(rosterMode==='items'));
  if(!roster.length){const note=document.createElement('p');note.textContent='아직 친구가 없어요. 수호대 상점에서 영입하거나 미션을 완료하세요.';list.append(note);upgradeList.append(note.cloneNode(true))}
  for(const g of roster){const card=document.createElement('button');card.type='button';card.className='guard-card';card.dataset.uid=g.uid;card.setAttribute('aria-pressed',String(g.uid===defense.selectedGuard));const img=document.createElement('img');img.src='./assets/sculpt/guardian-'+g.id+'.png?v=24';img.alt='';img.width=64;img.height=64;const name=document.createElement('strong');name.textContent=g.name+' +'+g.weaponLevel;const terrain=document.createElement('small');terrain.textContent=g.terrain+' · 크기 '+g.size;const hp=document.createElement('small');hp.textContent='♥ '+g.hp+'/'+g.maxHp;const compatible=document.createElement('small');compatible.className='guard-compatibility';compatible.textContent=g.synergies.length?'♥ 궁합 발동':'';card.append(img,name,terrain,hp,compatible);card.onclick=()=>{selectedItem=null;defense.selectGuard(g.uid);refreshGuardList();guardianPanel.open(g.uid);$('guard-placement-hint').textContent=g.id===2?'호랑이를 은행 앞에 붙이려면 금색 은행 아이콘이나 은행 이름을 눌러주세요.':g.name+'를 놓을 '+g.terrain+'의 초록색 자리를 눌러주세요.'};list.append(card);const upgradeCard=card.cloneNode(true);upgradeCard.onclick=card.onclick;upgradeList.append(upgradeCard)}
- const equipment=itemRoster();if(rosterMode==='items'){list.replaceChildren();const bag=defense.equipment.bagInfo(),info=document.createElement('p');info.className='bag-capacity';info.textContent='🎒 '+bag.name+' · '+bag.used+'/'+bag.capacity+'칸'+(bag.level<0?' — 상점에서 먼저 구매하세요.':'');list.append(info);for(const item of equipment)list.append(equipmentCard(item));if(!equipment.length){const note=document.createElement('p');note.textContent='상점에서 방어 아이템을 구매하세요.';list.append(note)}}if(equipment.length){const title=document.createElement('h3');title.textContent='방어 아이템 강화';upgradeList.append(title);for(const item of equipment)upgradeList.append(equipmentCard(item))}
+ const equipment=itemRoster();if(rosterMode==='items'){list.replaceChildren();const bag=defense.equipment.bagInfo(),info=document.createElement('p');info.className='bag-capacity';info.textContent='🎒 '+bag.name+' · '+bag.used+'/'+bag.capacity+'칸'+(bag.level<0?' — 기본 3개 무료':'');list.append(info);for(const item of equipment)list.append(equipmentCard(item));if(!equipment.length){const note=document.createElement('p');note.textContent='상점에서 방어 아이템을 구매하세요.';list.append(note)}}if(equipment.length){const title=document.createElement('h3');title.textContent='방어 아이템 강화';upgradeList.append(title);for(const item of equipment)upgradeList.append(equipmentCard(item))}
  list.scrollTop=scrollTop;list.scrollLeft=scrollLeft;refreshGuardGrowth();
 }
 function refreshGuardGrowth(){
@@ -213,8 +213,8 @@ const treasures=createHiddenTreasures({scene,world,state:defense.state,wallet,eq
 $('touch-open').onclick=()=>{if(!started||modalOpen())return;if(near){clearInput();enter();return}const p=avatar.position,item=defense.equipment.items.filter(i=>i.placed&&Math.hypot(i.x-p.x,i.z-p.z)<=4).sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z))[0];if(!item){if(treasures.collect(p)){refreshGuardList();return}bubble('주변을 더 찾아보세요','나무와 덤불 가까이에서 열기·줍기를 누르면 숨은 상자를 찾을 수 있어요.');return}if(defense.equipment.pack(item.uid)){refreshGuardList();bubble(DEFENSE_ITEMS[item.id].name+' 줍기 완료','가방에 보관했어요.')}else bubble('지금은 주울 수 없어요','가방 공간을 확보하고 주변 도둑을 먼저 물리쳐주세요.')};
 $('touch-bag').onclick=()=>{if(!started||modalOpen())return;clearInput();viewControls.release();heroGear.bag()};
 $('touch-weapon').onclick=()=>{if(!started||modalOpen())return;clearInput();viewControls.release();heroGear.weapons()};
-$('touch-item').onclick=()=>{if(!started||modalOpen())return;heroGear.use()};
-$('bagbtn').onclick=()=>{mobile?.closeMenu();clearInput();heroGear.bag()};$('weaponbtn').onclick=()=>{mobile?.closeMenu();clearInput();heroGear.weapons()};$('useitembtn').onclick=()=>{mobile?.closeMenu();heroGear.use()};
+$('touch-item').onclick=()=>{if(!started||modalOpen())return;clearInput();heroGear.items()};
+$('bagbtn').onclick=()=>{mobile?.closeMenu();clearInput();heroGear.bag()};$('weaponbtn').onclick=()=>{mobile?.closeMenu();clearInput();heroGear.weapons()};$('useitembtn').onclick=()=>{mobile?.closeMenu();clearInput();heroGear.items()};
 guardianPanel=createGuardianPanel({defense,onChange:refreshGuardList,onPlace:uid=>{selectedItem=null;rosterMode='guards';defense.selectGuard(uid);$('mapbtn').onclick();$('atlas-map-tab').onclick()},onItem:()=>{$('mapbtn').onclick();$('atlas-map-tab').onclick();$('roster-items').onclick()}});
 const guardRay=new T.Raycaster();let guardTap=null;
 $('world').addEventListener('pointerdown',e=>{if(e.button>0||modalOpen())return;guardTap={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false}});

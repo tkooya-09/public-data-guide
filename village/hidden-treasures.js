@@ -1,5 +1,5 @@
 import * as T from './three.module.js';
-import {DEFENSE_ITEMS} from './defense-items.js?v=57';
+import {DEFENSE_ITEMS} from './defense-items.js?v=61';
 
 // Rewards and hiding places are saved with the defense state and manual checkpoints.
 export function createHiddenTreasures({scene,world,state,wallet,equipment,save,notify,random=Math.random}){
@@ -32,7 +32,7 @@ export function createHiddenTreasures({scene,world,state,wallet,equipment,save,n
   if(!s)return false;
   collecting=true;
   try{
-   if(s.reward.kind==='item'&&!equipment.canBuy(s.reward.id)){notify('🎁 아이템 상자를 발견했어요!','가방이 없거나 공간이 부족해요. 상자는 이 자리에 남겨둘게요.');return true}
+   if(s.reward.kind==='item'&&!equipment.canBuy(s.reward.id)){notify('🎁 아이템 상자를 발견했어요!','가방이 꽉 찼어요. 사용하거나 가방을 확장해주세요. 상자는 여기 남아요.');return true}
    const next=vacant(s);if(!next)return false;
    let title;
    if(s.reward.kind==='money'){wallet.setMoney(wallet.money+s.reward.amount);title='💰 숨은 돈 상자! +'+s.reward.amount+'만원'}
