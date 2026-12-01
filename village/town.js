@@ -1,10 +1,10 @@
-import {createHeroGear} from './hero-gear.js?v=48';
+import {createHeroGear} from './hero-gear.js?v=55';
 import {createGuardianPanel} from './guardian-panel.js?v=48';
 import {DEFENSE_ITEMS,itemStats,itemPortraits} from './defense-items.js?v=48';
 import {POSITION_KEY,writeCheckpoint,restoreCheckpoint,createSavePanel} from './save-game.js?v=43';
 import {bindGuardDrag} from './guard-drag.js?v=42';
 import {bindRunControl} from './run-control.js?v=36';
-import {createDefense} from './defense.js?v=54';
+import {createDefense} from './defense.js?v=55';
 import {createBandits} from './bandits.js?v=24';
 import * as T from './three.module.js';
 import {CHARACTERS,createCharacter,characterPortraits} from './characters.js?v=24';
@@ -137,7 +137,7 @@ addEventListener('keydown',e=>{
   if(e.key==='Tab'){const modal=!$('help').hidden?$('help'):$('mapmenu'),els=[...modal.querySelectorAll('button,a,select')].filter(el=>el.getClientRects?el.getClientRects().length>0:!el.hidden);if(e.shiftKey&&document.activeElement===els[0]){e.preventDefault();els.at(-1)?.focus()}else if(!e.shiftKey&&document.activeElement===els.at(-1)){e.preventDefault();els[0]?.focus()}}return
  }
  if(['BUTTON','A'].includes(document.activeElement?.tagName)&&[' ','Enter'].includes(e.key))return;
- const k=e.key.toLowerCase();if(started&&['r','w','b',' '].includes(k)){e.preventDefault();if(!e.repeat){clearInput();viewControls.release();if(k==='r')heroGear.use();else if(k==='w')heroGear.weapons();else if(k==='b')heroGear.bag();else if(!defense.attackHero(avatar.position))bubble('공격할 도둑이 가까이 없거나 준비 중이에요','W로 무기를 선택할 수 있어요.')}return}if(['arrowup','arrowdown','arrowleft','arrowright','a','s','d','e','shift'].includes(k)){e.preventDefault();keys.add(k);if(k==='e'&&!e.repeat)enter()}
+ const k=e.key.toLowerCase();if(started&&['r','w','b',' '].includes(k)){e.preventDefault();if(!e.repeat){clearInput();viewControls.release();if(k==='r')heroGear.use();else if(k==='w')heroGear.weapons();else if(k==='b')heroGear.bag();else if(!defense.attackHero(avatar.position,body.rotation.y))bubble('공격할 도둑이 가까이 없거나 준비 중이에요','W로 무기를 선택할 수 있어요.')}return}if(['arrowup','arrowdown','arrowleft','arrowright','a','s','d','e','shift'].includes(k)){e.preventDefault();keys.add(k);if(k==='e'&&!e.repeat)enter()}
 });
 addEventListener('keyup',e=>{keys.delete(e.key.toLowerCase());game?.keyUp(e)});
 addEventListener('blur',()=>{clearInput();viewControls?.release();mobile?.closeMenu()});
@@ -206,7 +206,7 @@ defense=createDefense({scene,world,wallet,storage,camera,notify:bubble,onDeploy:
 // Full combat statistics are available in Menu instead of covering the world.
 const defenseHud=$('defense-hud');$('game-toolbar').append(defenseHud.querySelector('.defense-details'),defenseHud.querySelector('button'));
 heroGear=createHeroGear({defense,position:()=>avatar.position,facing:()=>angle,notify:bubble,onChange:refreshGuardList});
-$('touch-attack').onclick=()=>{if(!started||modalOpen())return;if(!defense.attackHero(avatar.position))bubble('도둑 가까이에서 공격해주세요','무기마다 사거리가 달라요. 연속 공격은 잠시 기다려주세요.');else{const b=$('touch-attack');b.classList.add('firing');setTimeout(()=>b.classList.remove('firing'),180)}};
+$('touch-attack').onclick=()=>{if(!started||modalOpen())return;if(!defense.attackHero(avatar.position,body.rotation.y))bubble('도둑 가까이에서 공격해주세요','무기마다 사거리가 달라요. 연속 공격은 잠시 기다려주세요.');else{const b=$('touch-attack');b.classList.add('firing');setTimeout(()=>b.classList.remove('firing'),180)}};
 $('touch-open').onclick=()=>{if(!started||modalOpen())return;if(near){clearInput();enter();return}const p=avatar.position,item=defense.equipment.items.filter(i=>i.placed&&Math.hypot(i.x-p.x,i.z-p.z)<=4).sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z))[0];if(!item){bubble('문이나 설치 아이템 가까이 가주세요','문 앞에서는 열기, 설치 아이템 옆에서는 가방에 줍기예요.');return}if(defense.equipment.pack(item.uid)){refreshGuardList();bubble(DEFENSE_ITEMS[item.id].name+' 줍기 완료','가방에 보관했어요.')}else bubble('지금은 주울 수 없어요','가방 공간을 확보하고 주변 도둑을 먼저 물리쳐주세요.')};
 $('touch-bag').onclick=()=>{if(!started||modalOpen())return;clearInput();viewControls.release();heroGear.bag()};
 $('touch-weapon').onclick=()=>{if(!started||modalOpen())return;clearInput();viewControls.release();heroGear.weapons()};
