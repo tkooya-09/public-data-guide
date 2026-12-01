@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {createTactics} from '../village/guardian-tactics.js';
+import {combatStats} from '../village/guardian-growth.js';
+import {choosePirateVictim} from '../village/battle-ai.js';
+import {toWorld,MAP} from '../village/layout.js';
+const world={doors:[],landmarks:[],layout:[{type:'lake',x:500,y:500,r:52}],allowed:(x,z)=>x>-49&&x<77&&Math.abs(z)<117};
+const t=createTactics(world),lake=t.lakes[0],coast=toWorld(MAP.shore,MAP.height/2).x;
+assert(t.accepts(4,50,80));assert(t.accepts(4,-60,0));assert(t.accepts(4,lake.x,lake.z));assert(!t.accepts(4,200,0));
+assert(t.nearWater(lake.x+lake.r+7,lake.z));assert(!t.nearWater(lake.x+lake.r+9,lake.z));assert(t.nearWater(coast+7,100));assert(!t.nearWater(coast+9,100));
+const g={id:4,hp:190,maxHp:190,weaponLevel:2,mesh:{position:{x:50,z:80}}},base=['진이','용','지팡이',1500,25,2];
+assert.equal(combatStats(g,[g],base,true).damage,combatStats(g,[g],base,false).damage*2);
+const other={...g,id:3};assert.equal(combatStats(other,[other],base,true).damage,combatStats(other,[other],base,false).damage);
+const e={id:0,x:50,z:80};g.inWater=false;assert.equal(choosePirateVictim(e,[g]),g);g.inWater=true;assert.equal(choosePirateVictim(e,[g]),undefined);
+console.log('PASS: dragon land/water placement, 8m shoreline buff boundary, exact doubled damage, no bonus for others and land retaliation.');

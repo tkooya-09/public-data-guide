@@ -19,7 +19,7 @@ export function steerWithinHabitat(guard,target,dt,tactics,speed=2){
 }
 export function choosePirateVictim(enemy,guards){
  const dist=g=>distance(enemy,g.mesh.position),tank=g=>g.id===1||g.id===11;
- return guards.filter(g=>g.hp>0&&(g.id!==4||enemy.id===5)&&dist(g)<(enemy.id===5?24:tank(g)?7:8)).sort((a,b)=>{
+ return guards.filter(g=>g.hp>0&&(g.id!==4||enemy.id===5||!g.inWater)&&dist(g)<(enemy.id===5?24:tank(g)?7:8)).sort((a,b)=>{
   const score=g=>(tank(g)&&dist(g)<7?-100:0)+dist(g)+(enemy.id===1||enemy.id===5?g.hp/g.maxHp*8:0);
   return score(a)-score(b);
  })[0];
