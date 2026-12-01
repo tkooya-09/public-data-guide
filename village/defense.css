@@ -98,3 +98,5 @@
 .save-dialog button{display:block;width:100%;margin:8px 0}.save-dialog p{font-size:14px;line-height:1.6}.save-dialog button:disabled{opacity:.45}
 
 .roster-switch{display:flex;gap:6px;grid-column:1/-1}.roster-switch button{flex:1}.roster-switch button[aria-pressed=false]{background:#dce8d8;color:#345e4f}#upgrade-cards h3{flex-basis:100%;margin:8px 0;font-size:15px}
+
+.bag-capacity{flex:0 0 100%;padding:8px;border-radius:10px;background:#fff1c7;color:#594a2a;font-weight:700}
