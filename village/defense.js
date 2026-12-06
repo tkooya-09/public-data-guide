@@ -5,11 +5,11 @@ import {DEFENSE_ITEMS,createDefenseItems,itemPortraits} from './defense-items.js
 import {chooseDefenseTarget,steerWithinHabitat,choosePirateVictim,routeDanger} from './battle-ai.js?v=76';
 import {GUARD_SPEED,WEAPONS,weaponRange,strikeWeapon} from './weapon-power.js?v=47';
 import {upcomingRaids,warnUpcomingRaids} from './raid-alerts.js?v=54';
-import {createBusRaids} from './bus-raids.js?v=37';
+import {createBusRaids} from './bus-raids.js?v=84';
 import {weaponLevel,upgradeCost,combatStats,activeSynergies,SYNERGIES,MAX_WEAPON_LEVEL} from './guardian-growth.js?v=76';
 import {animateSculptActor} from './sculpt-models.js?v=24';
 import {createTactics,HABITATS,HEALTH,TERRAIN_NAMES} from './guardian-tactics.js?v=76';
-import {createCreature,GUARDIAN_SIZE} from './creatures.js?v=72';
+import {createCreature,GUARDIAN_SIZE} from './creatures.js?v=84';
 import * as T from './three.module.js';
 export const GUARDIANS=[['자이','쥐','치즈 새총',500,8,1],['축이','소','머리 박치기',700,18,1.3],['인이','호랑이','호랑이 장갑',900,18,1.5],['묘이','토끼','당근 활',700,10,.9],['진이','용','구름 지팡이',1500,25,2],['사이','뱀','덩굴 채찍',800,8,1],['오이','말','바람 창',900,15,1],['미이','양','솜구름 방울',1000,5,2],['신이','원숭이','바나나 부메랑',900,12,1],['유이','닭','햇살 나팔',800,7,1],['술이','개','별 방패',800,10,1],['해이','돼지','코 박치기',1200,28,1.6]];
 const colors=['#a69591','#a87955','#efa642','#fff1e5','#7fb788','#91bb66','#9a6849','#eee4d4','#a67850','#fff4dd','#d8ab64','#efa6ae'];
@@ -114,7 +114,7 @@ export function createDefense({scene,world,wallet,storage,notify,onNight,onLocat
   if(!e.landing&&equipment.block(e,clock,night)){updateBar(e);continue}
   const distance=g=>Math.hypot(e.x-g.mesh.position.x,e.z-g.mesh.position.z);
   const victim=choosePirateVictim(e,guards);
-  if(victim&&!e.landing){const d=distance(victim);let engaged=e.id===5||d<2.8;if(!engaged){const step=Math.min(d,dt*1.4*(e.slow>clock?.45:1)),x=e.x+(victim.mesh.position.x-e.x)/d*step,z=e.z+(victim.mesh.position.z-e.z)/d*step;if(world.allowed(x,z)){e.mesh.rotation.y=Math.atan2(x-e.x,z-e.z);e.x=x;e.z=z;e.mesh.position.set(x,Math.abs(Math.sin(clock*5))*.06,z);engaged=true;}}if(engaged){e.wasFighting=true;if((e.id===5||d<2.8)&&e.attack<=0){victim.hp-=(e.itemWeakenUntil>clock?.7:(night?2:1))*(7+e.level*3)*(victim.id===1?.55:victim.id===11?.65:1)*combatStats(victim,guards,GUARDIANS[victim.id]).incoming;e.attack=e.id===5?1.5:1.1;e.mesh.userData.attackMotion=.3;}updateBar(e);continue}}
+  if(victim&&!e.landing){const d=distance(victim);let engaged=e.id===5||d<2.8;if(!engaged){const step=Math.min(d,dt*1.4*(e.slow>clock?.45:1)),x=e.x+(victim.mesh.position.x-e.x)/d*step,z=e.z+(victim.mesh.position.z-e.z)/d*step;if(world.allowed(x,z)){e.mesh.rotation.y=Math.atan2(x-e.x,z-e.z);e.x=x;e.z=z;e.mesh.position.set(x,Math.abs(Math.sin(clock*5))*.06,z);engaged=true;}}if(engaged){e.wasFighting=true;if((e.id===5||d<2.8)&&e.attack<=0){e.mesh.rotation.y=Math.atan2(victim.mesh.position.x-e.x,victim.mesh.position.z-e.z);victim.hp-=(e.itemWeakenUntil>clock?.7:(night?2:1))*(7+e.level*3)*(victim.id===1?.55:victim.id===11?.65:1)*combatStats(victim,guards,GUARDIANS[victim.id]).incoming;e.attack=e.id===5?1.5:1.1;e.mesh.userData.attackMotion=.3;}updateBar(e);continue}}
   if(e.landing){const d=Math.hypot(e.spawn.x-e.x,e.spawn.z-e.z);if(d<.2){e.x=e.spawn.x;e.z=e.spawn.z;e.landing=0}else{const step=Math.min(d,dt*1.5);e.x+=(e.spawn.x-e.x)/d*step;e.z+=(e.spawn.z-e.z)/d*step;e.mesh.rotation.y=Math.atan2(e.spawn.x-e.x,e.spawn.z-e.z)}e.mesh.position.set(e.x,.2+Math.abs(Math.sin(clock*5+e.id))*.08,e.z);continue}
   if(e.wasFighting){e.path=route(e,bank);e.index=0;e.lane=0;e.wasFighting=false;e.spawn={x:e.x,z:e.z};}
   const goal=e.path[e.index]||bank;let d=Math.hypot(goal.x-e.x,goal.z-e.z);if(d<.3&&e.index<e.path.length)e.index++;else if(Math.hypot(bank.x-e.x,bank.z-e.z)>2){const speed=(1.15+e.id*.025+Math.min(.85,e.level*.07))*(e.slow>clock?.45:1);const step=Math.min(d,dt*speed,.4),x=e.x+(goal.x-e.x)/Math.max(d,.01)*step,z=e.z+(goal.z-e.z)/Math.max(d,.01)*step;if(world.allowed(x,z)){e.x=x;e.z=z;e.stuck=0}else{e.stuck=(e.stuck||0)+dt;if(e.stuck>1){e.path=route(e,bank);e.spawn={x:e.x,z:e.z};e.index=0;e.lane=0;e.stuck=0}}e.mesh.rotation.y=Math.atan2(goal.x-e.x,goal.z-e.z)}else if(e.attack<=0){state.hp=Math.max(0,state.hp-(e.itemWeakenUntil>clock?.7:(night?2:1))*(4+e.level*2));e.attack=1.5;e.mesh.userData.attackMotion=.3}e.mesh.position.set(e.x,Math.abs(Math.sin(clock*5+e.id))*.07,e.z);
@@ -146,7 +146,7 @@ if(isTank(g)){const p=g.mesh.position,d=Math.hypot(target.x-p.x,target.z-p.z);g.
  for(const e of enemies)updateBar(e);
  for(let i=effects.length-1;i>=0;i--){const f=effects[i];f.life-=dt;if(f.ring){const t=Math.max(0,f.life/.45);f.mesh.scale.setScalar(f.size*(1-t)*.8+.2);f.mesh.material.opacity=t*.8}else f.mesh.position.lerp(new T.Vector3(f.target.x,1,f.target.z),Math.min(1,dt*12));if(f.life<=0){scene.remove(f.mesh);if(f.ring)f.mesh.material.dispose();effects.splice(i,1)}}
  for(let i=enemies.length-1;i>=0;i--)if(enemies[i].hp<=0){loot.spawn(enemies[i]);scene.remove(enemies[i].mesh);enemies.splice(i,1);save()}
- for(const g of guards)animateSculptActor(g.mesh,dt);for(const e of enemies)animateSculptActor(e.mesh,dt);for(const ship of ships)for(const member of ship.crew)if(member.visible)animateSculptActor(member,dt,false,false);
+ for(const g of guards)animateSculptActor(g.mesh,dt);for(const e of enemies){if(e.hp<(e.animationHp??e.maxHp))e.mesh.userData.hitMotion=.32;e.animationHp=e.hp;animateSculptActor(e.mesh,dt,false,e.stun>clock?false:undefined);}for(const ship of ships)for(const member of ship.crew)if(member.visible)animateSculptActor(member,dt,false,false);
  ruins.forEach((r,i)=>{r.visible=state.cities<100-(i+1)*7;r.rotation.y=Math.sin(clock*.2+i)*.03});
  const nextRaid=upcomingRaids(state).sort((a,b)=>a.remaining-b.remaining)[0];compactHud.textContent='🏦 은행 '+Math.ceil(state.hp)+'%  ·  '+(nextRaid.kind==='bus'?'🚌 버스':'🏴‍☠️ 해적')+' '+Math.floor(nextRaid.remaining/60)+':'+String(nextRaid.remaining%60).padStart(2,'0')+(night?'  ·  🌙':'');
  hudText.textContent='🏦 '+Math.ceil(state.hp)+'% · 🏙 '+Math.ceil(state.cities)+'% · 🛡 '+guards.length+'명 · 🏴‍☠️ '+state.wave+'차 · '+ships.length+'척 · 🚌 '+busRaids.buses.length+'대 / '+enemies.length+'마리 · '+upcomingRaids(state).map(r=>(r.kind==='bus'?'🚌':'🏴‍☠️')+' '+r.remaining+'초').join(' · ')+(night?' · 🌙 공격력 ×2':'');

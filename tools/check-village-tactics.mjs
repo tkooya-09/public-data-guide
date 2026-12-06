@@ -1,3 +1,4 @@
+globalThis.confirm=()=>true;
 import assert from 'node:assert/strict';
 const {createCanvas}=await import(process.env.CANVAS_MODULE||'@napi-rs/canvas');
 import * as T from '../village/three.module.js';

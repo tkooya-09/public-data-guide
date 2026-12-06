@@ -1,6 +1,6 @@
-import {createEnemyModel} from './enemy-models.js?v=72';
+import {createEnemyModel} from './enemy-models.js?v=84';
 import {enemySize,enemyRegalia,RANKS} from './enemy-style.js?v=72';
-import {BOSSES,createBossCreature} from './boss-creatures.js?v=72';
+import {BOSSES,createBossCreature} from './boss-creatures.js?v=84';
 import * as T from './three.module.js';
 import {toWorld} from './layout.js';
 // Shared geometries and materials keep twenty roaming neighbours inexpensive.
@@ -44,7 +44,7 @@ export function createBandits(scene,world,wallet,onHit,{state={},onDefeat=()=>{}
    if(a.hp<=0){a.root.visible=false;a.landing=1;if(a.respawn<=0){a.respawn=60+a.level*10;onDefeat({...a,x:a.x,z:a.z,wild:true});snapshot();save()}else{a.respawn-=dt;if(a.respawn<=0){a.hp=a.maxHp;a.mode='hide';a.timer=5;a.root.position.set(a.home.x,0,a.home.z)}}continue}
    const p=a.root.position,d=Math.hypot(player.x-p.x,player.z-p.z),homeDist=Math.hypot(player.x-a.home.x,player.z-a.home.z);a.timer-=dt;a.cool=Math.max(0,a.cool-dt);
    const hurt=a.hp<(a.previousHp??a.hp);a.previousHp=a.hp;
-   if(hurt){a.mode='chase';a.timer=8}
+   if(hurt){a.mode='chase';a.timer=8;a.body.children[0].userData.hitMotion=.32}
    if(a.mode==='hide'){a.root.visible=false;a.landing=1;if(a.timer<=0){a.mode='patrol';a.timer=6+actors.indexOf(a)%7}else continue}
    a.root.visible=true;a.landing=0;a.body.position.y=0;a.bar.scale.x=Math.max(.01,a.hp/a.maxHp);
    const trigger=a.temper==='aggressive'?10:a.temper==='ambush'?3:0;
@@ -57,8 +57,9 @@ export function createBandits(scene,world,wallet,onHit,{state={},onDefeat=()=>{}
    const dx=tx-p.x,dz=tz-p.z,len=Math.hypot(dx,dz),step=Math.min(len,dt*speed);
    if(len>.1){const nx=p.x+dx/len*step,nz=p.z+dz/len*step;if(safe(nx,p.z))p.x=nx;if(safe(p.x,nz))p.z=nz;a.root.rotation.y=Math.atan2(dx,dz)}
    if(a.mode==='return'&&(Math.hypot(p.x-a.home.x,p.z-a.home.z)<.4||a.timer<=0)){p.set(a.home.x,0,a.home.z);a.mode='hide';a.landing=1;a.root.visible=false;a.timer=5+actors.indexOf(a)%12}
-   if(a.mode==='chase'&&d<(Math.max(1.3,a.root.scale.x*.85))&&protection<=0&&a.cool<=0){const loss=Math.floor(wallet.money*a.lossRate);wallet.setMoney(wallet.money-loss);protection=8;a.cool=15;a.mode='return';a.timer=15;onHit({damage:a.rank==='final'?38:a.rank==='boss'?26:a.rank==='mini'?16:8+a.level*2,name:a.name+' Lv.'+a.level,loss,balance:wallet.money})}
-   a.body.children[0]?.userData.animate?.(time,!reduced&&len>.1,a.mode==='chase');
+   if(a.mode==='chase'&&d<(Math.max(1.3,a.root.scale.x*.85))&&protection<=0&&a.cool<=0){a.actionAttack=.55;const loss=Math.floor(wallet.money*a.lossRate);wallet.setMoney(wallet.money-loss);protection=8;a.cool=15;a.mode='return';a.timer=15;onHit({damage:a.rank==='final'?38:a.rank==='boss'?26:a.rank==='mini'?16:8+a.level*2,name:a.name+' Lv.'+a.level,loss,balance:wallet.money})}
+   a.actionAttack=Math.max(0,(a.actionAttack||0)-dt);
+   a.body.children[0]?.userData.animate?.(time,!reduced&&len>.1,!reduced&&a.actionAttack>0);
   }snapshot();
  }
  snapshot();return {tick,actors,snapshot};

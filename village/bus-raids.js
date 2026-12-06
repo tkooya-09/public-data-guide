@@ -1,6 +1,6 @@
 import * as T from './three.module.js';
 import {spinePoints,toWorld} from './layout.js';
-import {createCreature} from './creatures.js?v=24';
+import {createCreature} from './creatures.js?v=84';
 import {animateSculptActor} from './sculpt-models.js?v=24';
 // The getaway bus follows the same curved center road drawn on both maps.
 export function createBusRaids({scene,world,bank,spawnEnemy,notify,saved=[]}){

@@ -1,5 +1,5 @@
 import {enemyRegalia,enemySize} from './enemy-style.js?v=72';
-import {createEnemyModel,enemyModelPortrait} from './enemy-models.js?v=72';
+import {createEnemyModel,enemyModelPortrait} from './enemy-models.js?v=84';
 export const BOSSES=[
  {name:'코끼리 두목',animal:'코끼리',color:'#9b9fa9',hp:1250,speed:3.4,hits:22,size:enemySize(1250,12),level:12,rank:'final',loss:0.18,role:'코 밀치기 · 방어형',temper:'retaliate',weapon:'코 밀치기'},
  {name:'악어 선장',animal:'악어',color:'#6f9958',hp:650,speed:4.2,hits:14,size:enemySize(650,6),level:6,rank:'boss',loss:0.14,role:'턱 돌진 · 균형형',temper:'ambush',weapon:'턱 돌진'},

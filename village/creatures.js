@@ -1,4 +1,4 @@
-import {createEnemyModel} from './enemy-models.js?v=72';
+import {createEnemyModel} from './enemy-models.js?v=84';
 import {attachSculpt} from './sculpt-models.js?v=24';
 import * as T from './three.module.js';
 export const GUARDIAN_SIZE=[5,10,9,5.5,11,5,9.5,7,6,4.5,6.5,8];

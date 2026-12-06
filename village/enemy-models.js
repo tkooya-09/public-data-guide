@@ -58,7 +58,31 @@ export function createEnemyModel(species){
  }else throw Error('Unknown enemy species '+species);
  // Preserve all limb pivots, merge only stationary meshes by material.
  const groups=[];root.traverse(o=>{if(o.isGroup)groups.push(o)});groups.reverse().forEach(mergeEnemyDetails);
- function animate(t,moving,phase=0,waving=false,attacking=false){for(const l of limbs){const stride=moving?Math.sin(phase+(l.side>0?Math.PI:0))*.32:0;l.node.rotation.x=l.arm?-stride:stride;if(attacking&&l.arm)l.node.rotation.x-=Math.max(0,Math.sin(t*12))*.6}if(head)head.rotation.z=Math.sin(t*1.6)*.018;for(const tail of tails)tail.rotation.y=moving?Math.sin(phase*.6)*.10:Math.sin(t)*.025;}
+ const motion=new T.Group();motion.name='enemy-action-pivot';for(const child of [...root.children])motion.add(child);root.add(motion);
+ const heavy=['elephant','rhino','bossbear','gorilla','bear','boar'].includes(species),fast=['cheetah','leopard','fox','wolf','hyena'].includes(species),sneaky=['mouse','mole','squirrel'].includes(species),flying=species==='bird',ram=['rhino','boar','elephant','crocodile'].includes(species);
+ let lastTime=null,attackTime=0,hitTime=0,wasAttacking=false;
+ const bases=limbs.map(l=>({x:l.node.rotation.x,y:l.node.rotation.y,z:l.node.rotation.z}));
+ function animate(t,moving,phase=0,waving=false,attacking=false){
+  const dt=lastTime===null?0:Math.max(0,Math.min(.1,t-lastTime));lastTime=t;
+  if(attacking&&!wasAttacking)attackTime=.55;wasAttacking=attacking;
+  if(root.userData.hitMotion){hitTime=.32;root.userData.hitMotion=0}
+  attackTime=Math.max(0,attackTime-dt);hitTime=Math.max(0,hitTime-dt);
+  const gait=phase*(fast?1.3:heavy?.72:1),stride=moving?(fast?.55:heavy?.3:.42):0;
+  const progress=1-attackTime/.55,wind=attackTime>0&&progress<.32?Math.sin(progress/.32*Math.PI/2):0;
+  const strike=attackTime>0&&progress>=.32?Math.sin((progress-.32)/.68*Math.PI):0;
+  const recoil=hitTime>0?Math.sin(hitTime/.32*Math.PI):0;
+  motion.position.y=(moving?Math.abs(Math.sin(gait))*(heavy?.045:.10):Math.sin(t*2)*.012)+(flying?.16+Math.sin(t*7)*.08:0)+recoil*.045;
+  motion.position.z= (ram?.30:.17)*strike-.09*wind-.13*recoil;
+  motion.rotation.x=(moving?(fast?.12:heavy?.045:.07):0)-wind*.12+strike*(ram?.28:.1)-recoil*.20;
+  motion.rotation.z=(moving?Math.sin(gait)*(heavy?.055:.025):0)+Math.sin(t*45)*recoil*.055;
+  motion.rotation.y=ram?0:(wind*.16-strike*.24);
+  for(let i=0;i<limbs.length;i++){const l=limbs[i],base=bases[i],swing=Math.sin(gait+(l.side>0?Math.PI:0))*stride;
+   l.node.rotation.set(base.x+(l.arm?-swing:swing),base.y,base.z);
+   if(l.arm){l.node.rotation.x+=wind*.45-strike*(ram?.5:1.4)-recoil*.3;l.node.rotation.z+=l.side*((heavy?.09:.04)+strike*.18);if(flying)l.node.rotation.z+=l.side*(.35+Math.sin(t*(moving?18:9))*.6);}
+  }
+  if(head){head.rotation.x=(sneaky&&moving?.07:0)+wind*.10-strike*(ram?.25:.1)-recoil*.14;head.rotation.y=moving?Math.sin(gait*.5)*.045:Math.sin(t*.8)*.11;head.rotation.z=Math.sin(t*1.6)*.018;}
+  for(const tail of tails){tail.rotation.y=Math.sin(moving?gait*.6:t)*(moving?.22:.07);tail.rotation.x=strike*.12;}
+ }
  root.userData.rig={animate};root.userData.animate=(t,moving,attack)=>animate(t,moving,t*(species==='cheetah'?10:7),false,attack);root.userData.features=features;root.userData.species=species;root.userData.description=ENEMY_LOOKS[species];return root;
 }
 const portraits=new Map();let portraitRenderer=null;

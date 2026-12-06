@@ -1,6 +1,6 @@
-import {enemyModelPortrait} from './enemy-models.js?v=72';
+import {enemyModelPortrait} from './enemy-models.js?v=84';
 import {enemySize,RANKS} from './enemy-style.js?v=72';
-import {BOSSES,bossPortrait} from './boss-creatures.js?v=72';
+import {BOSSES,bossPortrait} from './boss-creatures.js?v=84';
 export const RAID_NAMES=['다람이','여우니','늑대장','사자왕','곰이','새새'];
 export const FOREST_NAMES=['찍이','두리',...RAID_NAMES];
 export function enemyPortrait(name){const boss=BOSSES.findIndex(b=>b.name===name);if(boss>=0)return bossPortrait(boss);const i=FOREST_NAMES.indexOf(name);return enemyModelPortrait(['mouse','mole','squirrel','fox','wolf','lion','bear','bird'][Math.max(0,i)])}
