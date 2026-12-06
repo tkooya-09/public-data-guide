@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import * as T from '../village/three.module.js';
+import {blocksView,createCameraVisibility} from '../village/camera-visibility.js';
+const trees=[{x:0,z:5,size:1},{x:15,z:5,size:1},{x:0,z:-10,size:1}],camera={x:0,y:4,z:10},target={x:0,y:1.35,z:0};
+assert(blocksView(trees[0],camera,target));assert(!blocksView(trees[1],camera,target));assert(!blocksView(trees[2],camera,target));assert(blocksView({x:0,z:10,size:1},camera,target));
+const original=new T.MeshStandardMaterial(),geometry=new T.SphereGeometry(1),batch=new T.InstancedMesh(geometry,original,3),v=createCameraVisibility(trees);
+v.bind(batch,trees.map((_,id)=>({userData:{sightTree:id}})));for(let i=0;i<30;i++)v.update(camera,target,1/60);assert(v.opacity[0]<.1);assert.equal(v.opacity[1],1);assert.equal(v.opacity[2],1);assert.notEqual(batch.material,original);assert.notEqual(batch.geometry,geometry);assert.equal(original.opacity,1);
+const shader={vertexShader:'#include <begin_vertex>',fragmentShader:'#include <clipping_planes_fragment>'};batch.material.onBeforeCompile(shader);assert(shader.vertexShader.includes('treeVisibility'));assert(shader.fragmentShader.includes('discard'));
+for(let i=0;i<120;i++)v.update({x:20,y:4,z:10},{x:20,y:1.35,z:0},1/60);assert(v.opacity[0]>.99);
+console.log('PASS: foreground/near-camera trees fade, side/background trees remain solid, smooth restoration and isolated instanced shader attributes.');

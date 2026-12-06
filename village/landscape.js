@@ -1,3 +1,4 @@
+import {createCameraVisibility} from './camera-visibility.js?v=78';
 import * as T from './three.module.js';
 import {roundedBoxGeometry,softRoofGeometry} from './soft-shapes.js?v=3';
 import {MAP,ROAD_BRANCHES,LABELS,readLayout,toWorld,toMap,traceSpine,spinePoints} from './layout.js?v=40';
@@ -6,7 +7,7 @@ import {createMapLabels,drawShopGoal,drawBankGoal as paintBankGoal} from './map-
 export function createLandscape(scene,storage){
  const layout=readLayout(storage),town=new T.Group();town.name='landscape';scene.add(town);
  const cube=new T.BoxGeometry(1,1,1),softCube=roundedBoxGeometry(.12,6),ball=new T.SphereGeometry(1,16,12),tube=new T.CylinderGeometry(1,1,1,16),roof=softRoofGeometry();
- const mats=new Map(),obstacles=[],cameraBlocks=[],water=[],boats=[],clouds=[],doors=[],landmarks=[],spine=spinePoints(),tacticalTrees=[],treasurePlants=[];let seed=771;
+ const mats=new Map(),obstacles=[],cameraBlocks=[],water=[],boats=[],clouds=[],doors=[],landmarks=[],spine=spinePoints(),tacticalTrees=[],treasurePlants=[],sightTrees=[];let seed=771;
  const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
  const mat=c=>{if(!mats.has(c))mats.set(c,new T.MeshStandardMaterial({color:c,roughness:.84}));return mats.get(c)};
  function mesh(p,g,c,x,y,z,w,h,d){const m=new T.Mesh(g,mat(c));m.position.set(x,y,z);m.scale.set(w,h,d);p.add(m);return m}
@@ -21,7 +22,7 @@ export function createLandscape(scene,storage){
  }
  function bench(x,y,rotation=0){const p=group(x,y);p.rotation.y=rotation;for(const s of [-1,1]){box(p,'#425d62',s*.95,.4,0,.14,.8,.8);box(p,'#425d62',s*.95,.9,-.32,.12,1,.12)}for(let i=0;i<4;i++)box(p,'#c68b57',0,.73,-.3+i*.2,2.3,.12,.16);for(let i=0;i<3;i++)box(p,'#dfaa76',0,1+i*.2,-.37,2.3,.14,.12);roundBlock(x,y,1.15)}
  function lamp(x,y){const p=group(x,y);mesh(p,tube,'#486466',0,1.65,0,.07,3.3,.07);box(p,'#486466',.23,3.3,0,.6,.09,.09);orb(p,'#ffe9ad',.48,3.17,0,.2,.23,.2);box(p,'#497576',.48,3.43,0,.55,.1,.5)}
- function tree(x,y,size=1,blossom=false,solid=true){tacticalTrees.push(toWorld(x,y));treasurePlants.push(toWorld(x,y));const p=group(x,y);p.scale.setScalar(size);mesh(p,tube,'#86654d',0,1.6,0,.17,3.2,.23);for(let k=0;k<5;k++){const a=k*2.4,r=k===4?0:.85;orb(p,blossom?['#f6bad0','#ffdae5','#efadc7'][k%3]:['#91bd7c','#6ba789','#b0ce87'][k%3],Math.cos(a)*r,3+(k===4?.9:rand()*.4),Math.sin(a)*r,1.3,1.4,1.3)}if(solid)roundBlock(x,y,.3*size);}
+ function tree(x,y,size=1,blossom=false,solid=true){tacticalTrees.push(toWorld(x,y));treasurePlants.push(toWorld(x,y));const p=group(x,y);p.scale.setScalar(size);mesh(p,tube,'#86654d',0,1.6,0,.17,3.2,.23);for(let k=0;k<5;k++){const a=k*2.4,r=k===4?0:.85;orb(p,blossom?['#f6bad0','#ffdae5','#efadc7'][k%3]:['#91bd7c','#6ba789','#b0ce87'][k%3],Math.cos(a)*r,3+(k===4?.9:rand()*.4),Math.sin(a)*r,1.3,1.4,1.3)}const sightId=sightTrees.length;sightTrees.push({...toWorld(x,y),size});p.traverse(o=>{if(o.isMesh)o.userData.sightTree=sightId});if(solid)roundBlock(x,y,.3*size);}
  function flowers(x,y,color='#f5bc89'){treasurePlants.push(toWorld(x,y));const p=group(x,y);for(let i=0;i<9;i++){const a=i*2.4,r=.25+rand()*.8;orb(p,'#73945d',Math.cos(a)*r,.18,Math.sin(a)*r,.35,.25,.3);orb(p,i%3?color:'#fff5c5',Math.cos(a)*r,.4,Math.sin(a)*r,.14,.12,.13)}}
  function fence(o){const p=group(o.x,o.y);p.rotation.y=o.rot?Math.PI/2:0;for(let i=-2;i<=2;i++)box(p,'#fff5dd',i*.7,.65,0,.13,1.3,.15);for(let i=-2;i<=2;i++)orb(p,'#fff5dd',i*.7,1.3,0,.11,.12,.11);box(p,'#e9d8b4',0,.45,0,3.5,.12,.12);box(p,'#e9d8b4',0,1.05,0,3.5,.12,.12)}
  const missionObjects=ROAD_BRANCHES.map((s,i)=>({...layout.find(o=>o.type==='bldg'&&o.stage===i),key:s.key,label:LABELS[i],index:i}));
@@ -137,8 +138,8 @@ export function createLandscape(scene,storage){
  for(let i=0;i<9;i++){const p=group(250+i*75,-70,scene);p.position.y=24+rand()*12;for(let j=0;j<3;j++)orb(p,'#fff7e7',j*3,Math.sin(j)*1.5,0,3.9,1.8,2);clouds.push(p)}
  const start=toWorld(260,625);
  // Batch repeated meshes to keep the enlarged landscape inexpensive to draw.
- town.updateMatrixWorld(true);const batches=new Map();town.traverse(o=>{if(!o.isMesh||o.material.map)return;const k=o.geometry.uuid+o.material.uuid;if(!batches.has(k))batches.set(k,[]);batches.get(k).push(o)});
- for(const list of batches.values()){const batch=new T.InstancedMesh(list[0].geometry,list[0].material,list.length);list.forEach((o,i)=>{batch.setMatrixAt(i,o.matrixWorld);o.removeFromParent()});batch.castShadow=true;batch.receiveShadow=true;scene.add(batch)}
+ const visibility=createCameraVisibility(sightTrees);town.updateMatrixWorld(true);const batches=new Map();town.traverse(o=>{if(!o.isMesh||o.material.map)return;const k=o.geometry.uuid+o.material.uuid+(o.userData.sightTree!==undefined?':tree':'');if(!batches.has(k))batches.set(k,[]);batches.get(k).push(o)});
+ for(const list of batches.values()){const batch=new T.InstancedMesh(list[0].geometry,list[0].material,list.length);list.forEach((o,i)=>{batch.setMatrixAt(i,o.matrixWorld);o.removeFromParent()});if(list[0].userData.sightTree!==undefined)visibility.bind(batch,list);batch.castShadow=true;batch.receiveShadow=true;scene.add(batch)}
  function allowed(x,z){const p=toMap(x,z);if(p.x<173||p.x>MAP.width-8||p.y<10||p.y>MAP.height-10)return false;return !obstacles.some(b=>b.r?Math.hypot(x-b.x,z-b.z)<b.r+.32:Math.abs(x-b.x)<b.w+.36&&Math.abs(z-b.z)<b.d+.36)}
  function safeSpawn(point){if(allowed(point.x,point.z))return point;for(let r=1;r<=14;r+=.75)for(let a=0;a<Math.PI*2;a+=Math.PI/12){const p={x:point.x+Math.cos(a)*r,z:point.z+Math.sin(a)*r};if(allowed(p.x,p.z))return p}return start}
  for(const d of [...doors,...landmarks]){const point=safeSpawn(d);d.x=point.x;d.z=point.z;}
@@ -162,5 +163,5 @@ export function createLandscape(scene,storage){
   paintBankGoal(c,(width-MAP.width*scale)/2+bank.mapX*scale,(height-MAP.height*scale)/2+bank.mapY*scale,large,hp,width<=110);
  }
  function region(x,z){const p=toMap(x,z);return p.x<300?'제부도 · 서해 산책길':p.y<380?'역과 주거마을':p.y>920?'청년 · 가족마을':p.x>640?'동탄 · 공원 산책길':'융건릉 · 중앙마을'}
- return {layout,treasurePlants,tacticalTrees,doors,landmarks,obstacles,cameraBlocks,start:safeSpawn(start),allowed,safeSpawn,animate,drawMap,drawBankGoal,region,groundCanvas};
+ return {visibility,layout,treasurePlants,tacticalTrees,doors,landmarks,obstacles,cameraBlocks,start:safeSpawn(start),allowed,safeSpawn,animate,drawMap,drawBankGoal,region,groundCanvas};
 }

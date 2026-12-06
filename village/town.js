@@ -11,7 +11,7 @@ import {createDefense} from './defense.js?v=77';
 import {createBandits} from './bandits.js?v=72';
 import * as T from './three.module.js';
 import {CHARACTERS,createCharacter,characterPortraits} from './characters.js?v=74';
-import {createLandscape} from './landscape.js?v=75';
+import {createLandscape} from './landscape.js?v=78';
 import {createMinimap} from './minimap.js?v=52';
 import {createMissionPanel} from './mission-panel.js?v=62';
 import {createWallet} from './wallet.js?v=26';
@@ -264,7 +264,7 @@ function frame(now){const dt=Math.min(.055,(now-then)/1000);then=now;
  const sy=Math.sin(yaw),cy=Math.cos(yaw);let range=distance*Math.cos(pitch);
  // Pull the camera forward when a facade would obscure the explorer.
  for(let t=.8;t<range;t+=.45){if(world.cameraBlocks.some(b=>Math.abs(pos.x+sy*t-b.x)<b.w+.3&&Math.abs(pos.z+cy*t-b.z)<b.d+.3&&1.4+Math.tan(pitch)*t<b.h)){range=Math.max(.7,t-.5);break}}
- camPos.set(pos.x+sy*range,1.4+distance*Math.sin(pitch),pos.z+cy*range);camera.position.lerp(camPos,Math.min(1,dt*9));target.set(pos.x,1.35,pos.z);camera.lookAt(target);
+ camPos.set(pos.x+sy*range,1.4+distance*Math.sin(pitch),pos.z+cy*range);camera.position.lerp(camPos,Math.min(1,dt*9));target.set(pos.x,1.35,pos.z);camera.lookAt(target);world.visibility.update(camera.position,target,dt);
  const closest=destinations.reduce((a,b)=>Math.hypot(a.x-pos.x,a.z-pos.z)<Math.hypot(b.x-pos.x,b.z-pos.z)?a:b);
  const next=Math.hypot(closest.x-pos.x,closest.z-pos.z)<3.25?closest:null;
  near=next;$('action').hidden=!started||!near;if(near)$('action').textContent=near.kind==='bank'?(mobile?.isCompact()?'은행 들어가기':'은행 들어가기 · E'):(near.kind==='shop'?'상점 들어가기':near.label+(near.kind==='mission'?' 미션 입장':' 둘러보기'));
