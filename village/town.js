@@ -1,3 +1,4 @@
+import {createEntrancePrompt} from './entrance-prompt.js?v=83';
 import {createHeroHealth} from './hero-health.js?v=79';
 import {createEnemyGuide} from './enemy-guide.js?v=80';
 import {createHiddenTreasures} from './hidden-treasures.js?v=81';
@@ -66,7 +67,8 @@ updateProgress();
 const keys=new Set();const stick={x:0,y:0};
 let attackHeld=false,attackPointer=null,heroFireUntil=0;
 function clearInput(){attackHeld=false;attackPointer=null;keys.clear();stick.x=stick.y=0;$('nub').style.transform='';game?.release()}
-function modalOpen(){return !!enemyGuide?.isOpen||!!heroGear?.isOpen||!!guardianPanel?.isOpen||!!savePanel?.isOpen||!!defense?.isOpen()||!!mobile?.isMenuOpen()||!$('character-menu').hidden||!$('help').hidden||!$('mapmenu').hidden||!$('landmark-menu').hidden||!$('mission-menu').hidden||!$('bank-menu').hidden}
+function modalOpen(){return entrancePrompt.isOpen||!!enemyGuide?.isOpen||!!heroGear?.isOpen||!!guardianPanel?.isOpen||!!savePanel?.isOpen||!!defense?.isOpen()||!!mobile?.isMenuOpen()||!$('character-menu').hidden||!$('help').hidden||!$('mapmenu').hidden||!$('landmark-menu').hidden||!$('mission-menu').hidden||!$('bank-menu').hidden}
+const entrancePrompt=createEntrancePrompt({onOpen:()=>{clearInput();viewControls?.release()},onEnter:entry=>{near=entry;enter()}});
 function enter(){if(!started||modalOpen()||!near)return;if(near.kind==='mission')game.open(near.key,portraits.front[CHARACTERS.indexOf(activeCharacter)]);else if(near.kind==='bank')bank.open();else if(near.kind==='shop'){clearInput();defense.shop()}else{$('landmark-title').textContent=near.label;$('landmark-description').textContent=near.description;$('landmark-menu').hidden=false;clearInput();$('landmark-close').focus()}}
 let lastNotice='',lastNoticeAt=-Infinity;
 function bubble(title,sub,duration=2800){const now=performance.now(),key=title+'|'+sub;if(key===lastNotice&&now-lastNoticeAt<4000)return;lastNotice=key;lastNoticeAt=now;$('bubble').replaceChildren();const b=document.createElement('b'),sp=document.createElement('span');b.textContent=title;sp.textContent=sub;$('bubble').append(b,sp);$('bubble').classList.remove('dismissed');bubbleUntil=now+Math.min(duration,4000)}
@@ -269,6 +271,7 @@ function frame(now){const dt=Math.min(.055,(now-then)/1000);then=now;
  const closest=destinations.reduce((a,b)=>Math.hypot(a.x-pos.x,a.z-pos.z)<Math.hypot(b.x-pos.x,b.z-pos.z)?a:b);
  const next=Math.hypot(closest.x-pos.x,closest.z-pos.z)<3.25?closest:null;
  near=next;$('action').hidden=!started||!near;if(near)$('action').textContent=near.kind==='bank'?(mobile?.isCompact()?'은행 들어가기':'은행 들어가기 · E'):(near.kind==='shop'?'상점 들어가기':near.label+(near.kind==='mission'?' 미션 입장':' 둘러보기'));
+ entrancePrompt.update(pos,near,started&&!modalOpen()&&!document.hidden&&defense.state.hp>0);
  const destination=selected||closest,metres=Math.round(Math.hypot(destination.x-pos.x,destination.z-pos.z));
  const guide=(selected?'목적지 · ':'가까운 곳 · ')+destination.label;if($('guide').textContent!==guide)$('guide').textContent=guide;
  $('distance').textContent=metres<4?(destination.kind==='bank'?'초록색 은행 문 앞이에요. E키나 입장 버튼을 눌러보세요.':destination.kind==='mission'?'문 앞에 도착했어요. 미션에 입장해 보세요.':'도착했어요. 주변 풍경을 둘러보세요.'):activeCharacter.name+'의 발걸음으로 약 '+metres+'m 남았어요.';
