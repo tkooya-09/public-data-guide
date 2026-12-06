@@ -1,3 +1,4 @@
+import {BOSS_SKILLS} from './boss-skills.js?v=86';
 import {enemyRegalia,enemySize} from './enemy-style.js?v=72';
 import {createEnemyModel,enemyModelPortrait} from './enemy-models.js?v=85';
 export const BOSSES=[
@@ -11,6 +12,7 @@ export const BOSSES=[
  {name:'멧돼지 돌격왕',animal:'멧돼지',color:'#a87552',hp:800,speed:4.8,hits:16,size:enemySize(800,7),level:7,rank:'boss',loss:0.15,role:'엄니 · 돌격형',temper:'ambush',weapon:'엄니 돌진'},
  {name:'그림자 표범',animal:'표범',color:'#dba650',hp:440,speed:5.8,hits:11,size:enemySize(440,5),level:5,rank:'mini',loss:0.1,role:'갈고리 · 기습형',temper:'ambush',weapon:'갈고리 기습'}
 ];
+BOSSES.forEach((boss,id)=>{boss.weapon=BOSS_SKILLS[id].name;boss.role+=' · 필살기 '+boss.weapon});
 export const BOSS_SPECIES=['elephant','crocodile','cheetah','hyena','rhino','bossbear','gorilla','boar','leopard'];
 export function createBossCreature(id){const g=createEnemyModel(BOSS_SPECIES[id]);enemyRegalia(g,BOSSES[id].rank,id,2.7);return g}
 export function bossPortrait(id){return enemyModelPortrait(BOSS_SPECIES[id])}
