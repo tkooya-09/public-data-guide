@@ -1,7 +1,7 @@
 import {enemySize,enemyRegalia} from './enemy-style.js?v=72';
-import {createEnemyLoot} from './enemy-loot.js?v=80';
+import {createEnemyLoot} from './enemy-loot.js?v=81';
 import {BASIC_HEART,createHeartShots} from './heart-shot.js?v=74';
-import {BAGS,itemSize,DEFENSE_ITEMS,createDefenseItems,itemPortraits} from './defense-items.js?v=61';
+import {DEFENSE_ITEMS,createDefenseItems,itemPortraits} from './defense-items.js?v=81';
 import {chooseDefenseTarget,steerWithinHabitat,choosePirateVictim,routeDanger} from './battle-ai.js?v=76';
 import {GUARD_SPEED,WEAPONS,weaponRange,strikeWeapon} from './weapon-power.js?v=47';
 import {upcomingRaids,warnUpcomingRaids} from './raid-alerts.js?v=54';
@@ -73,13 +73,10 @@ export function createDefense({scene,world,wallet,storage,notify,onNight,onLocat
   const animalGrid=document.createElement('div');animalGrid.className='shop-grid';animals.append(animalGrid);
   function card(parent,{name,image,price,detail,status,disabled,action}){const b=document.createElement('button');b.className='shop-card';b.disabled=disabled;b.title=detail;b.setAttribute('aria-label',name+', '+detail+', '+price+'만원, '+status);if(image){const img=document.createElement('img');img.src=image;img.alt='';img.width=88;img.height=88;b.append(img)}const n=document.createElement('strong');n.textContent=name;const p=document.createElement('b');p.className='shop-price';p.textContent=price.toLocaleString()+'만원';const d=document.createElement('small');d.className='shop-card-detail';d.textContent=detail;const st=document.createElement('span');st.className='shop-card-status';st.textContent=status;b.append(n,p,d,st);b.onclick=action;parent.append(b)}
   GUARDIANS.forEach((g,id)=>card(animalGrid,{name:g[1]+' · '+g[0],image:'./assets/sculpt/guardian-'+id+'.png?v=24',price:g[3],detail:g[2]+' · 구입 즉시 은행 경비',status:wallet.money<g[3]?'돈 부족':'영입하기',disabled:wallet.money<g[3],action:()=>{if(wallet.money<g[3])return;wallet.setMoney(wallet.money-g[3]);state.owned.push(id);const recruited=deploy(id);save();notify(g[0]+' 합류!','은행 경비를 시작해요. 가까이 오는 악당을 자동으로 막아요.');dialog.close();if(recruited)onDeploy(recruited.uid)}}));
-  const bag=equipment.bagInfo(),bagInfo=document.createElement('p');bagInfo.className='shop-bag-info';bagInfo.textContent='🎒 '+bag.name+' · '+bag.used+'/'+bag.capacity+'칸 사용'+(bag.level<0?' — 기본 3개 무료 · 더 담으려면 가방 확장':'');itemsPane.append(bagInfo);
+  const bag=equipment.bagInfo(),bagInfo=document.createElement('p');bagInfo.className='shop-bag-info';bagInfo.textContent='🎒 '+bag.name+' · '+bag.used+'개 보관 · 용량 제한 없음';itemsPane.append(bagInfo);
   const potion=document.createElement('button');potion.className='guardian-buy';potion.textContent='🧪 회복 물약 · 100만원 · 체력 50% 회복 · 보유 '+state.potions+'개';potion.disabled=wallet.money<100||state.potions>=99;potion.onclick=()=>{if(buyPotion())shop()};itemsPane.append(potion);
   const itemGrid=document.createElement('div');itemGrid.className='shop-grid';itemsPane.append(itemGrid);let pictures=[];try{pictures=itemPortraits()}catch{}
-  for(const cfg of DEFENSE_ITEMS){const status=!equipment.canBuy(cfg.id)?'공간 부족':wallet.money<cfg.cost?'돈 부족':'가방에 담기';card(itemGrid,{name:cfg.name,image:pictures[cfg.id],price:cfg.cost,detail:cfg.text+' · '+itemSize(cfg.id)+'칸',status,disabled:wallet.money<cfg.cost||!equipment.canBuy(cfg.id),action:()=>{const uid=equipment.buy(cfg.id);if(uid){dialog.close();onDeploy(uid)}}})}
-  const bags=document.createElement('details'),summary=document.createElement('summary');summary.textContent='🎒 가방 구매 · 크기 변경';bags.append(summary);bags.open=bag.level<0;const bagGrid=document.createElement('div');bagGrid.className='shop-bags';bags.append(bagGrid);
-  for(const [level,cfg] of BAGS.entries()){const b=document.createElement('button');b.textContent=cfg.name+' · '+cfg.capacity+'칸 · '+cfg.cost+'만원'+(level===bag.level?' · 사용 중':'');b.disabled=level<=bag.level||wallet.money<cfg.cost;b.onclick=()=>{if(equipment.buyBag(level)){notify('가방 구매 완료',cfg.name+'에 아이템을 담을 수 있어요.');shop()}};bagGrid.append(b)}itemsPane.append(bags);
-
+  for(const cfg of DEFENSE_ITEMS){const status=!equipment.canBuy(cfg.id)?'공간 부족':wallet.money<cfg.cost?'돈 부족':'가방에 담기';card(itemGrid,{name:cfg.name,image:pictures[cfg.id],price:cfg.cost,detail:cfg.text,status,disabled:wallet.money<cfg.cost||!equipment.canBuy(cfg.id),action:()=>{const uid=equipment.buy(cfg.id);if(uid){dialog.close();onDeploy(uid)}}})}
   const supplies=document.createElement('details'),supTitle=document.createElement('summary');supTitle.textContent='회복·은행 수리';supplies.append(supTitle);appendItems(supplies);itemsPane.append(supplies);
   dialog.append(animals,itemsPane);syncTabs();if(!dialog.open)dialog.showModal();
  }

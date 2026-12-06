@@ -1,4 +1,4 @@
-import {DEFENSE_ITEMS} from './defense-items.js?v=48';
+import {DEFENSE_ITEMS} from './defense-items.js?v=81';
 export function createGuardianPanel({defense,onPlace,onItem,onChange}){
  const dialog=document.createElement('dialog');dialog.className='defense-dialog guardian-panel';dialog.setAttribute('aria-label','동물 상태와 장비');document.body.append(dialog);let uid=null;
  const el=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n};
