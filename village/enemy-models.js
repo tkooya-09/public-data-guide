@@ -68,7 +68,7 @@ export function createEnemyModel(species){
   if(root.userData.hitMotion){hitTime=.32;root.userData.hitMotion=0}
   attackTime=Math.max(0,attackTime-dt);hitTime=Math.max(0,hitTime-dt);
   const gait=phase*(fast?1.3:heavy?.72:1),stride=moving?(fast?.55:heavy?.3:.42):0;
-  const progress=1-attackTime/.55,wind=attackTime>0&&progress<.32?Math.sin(progress/.32*Math.PI/2):0;
+  const progress=1-attackTime/.55,wind=root.userData.windupProgress!==undefined?.35+.65*root.userData.windupProgress:attackTime>0&&progress<.32?Math.sin(progress/.32*Math.PI/2):0;
   const strike=attackTime>0&&progress>=.32?Math.sin((progress-.32)/.68*Math.PI):0;
   const recoil=hitTime>0?Math.sin(hitTime/.32*Math.PI):0;
   motion.position.y=(moving?Math.abs(Math.sin(gait))*(heavy?.045:.10):Math.sin(t*2)*.012)+(flying?.16+Math.sin(t*7)*.08:0)+recoil*.045;

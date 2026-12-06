@@ -1,6 +1,7 @@
+import {configureCombatAudio,updateCombatListener,combatSound} from './combat-audio.js?v=85';
 import {createEntrancePrompt} from './entrance-prompt.js?v=83';
 import {createHeroHealth} from './hero-health.js?v=79';
-import {createEnemyGuide} from './enemy-guide.js?v=84';
+import {createEnemyGuide} from './enemy-guide.js?v=85';
 import {createHiddenTreasures} from './hidden-treasures.js?v=81';
 import {createHeroGear} from './hero-gear.js?v=81';
 import {createGuardianPanel} from './guardian-panel.js?v=81';
@@ -8,8 +9,8 @@ import {DEFENSE_ITEMS,itemStats,itemPortraits} from './defense-items.js?v=81';
 import {POSITION_KEY,writeCheckpoint,restoreCheckpoint,createSavePanel} from './save-game.js?v=43';
 import {bindGuardDrag} from './guard-drag.js?v=42';
 import {bindRunControl} from './run-control.js?v=36';
-import {createDefense} from './defense.js?v=84';
-import {createBandits} from './bandits.js?v=84';
+import {createDefense} from './defense.js?v=85';
+import {createBandits} from './bandits.js?v=85';
 import * as T from './three.module.js';
 import {CHARACTERS,createCharacter,characterPortraits} from './characters.js?v=74';
 import {createLandscape} from './landscape.js?v=78';
@@ -217,7 +218,7 @@ enemyGuide=createEnemyGuide({defense,bandits,onOpen:()=>{mobile?.closeMenu();cle
 // Full combat statistics are available in Menu instead of covering the world.
 const defenseHud=$('defense-hud');$('game-toolbar').append(defenseHud.querySelector('.defense-details'),defenseHud.querySelector('button'));
 heroGear=createHeroGear({defense,position:()=>avatar.position,facing:()=>angle,notify:bubble,onChange:refreshGuardList});
-function fireHero(){if(!started||modalOpen()||defense.state.hp<=0)return false;const fired=defense.attackHero(avatar.position,body.rotation.y);if(fired){heroFireUntil=performance.now()+220;waveUntil=0}return fired}
+function fireHero(){if(!started||modalOpen()||defense.state.hp<=0)return false;const fired=defense.attackHero(avatar.position,body.rotation.y);if(fired){combatSound('attack',avatar.position);heroFireUntil=performance.now()+220;waveUntil=0}return fired}
 const attackButton=$('touch-attack');attackButton.style.touchAction='none';attackButton.setAttribute('aria-label','공격 · 누르고 있으면 연속 발사');
 attackButton.onpointerdown=e=>{if(e.button>0||attackPointer!==null||!started||modalOpen())return;e.preventDefault();attackPointer=e.pointerId;attackButton.setPointerCapture(e.pointerId);attackHeld=true;fireHero()};
 function releaseAttack(e){if(e.pointerId!==attackPointer)return;attackPointer=null;attackHeld=false}
@@ -246,6 +247,7 @@ let positionSaveTime=0;
 function frame(now){const dt=Math.min(.055,(now-then)/1000);then=now;
  if(game.isOpen()){game.tick(now);requestAnimationFrame(frame);return}
  if(started&&(positionSaveTime+=dt)>5){positionSaveTime=0;try{savePosition()}catch{}}
+ updateCombatListener(avatar.position,started&&!modalOpen()&&!document.hidden);
  defense.tick(dt,started&&!modalOpen()&&!document.hidden);
  treasures.update(avatar.position,started&&!modalOpen());
  if(started&&!document.hidden)wallet.tick(dt);bank.tick(now);
@@ -284,5 +286,6 @@ function frame(now){const dt=Math.min(.055,(now-then)/1000);then=now;
 
  $('touch-actions').hidden=!started||modalOpen()||defense.state.hp<=0;
  renderer.render(scene,camera);requestAnimationFrame(frame)}
+configureCombatAudio(storage,$('combat-sound'));
 mobile=createMobileUI({onMap:()=>$('mapbtn').onclick(),onMenuOpen:()=>{clearInput();viewControls.release()}});
 frame(performance.now());heroesReady.finally(()=>{$('loading').hidden=true});

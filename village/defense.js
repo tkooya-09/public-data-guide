@@ -1,3 +1,5 @@
+import {createCombatFeedback} from './combat-feedback.js?v=85';
+import {combatSound} from './combat-audio.js?v=85';
 import {enemySize,enemyRegalia} from './enemy-style.js?v=72';
 import {createEnemyLoot} from './enemy-loot.js?v=81';
 import {BASIC_HEART,createHeartShots} from './heart-shot.js?v=74';
@@ -5,11 +7,11 @@ import {DEFENSE_ITEMS,createDefenseItems,itemPortraits} from './defense-items.js
 import {chooseDefenseTarget,steerWithinHabitat,choosePirateVictim,routeDanger} from './battle-ai.js?v=76';
 import {GUARD_SPEED,WEAPONS,weaponRange,strikeWeapon} from './weapon-power.js?v=47';
 import {upcomingRaids,warnUpcomingRaids} from './raid-alerts.js?v=54';
-import {createBusRaids} from './bus-raids.js?v=84';
+import {createBusRaids} from './bus-raids.js?v=85';
 import {weaponLevel,upgradeCost,combatStats,activeSynergies,SYNERGIES,MAX_WEAPON_LEVEL} from './guardian-growth.js?v=76';
 import {animateSculptActor} from './sculpt-models.js?v=24';
 import {createTactics,HABITATS,HEALTH,TERRAIN_NAMES} from './guardian-tactics.js?v=76';
-import {createCreature,GUARDIAN_SIZE} from './creatures.js?v=84';
+import {createCreature,GUARDIAN_SIZE} from './creatures.js?v=85';
 import * as T from './three.module.js';
 export const GUARDIANS=[['자이','쥐','치즈 새총',500,8,1],['축이','소','머리 박치기',700,18,1.3],['인이','호랑이','호랑이 장갑',900,18,1.5],['묘이','토끼','당근 활',700,10,.9],['진이','용','구름 지팡이',1500,25,2],['사이','뱀','덩굴 채찍',800,8,1],['오이','말','바람 창',900,15,1],['미이','양','솜구름 방울',1000,5,2],['신이','원숭이','바나나 부메랑',900,12,1],['유이','닭','햇살 나팔',800,7,1],['술이','개','별 방패',800,10,1],['해이','돼지','코 박치기',1200,28,1.6]];
 const colors=['#a69591','#a87955','#efa642','#fff1e5','#7fb788','#91bb66','#9a6849','#eee4d4','#a67850','#fff4dd','#d8ab64','#efa6ae'];
@@ -63,6 +65,7 @@ export function createDefense({scene,world,wallet,storage,notify,onNight,onLocat
   if(!globalThis.confirm(name+' · '+price.toLocaleString()+'만원\n\n정말 구입하시겠습니까?'))return;
   action();
  }
+ const feedback=createCombatFeedback(scene);
  let shopTab='animals';
  function shop(){
   dialog.replaceChildren();
@@ -94,9 +97,9 @@ export function createDefense({scene,world,wallet,storage,notify,onNight,onLocat
  function reward(mission){const id=Math.max(0,world.doors.findIndex(d=>d.key===mission.key))%12;state.owned.push(id);deploy(id);save();notify(GUARDIANS[id][0]+' 수호대 합류!','미션 보상으로 은행 방어에 참여해요.')}
  function ship(n,total,crewCount=6,level=state.wave){const g=new T.Group();ball(g,'#936b46',0,.5,0,2,.7,3);const pole=new T.Mesh(new T.CylinderGeometry(.08,.1,5,8),material('#69492f'));pole.position.y=3;g.add(pole);const sail=new T.Mesh(new T.PlaneGeometry(3,3),new T.MeshStandardMaterial({color:'#f2dfb2',side:T.DoubleSide}));sail.position.set(0,3.4,.1);g.add(sail);for(let j=0;j<3;j++){const stripe=new T.Mesh(new T.PlaneGeometry(.45,3),material('#53566b'));stripe.position.set(-1+j,3.4,.12);g.add(stripe)}const edge=(state.wave+n)%2?-1:1,dock={x:-50.8,z:-108+216*(n+Math.random())/Math.max(1,total)};g.position.set(-63-n%3*5,0,edge*113);scene.add(g);ball(g,'#fff5d7',0,3.6,.16,.32,.34,.04);for(const side of [-1,1])ball(g,'#383b48',side*.13,3.65,.2,.07,.09,.025);const crew=[];for(let j=0;j<6;j++){const member=animal(j,true);enemyRegalia(member,level>=5?'elite':'normal',j);member.scale.multiplyScalar(.55);member.position.set((j%2-.5)*1.25,1.05,(Math.floor(j/2)-1)*1.15);g.add(member);crew.push(member);member.visible=j<Math.min(6,crewCount)}ships.push({mesh:g,crew,age:0,launched:false,unloaded:0,level,crewCount,id:n,hp:240+level*100,maxHp:240+level*100,cannon:0,dock,edge,arrived:false,delay:n*7})}
  for(const saved of state.ships||[]){ship(saved.id,1,saved.crewCount??6,saved.level||state.wave);const s=ships.at(-1);s.age=saved.age;s.launched=saved.launched;s.level=saved.level||state.wave;s.hp=saved.hp??(240+s.level*100);s.maxHp=saved.maxHp??(240+s.level*100);s.unloaded=saved.unloaded??(saved.launched?6:0);s.crew.forEach((m,i)=>m.visible=i<Math.min(6,s.crewCount-s.unloaded));s.mesh.position.x=saved.x;s.mesh.position.z=saved.z;s.dock=saved.dock||{x:-50.8,z:saved.z};s.edge=saved.edge||((s.level+s.id)%2?-1:1);s.arrived=saved.arrived??(saved.x>=-51||saved.unloaded>0);s.depart=saved.depart||0;s.delay=saved.delay||0;s.unloadClock=saved.unloadClock||0;}
- function lose(){save();dialog.replaceChildren();const title=document.createElement('h2');title.textContent='은행이 악당에게 털렸어요!';const p=document.createElement('p');p.textContent=state.wave+'차 침입까지 버텼어요. 모은 돈과 수호대는 유지돼요.';const btn=document.createElement('button');btn.textContent='도시를 복구하고 다시 시작';btn.onclick=()=>{heartShots.clear();enemies.splice(0).forEach(e=>scene.remove(e.mesh));ships.splice(0).forEach(e=>scene.remove(e.mesh));busRaids.clear();state.raidAlerts={};state.busWave=0;state.time=state.wave=0;state.hp=state.cities=100;dialog.close();save()};dialog.append(title,p,btn);if(!dialog.open)dialog.showModal()}
+ function lose(){save();dialog.replaceChildren();const title=document.createElement('h2');title.textContent='은행이 악당에게 털렸어요!';const p=document.createElement('p');p.textContent=state.wave+'차 침입까지 버텼어요. 모은 돈과 수호대는 유지돼요.';const btn=document.createElement('button');btn.textContent='도시를 복구하고 다시 시작';btn.onclick=()=>{feedback.clear();heartShots.clear();enemies.splice(0).forEach(e=>scene.remove(e.mesh));ships.splice(0).forEach(e=>scene.remove(e.mesh));busRaids.clear();state.raidAlerts={};state.busWave=0;state.time=state.wave=0;state.hp=state.cities=100;dialog.close();save()};dialog.append(title,p,btn);if(!dialog.open)dialog.showModal()}
  dialog.addEventListener('cancel',e=>{if(state.hp<=0)e.preventDefault()});
- function tick(dt,active){if(!active)return;if(state.hp<=0){if(!dialog.open)lose();return}state.time+=dt;clock+=dt;saveClock+=dt;night=state.time%180>=165;onNight(night);const wave=Math.floor(state.time/60);if(wave>state.wave){state.wave=wave;ship(0,1,wave,wave);notify(wave+'차 · 해적선 출현!','악당 '+wave+'마리가 해안으로 다가와요.');save()}
+ function tick(dt,active){if(!active)return;if(state.hp<=0){if(!dialog.open)lose();return}feedback.tick(dt);state.time+=dt;clock+=dt;saveClock+=dt;night=state.time%180>=165;onNight(night);const wave=Math.floor(state.time/60);if(wave>state.wave){state.wave=wave;ship(0,1,wave,wave);notify(wave+'차 · 해적선 출현!','악당 '+wave+'마리가 해안으로 다가와요.');save()}
  const busWave=Math.floor(state.time/360);if(busWave>state.busWave){state.busWave=busWave;busRaids.add(busWave,{crewCount:busWave*3});notify(busWave+'차 · 악당 버스 출현!','악당 '+(busWave*3)+'마리가 중앙 도로로 들어와요.');save()}
 
  if(warnUpcomingRaids(state,notify))save();
@@ -145,8 +148,8 @@ if(isTank(g)){const p=g.mesh.position,d=Math.hypot(target.x-p.x,target.z-p.z);g.
  for(let i=guards.length-1;i>=0;i--)if(guards[i].hp<=0){const g=guards[i];scene.remove(g.mesh);guards.splice(i,1);if(selectedGuard===g.uid)selectedGuard=null;notify(GUARDIANS[g.id][0]+'가 쓰러졌어요', '다시 영입하거나 미션으로 새 친구를 구할 수 있어요.');save();}
  for(const e of enemies)updateBar(e);
  for(let i=effects.length-1;i>=0;i--){const f=effects[i];f.life-=dt;if(f.ring){const t=Math.max(0,f.life/.45);f.mesh.scale.setScalar(f.size*(1-t)*.8+.2);f.mesh.material.opacity=t*.8}else f.mesh.position.lerp(new T.Vector3(f.target.x,1,f.target.z),Math.min(1,dt*12));if(f.life<=0){scene.remove(f.mesh);if(f.ring)f.mesh.material.dispose();effects.splice(i,1)}}
- for(let i=enemies.length-1;i>=0;i--)if(enemies[i].hp<=0){loot.spawn(enemies[i]);scene.remove(enemies[i].mesh);enemies.splice(i,1);save()}
- for(const g of guards)animateSculptActor(g.mesh,dt);for(const e of enemies){if(e.hp<(e.animationHp??e.maxHp))e.mesh.userData.hitMotion=.32;e.animationHp=e.hp;animateSculptActor(e.mesh,dt,false,e.stun>clock?false:undefined);}for(const ship of ships)for(const member of ship.crew)if(member.visible)animateSculptActor(member,dt,false,false);
+ for(let i=enemies.length-1;i>=0;i--)if(enemies[i].hp<=0){loot.spawn(enemies[i]);feedback.defeat(enemies[i].mesh,enemies[i].level>=5);combatSound('defeat',enemies[i].mesh.position,enemies[i].level>=5);scene.remove(enemies[i].mesh);enemies.splice(i,1);save()}
+ for(const g of guards)animateSculptActor(g.mesh,dt);for(const e of enemies){if(e.hp<(e.animationHp??e.maxHp)){e.mesh.userData.hitMotion=.32;combatSound('hit',e.mesh.position)}e.animationHp=e.hp;if(e.mesh.userData.attackMotion>0&&!e.soundAttack)combatSound('attack',e.mesh.position);e.soundAttack=e.mesh.userData.attackMotion>0;const previous=e.mesh.userData.lastSculptPosition;if(previous&&Math.hypot(e.x-previous.x,e.z-previous.z)>.001&&Math.floor(clock*2.5)!==e.lastFoot){e.lastFoot=Math.floor(clock*2.5);combatSound('step',e.mesh.position,e.level>=5)}animateSculptActor(e.mesh,dt,false,e.stun>clock?false:undefined);}for(const ship of ships)for(const member of ship.crew)if(member.visible)animateSculptActor(member,dt,false,false);
  ruins.forEach((r,i)=>{r.visible=state.cities<100-(i+1)*7;r.rotation.y=Math.sin(clock*.2+i)*.03});
  const nextRaid=upcomingRaids(state).sort((a,b)=>a.remaining-b.remaining)[0];compactHud.textContent='🏦 은행 '+Math.ceil(state.hp)+'%  ·  '+(nextRaid.kind==='bus'?'🚌 버스':'🏴‍☠️ 해적')+' '+Math.floor(nextRaid.remaining/60)+':'+String(nextRaid.remaining%60).padStart(2,'0')+(night?'  ·  🌙':'');
  hudText.textContent='🏦 '+Math.ceil(state.hp)+'% · 🏙 '+Math.ceil(state.cities)+'% · 🛡 '+guards.length+'명 · 🏴‍☠️ '+state.wave+'차 · '+ships.length+'척 · 🚌 '+busRaids.buses.length+'대 / '+enemies.length+'마리 · '+upcomingRaids(state).map(r=>(r.kind==='bus'?'🚌':'🏴‍☠️')+' '+r.remaining+'초').join(' · ')+(night?' · 🌙 공격력 ×2':'');

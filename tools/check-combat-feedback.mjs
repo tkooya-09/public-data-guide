@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import * as T from '../village/three.module.js';
+import {createCombatFeedback,bossAttackStep} from '../village/combat-feedback.js';
+import {createEnemyModel} from '../village/enemy-models.js';
+import {configureCombatAudio,updateCombatListener,combatSound} from '../village/combat-audio.js';
+const scene=new T.Scene(),fx=createCombatFeedback(scene),mesh=createEnemyModel('rhino');mesh.position.set(2,0,4);mesh.scale.setScalar(2);scene.add(mesh);
+fx.warning('boss',mesh.position,3,0);assert.equal(fx.warningCount,1);fx.warning('boss',mesh.position,3,.8);assert.equal(fx.warningCount,1);fx.clearWarning('boss');assert.equal(fx.warningCount,0);
+fx.defeat(mesh,true);assert.equal(fx.fallingCount,1);fx.tick(.5);assert.equal(mesh.rotation.z,0);assert.equal(mesh.scale.x,2);fx.tick(1);assert.equal(fx.fallingCount,0);assert.equal(scene.children.length,1);
+for(let i=0;i<30;i++)fx.defeat(mesh);assert.equal(fx.fallingCount,24);fx.clear();assert.equal(scene.children.length,1);
+const boss={boss:true,root:mesh};let step=bossAttackStep(boss,.05,1,true);assert(step.started);assert(!step.strike);for(let i=0;i<8;i++)assert(!bossAttackStep(boss,.1,1,true).strike);step=bossAttackStep(boss,.1,1,true);assert(step.strike);assert.equal(boss.cool,15);
+boss.windup=.85;for(let i=0;i<9;i++)step=bossAttackStep(boss,.1,6,true);assert(!step.strike);assert(step.finished);assert.equal(boss.cool,2);
+assert(bossAttackStep({boss:false,root:mesh},.05,1,true).strike);
+let tones=0;const events={};globalThis.addEventListener=(key,fn)=>events[key]=fn;
+const param={setValueAtTime(){},exponentialRampToValueAtTime(){},linearRampToValueAtTime(){}};
+globalThis.AudioContext=class {state='running';currentTime=1;destination={};resume(){this.state='running';return Promise.resolve()}suspend(){this.state='suspended';return Promise.resolve()}createOscillator(){tones++;return {frequency:param,connect(){},disconnect(){},start(){},stop(){this.onended()}}}createGain(){return {gain:param,connect(){},disconnect(){}}}};
+const saved=new Map(),button={setAttribute(){}};configureCombatAudio({getItem:k=>saved.get(k),setItem:(k,v)=>saved.set(k,v)},button);events.pointerdown();updateCombatListener({x:0,z:0},true);assert(combatSound('attack',{x:1,z:1}));assert(!combatSound('attack',{x:1,z:1}));assert(!combatSound('step',{x:50,z:0}));button.onclick();assert(!combatSound('hit',{x:0,z:0}));assert.equal(saved.get('hwaseong:combat-sound'),'off');assert.equal(tones,1);
+console.log('PASS: warning before damage, dodge cancels strike, falling cleanup/cap without changing live models, sound distance/throttle/mute preference.');
