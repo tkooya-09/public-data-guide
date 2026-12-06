@@ -1,5 +1,5 @@
-import {createHeroHealth} from './hero-health.js?v=75';
-import {createEnemyGuide} from './enemy-guide.js?v=72';
+import {createHeroHealth} from './hero-health.js?v=79';
+import {createEnemyGuide} from './enemy-guide.js?v=79';
 import {createHiddenTreasures} from './hidden-treasures.js?v=61';
 import {createHeroGear} from './hero-gear.js?v=75';
 import {createGuardianPanel} from './guardian-panel.js?v=76';
@@ -54,7 +54,7 @@ let activeCharacter=CHARACTERS[0],koriyo=models[0],avatar=koriyo.root,body=koriy
 const returned=new URLSearchParams(location.search).get('from');
 const previous=doors.find(d=>d.key===returned);
 if(previous){const spawn=world.safeSpawn({x:previous.x,z:previous.z+1});avatar.position.set(spawn.x,0,spawn.z)}
-let yaw=previous?0:-.9,pitch=.28,distance=11,angle=yaw,phase=0,near=null;
+let yaw=previous?0:-.9,pitch=.32,distance=14.5,angle=yaw,phase=0,near=null;
 try{const p=JSON.parse(storage.getItem(POSITION_KEY));if(!previous&&Number.isFinite(p?.x)&&Number.isFinite(p?.z)){const spawn=world.safeSpawn(p);avatar.position.set(spawn.x,0,spawn.z);if(Number.isFinite(p.yaw))yaw=angle=p.yaw}}catch{}
 body.rotation.y=angle;
 let enemyGuide=null,heroGear=null,guardianPanel=null,savePanel=null,defense=null,game=null,bank=null,mobile=null,viewControls=null;const progressNodes=[],placeButtons=new Map();
@@ -208,7 +208,7 @@ const doorMarker=new T.Mesh(new T.RingGeometry(.8,1,40),new T.MeshBasicMaterial(
 
 
 defense=createDefense({scene,world,wallet,storage,camera,notify:bubble,healHero:amount=>heroHealth.heal(amount),onDeploy:uid=>{if(uid.startsWith('i')){chooseItem(uid);$('mapbtn').onclick();$('guard-placement-hint').textContent='아이템을 원하는 자리에 놓으세요.'}else{selectedItem=null;rosterMode='guards';defense.selectGuard(uid);refreshGuardList();}},onLocate:shore=>{selected=shore;bubble('제부도 침입 위치를 표시했어요','금색 목적지로 이동하면 해적선과 상륙 지점을 볼 수 있어요.')},onNight:night=>{sun.intensity=night?.45:2.15;ambient.intensity=night?.65:2;scene.background.set(night?'#253552':'#c5e7ee');scene.fog.color.set(night?'#253552':'#d3e5d9')}});
-const heroHealth=createHeroHealth({state:defense.state,onChange:(hp,max)=>{$('hero-hp-text').textContent='♥ 체력 '+hp+'/'+max;$('hero-hp-fill').style.width=(hp/max*100)+'%';$('hero-vitals').setAttribute('aria-valuenow',hp);$('hero-vitals').dataset.low=String(hp<=30)},onHit:(name,damage)=>bubble('♥ 체력 -'+damage,'8초 동안 공격을 피하면 천천히 회복해요.'),onFaint:()=>{const p=world.safeSpawn(world.start);avatar.position.set(p.x,0,p.z);clearInput();defense.selectEnemy(null);bubble('잠깐 쉬고 다시 출발해요','체력 50으로 시작 지점에 돌아왔어요. 8초 동안 보호돼요.')},save:()=>defense.save()});
+const heroHealth=createHeroHealth({state:defense.state,onChange:(hp,max)=>{$('hero-hp-text').textContent='♥ 체력 '+hp+'/'+max;$('hero-hp-fill').style.width=(hp/max*100)+'%';$('hero-vitals').setAttribute('aria-valuenow',hp);$('hero-vitals').dataset.low=String(hp<=30)},onHit:(name,damage)=>bubble('♥ 체력 -'+damage,'8초 동안 공격을 피한 뒤 걷거나 쉬면 회복해요. 달릴 때는 회복이 멈춰요.'),onFaint:()=>{const p=world.safeSpawn(world.start);avatar.position.set(p.x,0,p.z);clearInput();defense.selectEnemy(null);bubble('잠깐 쉬고 다시 출발해요','체력 50으로 시작 지점에 돌아왔어요. 8초 동안 보호돼요.')},save:()=>defense.save()});
 const bandits=createBandits(scene,world,wallet,({name,loss,balance,damage})=>{heroHealth.hurt(damage||10,name);if(heroHealth.shield>=8)return;bubble(name+'의 공격'+(loss?' · '+loss.toLocaleString('ko-KR')+'만원 분실':''),'♥ '+Math.ceil(heroHealth.hp)+'/100 · 보유 '+balance.toLocaleString('ko-KR')+'만원')},{state:defense.state,onDefeat:e=>defense.loot.spawn(e),save:()=>defense.save()});
 defense.setWildTargets(bandits.actors);
 enemyGuide=createEnemyGuide({defense,bandits,onOpen:()=>{mobile?.closeMenu();clearInput();viewControls?.release()}});$('enemy-guide-btn').onclick=()=>enemyGuide.open();
@@ -251,9 +251,9 @@ function frame(now){const dt=Math.min(.055,(now-then)/1000);then=now;
  let z=stick.y+Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('arrowup'));
  if(!started||modalOpen()||now<waveUntil){x=0;z=0}
  const len=Math.max(1,Math.hypot(x,z));x/=len;z/=len;
- const speed=(runMode||keys.has('shift'))?10:6;
+ const running=runMode||keys.has('shift'),speed=running?10:6;
  const dx=(x*Math.cos(yaw)+z*Math.sin(yaw))*dt*speed,dz=(-x*Math.sin(yaw)+z*Math.cos(yaw))*dt*speed;
- const pos=avatar.position;if(allowed(pos.x+dx,pos.z))pos.x+=dx;if(allowed(pos.x,pos.z+dz))pos.z+=dz;
+ const pos=avatar.position,oldX=pos.x,oldZ=pos.z;if(allowed(pos.x+dx,pos.z))pos.x+=dx;if(allowed(pos.x,pos.z+dz))pos.z+=dz;
  if(dx||dz){angle=Math.atan2(dx,dz);phase+=dt*speed*1.7}
  if(now<waveUntil)angle=yaw;
  body.rotation.y+=Math.atan2(Math.sin(angle-body.rotation.y),Math.cos(angle-body.rotation.y))*Math.min(1,dt*12);
@@ -275,7 +275,7 @@ function frame(now){const dt=Math.min(.055,(now-then)/1000);then=now;
  if(now-mapTime>100){drawMap(pos);mapTime=now}
  world.animate(now/1000,reduced);
  bandits.tick(dt,pos,started&&!modalOpen()&&!document.hidden&&defense.state.hp>0,reduced);
- heroHealth.tick(dt,started&&!modalOpen()&&!document.hidden&&defense.state.hp>0,pos,defense.enemies,defense.state.time%180>=165);
+ heroHealth.tick(dt,started&&!modalOpen()&&!document.hidden&&defense.state.hp>0,pos,defense.enemies,defense.state.time%180>=165,running&&Math.hypot(pos.x-oldX,pos.z-oldZ)>.0001);
  $('region').textContent=world.region(pos.x,pos.z);$('compass-needle').style.transform='rotate('+(-yaw)+'rad)';
 
  $('touch-actions').hidden=!started||modalOpen()||defense.state.hp<=0;

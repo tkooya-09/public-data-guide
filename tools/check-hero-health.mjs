@@ -10,3 +10,5 @@ const restored=createHeroHealth({state:JSON.parse(JSON.stringify(state))});asser
 const night=createHeroHealth({state:{}});night.tick(.1,true,p,[{x:0,z:0,hp:100,level:1}],true);assert.equal(night.hp,80);
 const dead=createHeroHealth({state:{heroVitals:{hp:0}},onFaint:()=>faints++});dead.tick(.1,true,p);assert.equal(dead.hp,50);assert.equal(faints,2);
 console.log('PASS: default HP, damage, hit protection, paused timers, delayed recovery, faint/respawn, persistence and night raid damage.');
+
+const runner=createHeroHealth({state:{heroVitals:{hp:40}}});for(let i=0;i<200;i++)runner.tick(.1,true,p,[],false,true);assert.equal(runner.hp,40);for(let i=0;i<10;i++)runner.tick(.1,true,p,[],false,false);assert(Math.abs(runner.hp-43)<.001);for(let i=0;i<50;i++)runner.tick(.1,true,p,[],false,true);assert(Math.abs(runner.hp-43)<.001);runner.tick(.1,true,p,[{x:0,z:0,hp:100,level:1}],false,true);assert(runner.hp<43);assert(runner.heal(50));assert(runner.hp>70);console.log('PASS: running pauses regeneration without draining HP, walking resumes recovery, combat damage and potions still work.');
