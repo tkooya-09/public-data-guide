@@ -1,5 +1,5 @@
 import {createHeroHealth} from './hero-health.js?v=79';
-import {createEnemyGuide} from './enemy-guide.js?v=79';
+import {createEnemyGuide} from './enemy-guide.js?v=80';
 import {createHiddenTreasures} from './hidden-treasures.js?v=61';
 import {createHeroGear} from './hero-gear.js?v=75';
 import {createGuardianPanel} from './guardian-panel.js?v=76';
@@ -7,7 +7,7 @@ import {DEFENSE_ITEMS,itemStats,itemPortraits} from './defense-items.js?v=61';
 import {POSITION_KEY,writeCheckpoint,restoreCheckpoint,createSavePanel} from './save-game.js?v=43';
 import {bindGuardDrag} from './guard-drag.js?v=42';
 import {bindRunControl} from './run-control.js?v=36';
-import {createDefense} from './defense.js?v=77';
+import {createDefense} from './defense.js?v=80';
 import {createBandits} from './bandits.js?v=72';
 import * as T from './three.module.js';
 import {CHARACTERS,createCharacter,characterPortraits} from './characters.js?v=74';
@@ -254,6 +254,7 @@ function frame(now){const dt=Math.min(.055,(now-then)/1000);then=now;
  const running=runMode||keys.has('shift'),speed=running?10:6;
  const dx=(x*Math.cos(yaw)+z*Math.sin(yaw))*dt*speed,dz=(-x*Math.sin(yaw)+z*Math.cos(yaw))*dt*speed;
  const pos=avatar.position,oldX=pos.x,oldZ=pos.z;if(allowed(pos.x+dx,pos.z))pos.x+=dx;if(allowed(pos.x,pos.z+dz))pos.z+=dz;
+ if(started&&!modalOpen()&&!document.hidden&&defense.state.hp>0)defense.loot.collectCoins(pos);
  if(dx||dz){angle=Math.atan2(dx,dz);phase+=dt*speed*1.7}
  if(now<waveUntil)angle=yaw;
  body.rotation.y+=Math.atan2(Math.sin(angle-body.rotation.y),Math.cos(angle-body.rotation.y))*Math.min(1,dt*12);
